@@ -79,7 +79,7 @@ function layout(words){
     var ws=shuffle(all.slice()).sort(function(a,b){return b.u.length-a.u.length+(Math.random()-.5)*2.4});
     var L=tryLayout(ws);
     var area=L.h*L.w,ratio=Math.max(L.h,L.w)/Math.min(L.h,L.w);
-    L.score=(L.p.length*1000)-area-ratio*6+Math.random();
+    L.score=(L.p.length*1000)-area-ratio*6-Math.max(L.w,L.h*1.1)*14+Math.random();
     if(!best||L.score>best.score)best=L}
   delete best.score;best.p.sort(function(a,b){return a.i-b.i});return best}
 /* yashirin so‘z: har harf uchun alohida katak */
@@ -403,8 +403,8 @@ var CSS2=`#cw.dark{background:#14123A;color:#fff;color-scheme:dark}
 #cw .pl-cur button{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:18px;flex:none;color:#fff}
 #cw .pl-cur div{flex:1;min-width:0;font-size:14.5px;line-height:1.3;font-weight:600;max-height:4em;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 #cw .pl-cur b{display:inline-block;background:#FFC53D;color:#3A2500;border-radius:7px;padding:0 7px;margin-right:6px;font-weight:900}
-#cw .pl-gw{flex:1;min-height:0;overflow:auto;display:flex;padding:6px;overscroll-behavior:contain;box-sizing:border-box}
-#cw .gr{display:grid;gap:2px;margin:auto}
+#cw .pl-gw{flex:1;min-height:0;overflow:auto;display:block;position:relative;padding:0;overscroll-behavior:contain;box-sizing:border-box}
+#cw .gr{display:grid;gap:2px;position:absolute;left:0;top:0;margin:0}
 #cw .c{position:relative;width:var(--cs);height:var(--cs);border-radius:9px;background:#fff;color:#2B2650;font-weight:900;font-size:calc(var(--cs)*.52);display:grid;place-items:center;padding:0;line-height:1;transition:background .2s,transform .2s,box-shadow .2s}
 #cw .c i,#cw .pc i{position:absolute;top:1px;left:3px;font-size:max(8px,calc(var(--cs)*.27));font-style:normal;font-weight:800;color:#7A4DFF;line-height:1.1;pointer-events:none}
 #cw .c i.nv,#cw .pc i.nv{left:auto;right:3px;color:#E0457B}
@@ -489,24 +489,17 @@ function kbHTML(){
   var K=kbRows(),h='<div class="pl-kb" id="pl-kb">';
   K.rows.forEach(function(r,ri){h+='<div class="kr">'+r.map(function(k){return '<button data-p="key" data-k="'+k+'">'+k+'</button>'}).join('')+(ri===2?'<button class="kw" data-p="bs" aria-label="O’chirish">⌫</button>':'')+'</div>'});
   h+='<div class="kr"><button data-p="key" data-k="Oʻ">O‘</button><button data-p="key" data-k="Gʻ">G‘</button>'+K.extra.map(function(k){return '<button data-p="key" data-k="'+esc(k)+'">'+esc(k)+'</button>'}).join('')+'<button class="kh" id="pl-hint" data-p="hint">💡 Maslahat</button></div></div>';return h}
+/* To‘r joylashuvi: brauzerning avtomatik markazlashiga tayanmaymiz — hamma o‘lcham va joy aniq piksel bilan beriladi */
 function fit(){
-  if(!PL||!PL.win||!$('#pl-gw'))return;var w=$('#pl-gw'),W=PL.win.w,H=PL.win.h,gap=2,g=$('#pl-gr');
-  if(!w.clientWidth||!w.clientHeight)return;
-  var cs=getComputedStyle(w),px=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),py=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
-  var aw=w.clientWidth-px,ah=w.clientHeight-py;
-  var s=Math.floor(Math.min((aw-(W-1)*gap)/W,(ah-(H-1)*gap)/H));s=Math.max(14,Math.min(64,s));
-  function set(v){g.style.setProperty('--cs',v+'px');g.classList.toggle('ar',v>=36)}
-  set(s);
-  /* haqiqiy o‘lchov: to‘r mavjud joyga sig‘masa — kichraytiramiz */
-  for(var i=0;i<6;i++){var r=g.getBoundingClientRect();
-    if(r.width<=aw+1&&r.height<=ah+1)break;
-    var k=Math.min(aw/r.width,ah/r.height);s=Math.max(14,Math.floor(s*k));set(s)}
-  /* markazlash: to‘r qanday joylashganidan qat’i nazar o‘rtaga keltiramiz */
-  w.scrollLeft=0;w.scrollTop=0;
-  var gr=g.getBoundingClientRect(),wr=w.getBoundingClientRect();
-  var dx=(gr.left+gr.width/2)-(wr.left+wr.width/2),dy=(gr.top+gr.height/2)-(wr.top+wr.height/2);
-  if(gr.width>aw||gr.height>ah){w.scrollLeft=Math.max(0,dx);w.scrollTop=Math.max(0,dy)}
-  else{g.style.margin='auto'}}
+  if(!PL||!PL.win||!$('#pl-gw'))return;
+  var w=$('#pl-gw'),g=$('#pl-gr'),W=PL.win.w,H=PL.win.h,gap=2,pad=6,cw=w.clientWidth,ch=w.clientHeight;
+  if(!cw||!ch)return;
+  var s=Math.floor(Math.min((cw-2*pad-(W-1)*gap)/W,(ch-2*pad-(H-1)*gap)/H));s=Math.max(14,Math.min(64,s));
+  var gw=W*s+(W-1)*gap,gh=H*s+(H-1)*gap;
+  g.style.setProperty('--cs',s+'px');g.classList.toggle('ar',s>=36);
+  g.style.width=gw+'px';g.style.height=gh+'px';
+  g.style.left=Math.max(pad,Math.round((cw-gw)/2))+'px';g.style.top=Math.max(pad,Math.round((ch-gh)/2))+'px';
+  w.scrollLeft=0;w.scrollTop=0}
 function curQ(){return PL.B.clues[PL.cur]}
 function paintGrid(){
   var P=PL,q=curQ(),cur=q.cells[P.pos],inQ={};q.cells.forEach(function(k){inQ[k]=1});
