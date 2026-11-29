@@ -21,6 +21,9 @@ function units(s){
   s=String(s==null?'':s).toUpperCase().replace(/[’‘ʼ`´']/g,'ʻ');
   var m=s.match(/[OG]ʻ|\p{L}/gu);return m||[]}
 function normA(s){return units(s).join('')}
+var MAXQ=360;
+/* ta’rif uzun bo‘lsa — so‘z oxirida chiroyli qisqartiramiz (so‘zni o‘rtasidan kesmaymiz) */
+function fitQ(q,n){q=String(q||'');n=n||MAXQ;if(q.length<=n)return q;var c=q.slice(0,n),i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('? '),c.lastIndexOf(', '),c.lastIndexOf(' '));return (i>n*.6?c.slice(0,i):c).replace(/[\s,;:–-]+$/,'')+'…'}
 function clean(s){return String(s==null?'':s).replace(/\s+/g,' ').trim()}
 /* ta’rifda javob (yoki uning o‘zagi) bormi */
 function stem(u){var n=u.length;return n<=4?u.join(''):u.slice(0,Math.max(4,n-2)).join('')}
@@ -245,7 +248,7 @@ function startEdit(l,isNew){
     manual:false,secOpen:!!(c.secret),ai:{files:[],count:10,busy:false,cool:0,msg:'',err:false}};
   paintEdit()}
 function wrow(w,i){
-  return '<div class="wr'+(leaks(w)?' bad':'')+'" data-r="'+i+'"><span class="wn">'+(i+1)+'</span><div class="wf"><input class="wi wa" data-i="'+i+'" data-f="a" value="'+esc(w.a)+'" placeholder="Atama" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Atama"><input class="wi wq" data-i="'+i+'" data-f="q" value="'+esc(w.q)+'" placeholder="Ta’rif" maxlength="140" autocomplete="off" aria-label="Ta’rif"><span class="wl">⚠️ Ta’rifda javob bor</span></div><button class="wx" data-a="rmw" data-i="'+i+'" aria-label="O’chirish">'+ico('trash')+'</button></div>'}
+  return '<div class="wr'+(leaks(w)?' bad':'')+'" data-r="'+i+'"><span class="wn">'+(i+1)+'</span><div class="wf"><input class="wi wa" data-i="'+i+'" data-f="a" value="'+esc(w.a)+'" placeholder="Atama" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Atama"><input class="wi wq" data-i="'+i+'" data-f="q" value="'+esc(w.q)+'" placeholder="Ta’rif" maxlength="360" autocomplete="off" aria-label="Ta’rif"><span class="wl">⚠️ Ta’rifda javob bor</span></div><button class="wx" data-a="rmw" data-i="'+i+'" aria-label="O’chirish">'+ico('trash')+'</button></div>'}
 function paintEdit(){
   if(!S||S.v!=='edit')return;var A=S.ai,hasW=S.words.length>0||S.manual;
   var h='<div class="ch"><button class="ic" data-a="x" aria-label="Yopish">'+ico('x')+'</button><b>🧩 '+T('Krossvord')+'</b><button class="wb wb-p sm" data-a="save">'+ico('save')+' Saqlash</button></div><div class="tb"><button class="wb wb-s sm" data-a="play">'+ico('play')+' O’ynash</button><button class="wb wb-s sm" data-a="doc">'+ico('dl')+' Word</button><button class="wb wb-s sm" data-a="key">'+ico('dl')+' Javoblar</button><button class="wb wb-s sm" data-a="share">'+ico('share')+' Ulashish</button></div><div class="cb" id="cw-b">';
@@ -348,7 +351,7 @@ function convertAI(qs,have,api){
   qs.map(api.normQ).forEach(function(q){
     var raw=clean(q.ans||''),a=normA(raw.split(/[\s,;(]/)[0]),u=units(a);
     if(!q.q||u.length<3||u.length>10||/\d/.test(raw)||have[a]||/\s/.test(raw.replace(/\s*\(.*\)\s*$/,'')))return;
-    have[a]=1;add.push({a:a,q:maskLeak(clean(q.q).replace(/^\d+[.)]\s*/,''),a).slice(0,140)})});
+    have[a]=1;add.push({a:a,q:fitQ(maskLeak(clean(q.q).replace(/^\d+[.)]\s*/,''),a))})});
   var short=add.filter(function(w){return units(w.a).length<=8}),long=add.filter(function(w){return units(w.a).length>8});
   return short.concat(long)}
 async function aiGen(){
@@ -487,18 +490,34 @@ function kbHTML(){
   K.rows.forEach(function(r,ri){h+='<div class="kr">'+r.map(function(k){return '<button data-p="key" data-k="'+k+'">'+k+'</button>'}).join('')+(ri===2?'<button class="kw" data-p="bs" aria-label="O’chirish">⌫</button>':'')+'</div>'});
   h+='<div class="kr"><button data-p="key" data-k="Oʻ">O‘</button><button data-p="key" data-k="Gʻ">G‘</button>'+K.extra.map(function(k){return '<button data-p="key" data-k="'+esc(k)+'">'+esc(k)+'</button>'}).join('')+'<button class="kh" id="pl-hint" data-p="hint">💡 Maslahat</button></div></div>';return h}
 function fit(){
-  if(!PL||!$('#pl-gw'))return;var w=$('#pl-gw'),L=PL.lay,pad=12,gap=2,g=$('#pl-gr');
+  if(!PL||!PL.win||!$('#pl-gw'))return;var w=$('#pl-gw'),W=PL.win.w,H=PL.win.h,gap=2,g=$('#pl-gr');
   if(!w.clientWidth||!w.clientHeight)return;
-  var aw=w.clientWidth-pad-(L.w-1)*gap,ah=w.clientHeight-pad-(L.h-1)*gap,s=Math.floor(Math.min(aw/L.w,ah/L.h));
-  s=Math.max(18,Math.min(64,s));g.style.setProperty('--cs',s+'px');g.classList.toggle('ar',s>=36)}
+  var cs=getComputedStyle(w),px=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),py=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
+  var aw=w.clientWidth-px,ah=w.clientHeight-py;
+  var s=Math.floor(Math.min((aw-(W-1)*gap)/W,(ah-(H-1)*gap)/H));s=Math.max(14,Math.min(64,s));
+  function set(v){g.style.setProperty('--cs',v+'px');g.classList.toggle('ar',v>=36)}
+  set(s);
+  /* haqiqiy o‘lchov: to‘r mavjud joyga sig‘masa — kichraytiramiz */
+  for(var i=0;i<6;i++){var r=g.getBoundingClientRect();
+    if(r.width<=aw+1&&r.height<=ah+1)break;
+    var k=Math.min(aw/r.width,ah/r.height);s=Math.max(14,Math.floor(s*k));set(s)}
+  /* markazlash: to‘r qanday joylashganidan qat’i nazar o‘rtaga keltiramiz */
+  w.scrollLeft=0;w.scrollTop=0;
+  var gr=g.getBoundingClientRect(),wr=w.getBoundingClientRect();
+  var dx=(gr.left+gr.width/2)-(wr.left+wr.width/2),dy=(gr.top+gr.height/2)-(wr.top+wr.height/2);
+  if(gr.width>aw||gr.height>ah){w.scrollLeft=Math.max(0,dx);w.scrollTop=Math.max(0,dy)}
+  else{g.style.margin='auto'}}
 function curQ(){return PL.B.clues[PL.cur]}
 function paintGrid(){
-  var P=PL,L=P.lay,q=curQ(),cur=q.cells[P.pos],inQ={};q.cells.forEach(function(k){inQ[k]=1});
-  var h='';for(var r=0;r<L.h;r++)for(var c=0;c<L.w;c++){var k=ck(r,c),x=P.cells[k];
+  var P=PL,q=curQ(),cur=q.cells[P.pos],inQ={};q.cells.forEach(function(k){inQ[k]=1});
+  var r0=1e9,r1=-1,c0=1e9,c1=-1;
+  Object.keys(P.cells).forEach(function(k){var a=k.split(','),r=+a[0],c=+a[1];if(r<r0)r0=r;if(r>r1)r1=r;if(c<c0)c0=c;if(c>c1)c1=c});
+  P.win={w:c1-c0+1,h:r1-r0+1};
+  var h='';for(var r=r0;r<=r1;r++)for(var c=c0;c<=c1;c++){var k=ck(r,c),x=P.cells[k];
     if(!x){h+='<div class="c e"></div>';continue}
     var cls='c'+(x.lock?' o':'')+(inQ[k]?' s':'')+(k===cur&&!x.lock?' k':'')+(P.gold[k]?' g':'')+(x.hint&&!x.lock?' h':'');
     h+='<button class="'+cls+'" data-p="cell" data-k="'+k+'" aria-label="Katak">'+numH(P.B.num[k])+esc(x.v)+'</button>'}
-  var g=$('#pl-gr');g.style.gridTemplateColumns='repeat('+L.w+',var(--cs))';g.innerHTML=h}
+  var g=$('#pl-gr');g.style.gridTemplateColumns='repeat('+P.win.w+',var(--cs))';g.innerHTML=h}
 function cellEl(k){return $('#pl-gr .c[data-k="'+k+'"]')}
 function paintOne(k){var el=cellEl(k);if(!el)return;var x=PL.cells[k],q=curQ(),cur=q.cells[PL.pos],inQ=q.cells.indexOf(k)>=0;
   el.className='c'+(x.lock?' o':'')+(inQ?' s':'')+(k===cur&&!x.lock?' k':'')+(PL.gold[k]?' g':'')+(x.hint&&!x.lock?' h':'');
