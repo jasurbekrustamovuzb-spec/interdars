@@ -114,22 +114,29 @@ var jszP=null;
 function jszip(){if(window.JSZip)return Promise.resolve(window.JSZip);if(jszP)return jszP;
   return jszP=new Promise(function(ok,no){var s=document.createElement('script');s.src=JSZ;s.onload=function(){ok(window.JSZip)};s.onerror=function(){jszP=null;no(new Error('jszip'))};document.head.appendChild(s)})}
 function x(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
-function para(t,o){o=o||{};return '<w:p><w:pPr>'+(o.c?'<w:jc w:val="center"/>':'')+'<w:spacing w:before="'+(o.b||0)+'" w:after="'+(o.a==null?80:o.a)+'"/></w:pPr><w:r><w:rPr>'+(o.bold?'<w:b/>':'')+'<w:sz w:val="'+(o.sz||24)+'"/></w:rPr><w:t xml:space="preserve">'+x(t)+'</w:t></w:r></w:p>'}
+function para(t,o){o=o||{};return '<w:p><w:pPr>'+(o.keep?'<w:keepNext/>':'')+(o.c?'<w:jc w:val="center"/>':'')+'<w:spacing w:before="'+(o.b||0)+'" w:after="'+(o.a==null?80:o.a)+'"/></w:pPr><w:r><w:rPr>'+(o.bold?'<w:b/>':'')+'<w:sz w:val="'+(o.sz||24)+'"/></w:rPr><w:t xml:space="preserve">'+x(t)+'</w:t></w:r></w:p>'}
 function docxXml(title,cw,withKey){
-  var lay=ensureLay(cw),B=build(cw.words,lay),body=[];
-  body.push(para(title,{bold:1,sz:36,c:1,a:200}));
-  body.push(para('Krossvord — savollar',{bold:1,sz:26,b:120,a:100}));
-  B.clues.forEach(function(c){body.push(para(c.n+'. '+(c.d?'↓ ':'→ ')+c.q+' ('+c.a.length+' harf)',{sz:23}))});
-  body.push(para('Kataklar',{bold:1,sz:26,b:240,a:100}));
-  var cw1=Math.max(380,Math.min(520,Math.floor(9000/Math.max(lay.w,1)))),rows='';
-  for(var r=0;r<lay.h;r++){var cells='';
-    for(var c=0;c<lay.w;c++){var k=r+','+c,has=B.grid[k],nn=B.num[k],sec=lay.s&&lay.s.some(function(p){return p[0]===r&&p[1]===c});
-      var fill=has?(sec?'FFE9A8':'FFFFFF'):'3B3560',brd=has?'<w:tcBorders><w:top w:val="single" w:sz="8" w:color="2B2650"/><w:left w:val="single" w:sz="8" w:color="2B2650"/><w:bottom w:val="single" w:sz="8" w:color="2B2650"/><w:right w:val="single" w:sz="8" w:color="2B2650"/></w:tcBorders>':'<w:tcBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/></w:tcBorders>';
-      var txt=has?((nn?String(nn):'')+(withKey?'  ':'')+(withKey?B.grid[k]:'')):'';
-      cells+='<w:tc><w:tcPr><w:tcW w:w="'+cw1+'" w:type="dxa"/>'+brd+((!has||sec)?'<w:shd w:val="clear" w:color="auto" w:fill="'+fill+'"/>':'')+'<w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:rPr><w:sz w:val="'+(has&&nn?'18':'24')+'"/>'+(withKey?'<w:b/>':'')+'</w:rPr><w:t xml:space="preserve">'+x(txt)+'</w:t></w:r></w:p></w:tc>'}
-    rows+='<w:tr><w:trPr><w:trHeight w:val="'+cw1+'" w:hRule="exact"/></w:trPr>'+cells+'</w:tr>'}
-  body.push('<w:tbl><w:tblPr><w:jc w:val="center"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+(new Array(lay.w+1).join('<w:gridCol w:w="'+cw1+'"/>'))+'</w:tblGrid>'+rows+'</w:tbl>');
-  if(cw.secret&&lay.s&&lay.s.length)body.push(para('Sariq kataklardagi harflardan yashirin so’z (' +units(cw.secret).length+' harf) hosil bo’ladi.',{sz:22,b:200}));
+  var lay=ensureLay(cw),B=build(cw.words,lay),body=[],gs={};
+  (lay.s||[]).forEach(function(p){gs[(p[0]+1)+','+(p[1]+1)]=1});
+  body.push(para(title,{bold:1,sz:34,c:1,a:160}));
+  body.push(para('Savollar',{bold:1,sz:26,b:100,a:80}));
+  B.clues.forEach(function(c){body.push(para(c.n+'. '+(c.d?'↓ ':'→ ')+c.q+' ('+c.a.length+' harf)',{sz:23,a:50}))});
+  body.push(para('Krossvord',{bold:1,sz:26,b:240,a:140,keep:1}));
+  /* raqamlar katakdan tashqarida: gorizontal — chap tomonda, vertikal — yuqorida */
+  var lab={};
+  B.clues.forEach(function(c){var rr=c.r+1,cc=c.c+1,k=c.d?(rr-1)+','+cc:rr+','+(cc-1),o=lab[k]||(lab[k]={t:[],p:c.d?'T':'L'});if(o.t.indexOf(c.n)<0)o.t.push(c.n)});
+  var H=lay.h+2,W=lay.w+2,sz=Math.max(300,Math.min(560,Math.floor(9800/W))),rows='';
+  var line=function(n,w){return '<w:'+n+' w:val="single" w:sz="'+w+'" w:space="0" w:color="000000"/>'},nil=function(n){return '<w:'+n+' w:val="nil"/>'};
+  for(var r=0;r<H;r++){var cells='';
+    for(var c=0;c<W;c++){var k=r+','+c,ch=B.grid[(r-1)+','+(c-1)],lb=lab[k],tcb,txt='',jc='center',va='center',run='';
+      if(ch){var bw=gs[k]?24:8;tcb='<w:tcBorders>'+line('top',bw)+line('left',bw)+line('bottom',bw)+line('right',bw)+'</w:tcBorders>';
+        txt=withKey?ch:'';run='<w:b/><w:sz w:val="28"/>'}
+      else{tcb='<w:tcBorders>'+nil('top')+nil('left')+nil('bottom')+nil('right')+'</w:tcBorders>';
+        if(lb){txt=lb.t.join('/');run='<w:b/><w:sz w:val="17"/>';if(lb.p==='L'){jc='right'}else{va='bottom'}}}
+      cells+='<w:tc><w:tcPr><w:tcW w:w="'+sz+'" w:type="dxa"/>'+tcb+'<w:vAlign w:val="'+va+'"/></w:tcPr><w:p><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="'+jc+'"/></w:pPr>'+(txt?'<w:r><w:rPr>'+run+'</w:rPr><w:t xml:space="preserve">'+x(txt)+'</w:t></w:r>':'')+'</w:p></w:tc>'}
+    rows+='<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="'+sz+'" w:hRule="exact"/></w:trPr>'+cells+'</w:tr>'}
+  body.push('<w:tbl><w:tblPr><w:jc w:val="center"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="30" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+(new Array(W+1).join('<w:gridCol w:w="'+sz+'"/>'))+'</w:tblGrid>'+rows+'</w:tbl>');
+  if(cw.secret&&lay.s&&lay.s.length)body.push(para('Qalin ramkali kataklardagi harflardan yashirin so’z ('+units(cw.secret).length+' harf) hosil bo’ladi.',{sz:22,b:200}));
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body.join('')+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="900" w:bottom="900" w:left="900" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>'}
 async function makeDocx(title,cw,withKey){
   var Z=await jszip(),z=new Z();
@@ -321,21 +328,22 @@ async function aiAdd(list){
     if(S!==st)return;paintFiles()}
   if(S===st)paintFiles()}
 /* AI uchun ko‘rsatma (prompt): savol-javob shaklida so‘raymiz, so‘ng mijozda krossvordga aylantiramiz */
-function aiHint(n){return 'Krossvord uchun tuz: '+n+' ta savol-javob. Javob — mavzuning ASOSIY atamasi, tushunchasi yoki nomi: BITTA so’z (3–14 harf, probelsiz, raqamsiz). Savol — shu atamaning qisqa ta’rifi (90 belgigacha), materialdan olingan. Ta’rifda javob so’zi yoki uning o’zagi qatnashmasin. Mayda tafsilot, sana, raqam, ro’yxat tartibi, umumiy so’zlarni OLMA. Javoblar takrorlanmasin; o’quvchi mavzuni eslab qolishi va bilimini sinashi uchun eng muhim atamalarni tanla.'}
+function aiHint(n){return 'Krossvord uchun tuz: '+n+' ta savol-javob. Javob — mavzuning ASOSIY atamasi yoki nomi: BITTA QISQA so’z, 4–8 harf (eng ko’pi 10), probelsiz, raqamsiz. Uzun, murakkab so’zlar va iboralarni OLMA. Savol — shu atamaning qisqa, aniq ta’rifi (80 belgigacha), materialdan olingan. Ta’rifda javob so’zi yoki uning o’zagi qatnashmasin. Mayda tafsilot, sana, raqam, ro’yxat tartibi, umumiy so’zlarni OLMA. Javoblar takrorlanmasin; o’quvchi mavzuni eslab qolishi va bilimini sinashi uchun eng muhim atamalarni tanla.'}
 
 function convertAI(qs,have,api){
   var add=[];
   qs.map(api.normQ).forEach(function(q){
     var raw=clean(q.ans||''),a=normA(raw.split(/[\s,;(]/)[0]),u=units(a);
-    if(!q.q||u.length<3||u.length>LIMA||/\d/.test(raw)||have[a]||/\s/.test(raw.replace(/\s*\(.*\)\s*$/,'')))return;
+    if(!q.q||u.length<3||u.length>10||/\d/.test(raw)||have[a]||/\s/.test(raw.replace(/\s*\(.*\)\s*$/,'')))return;
     have[a]=1;add.push({a:a,q:maskLeak(clean(q.q).replace(/^\d+[.)]\s*/,''),a).slice(0,140)})});
-  return add}
+  var short=add.filter(function(w){return units(w.a).length<=8}),long=add.filter(function(w){return units(w.a).length>8});
+  return short.concat(long)}
 async function aiGen(){
   var A=S.ai,st=S,api=window.aiTestApi;if(A.busy)return;
   var fs=aiOk();if(!fs.length){aiNote('Avval fayl tanlang.',1);return}
   if(!api||!api.authH){aiNote('AI bo’limi yuklanmadi — sahifani yangilang.',1);return}
   if(Date.now()<A.cool){aiNote('Biroz kuting va qayta urinib ko’ring.',1);return}
-  var want=A.count,ask=Math.min(20,want+4),text=fs.map(function(f){return f.text}).join('\n\n').replace(/\s+/g,' ').trim(),max=api.MAXC||120000,cut=text.length>max;if(cut)text=text.slice(0,max);
+  var want=A.count,ask=Math.min(20,want+6),text=fs.map(function(f){return f.text}).join('\n\n').replace(/\s+/g,' ').trim(),max=api.MAXC||120000,cut=text.length>max;if(cut)text=text.slice(0,max);
   A.busy=true;upAi();aiNote('Krossvord so’zlari tanlanmoqda… 10–30 soniya kuting.');
   try{
     var res=await fetch('/api/generate-test',{method:'POST',headers:await api.authH(),body:JSON.stringify({text:text,topic:clean(S.title),kind:'text',count:ask,counts:{mcq:0,tf:0,text:ask},level:'o’rtacha',request:aiHint(ask)})});

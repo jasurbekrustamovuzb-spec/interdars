@@ -196,7 +196,7 @@ async function generate(){
   var fs=okFiles();if(!fs.length){status('Avval fayl tanlang.',true);return}
   var text=fs.map(function(f){return f.text}).join('\n\n').replace(/\s+/g,' ').trim(),cut=text.length>MAXC;if(cut)text=text.slice(0,MAXC);
   S.busy=true;status('');wait(true);S.ctl=window.AbortController?new AbortController():null;
-  var cr=S.kind==='cross',ask=cr?Math.min(20,total()+4):total();
+  var cr=S.kind==='cross',ask=cr?Math.min(20,total()+6):total();
   try{
     var res=await fetch('/api/generate-test',{method:'POST',headers:await authH(),signal:S.ctl&&S.ctl.signal,body:JSON.stringify({text:text,topic:$('#ax-topic').value.trim(),kind:cr?'text':S.kind,count:ask,counts:cr?{mcq:0,tf:0,text:ask}:S.counts,level:S.level,request:cr?(window.Crossword?window.Crossword.aiRequest(ask):''):reqText()})});
     var data={};try{data=await res.json()}catch(e){}
