@@ -153,7 +153,10 @@ html.cw-open body>*:not(#cw){visibility:hidden!important}
 #cw .wb-p{background:#7A4DFF;color:#fff}#cw .wb-p:hover:not(:disabled){background:#6A3BF0}
 #cw .wb-s{background:#EDE8FF;color:#5B34D6}#cw .wb-g{background:#fff;color:#69739A;border:1.5px solid #E1E6F4}
 #cw .wb.sm{height:38px;padding:0 12px;font-size:14px;border-radius:10px}
-#cw .cb{flex:1;min-height:0;overflow:auto;padding:18px max(14px,calc((100% - 820px)/2)) 110px;overscroll-behavior:contain}
+#cw .cb{flex:1;min-height:0;overflow:auto;padding:16px max(14px,calc((100% - 820px)/2)) 40px;overscroll-behavior:contain;overflow-anchor:none}
+#cw .tb{display:flex;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid #E1E6F4;flex:none}
+#cw .tb .wb{flex:1 1 0;padding:0 6px;gap:5px;font-size:13px;min-width:0}
+#cw .ch .wb{height:40px}
 #cw .cd{background:#fff;border:1.5px solid #E1E6F4;border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:0 2px 10px rgba(60,70,130,.06)}
 #cw .cd h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px}
 #cw .hint{color:#69739A;font-size:13px;line-height:1.4;margin:0}
@@ -185,6 +188,7 @@ html.cw-open body>*:not(#cw){visibility:hidden!important}
 #cw .ghost{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 16px;margin:0 0 14px;border:2px dashed #C9B8FF;border-radius:18px;background:#FBFAFF;color:#5B34D6}
 #cw .ghost>span{font-size:24px}#cw .ghost b{display:block;font-size:15px}#cw .ghost small{color:#69739A;font-size:12.5px;font-weight:600}
 #cw .ghost:hover{background:#F2EDFF}
+#cw .pulse{animation:cwpulse2 .9s ease-in-out 3}@keyframes cwpulse2{50%{transform:scale(1.07);box-shadow:0 0 0 8px rgba(122,77,255,.25)}}
 #cw .spin{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(122,77,255,.3);border-top-color:#7A4DFF;animation:cwsp .8s linear infinite;display:inline-block}
 @keyframes cwsp{to{transform:rotate(360deg)}}
 #cw .pv{overflow:auto;padding:8px 0 2px;text-align:center}
@@ -224,7 +228,7 @@ function wrow(w,i){
   return '<div class="wr'+(leaks(w)?' bad':'')+'" data-r="'+i+'"><span class="wn">'+(i+1)+'</span><div class="wf"><input class="wi wa" data-i="'+i+'" data-f="a" value="'+esc(w.a)+'" placeholder="Atama" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Atama"><input class="wi wq" data-i="'+i+'" data-f="q" value="'+esc(w.q)+'" placeholder="Ta’rif" maxlength="140" autocomplete="off" aria-label="Ta’rif"><span class="wl">⚠️ Ta’rifda javob bor</span></div><button class="wx" data-a="rmw" data-i="'+i+'" aria-label="O’chirish">'+ico('trash')+'</button></div>'}
 function paintEdit(){
   if(!S||S.v!=='edit')return;var A=S.ai,hasW=S.words.length>0||S.manual;
-  var h='<div class="ch"><button class="ic" data-a="x" aria-label="Yopish">'+ico('x')+'</button><b>🧩 '+T('Krossvord')+'</b></div><div class="cb" id="cw-b">';
+  var h='<div class="ch"><button class="ic" data-a="x" aria-label="Yopish">'+ico('x')+'</button><b>🧩 '+T('Krossvord')+'</b><button class="wb wb-p sm" data-a="save">'+ico('save')+' Saqlash</button></div><div class="tb"><button class="wb wb-s sm" data-a="play">'+ico('play')+' O’ynash</button><button class="wb wb-s sm" data-a="doc">'+ico('dl')+' Word</button><button class="wb wb-s sm" data-a="key">'+ico('dl')+' Javoblar</button><button class="wb wb-s sm" data-a="share">'+ico('share')+' Ulashish</button></div><div class="cb" id="cw-b">';
   h+='<div class="cd cd-n"><input class="wi" id="cw-t" value="'+esc(S.title)+'" maxlength="80" placeholder="Krossvord nomi" aria-label="Nomi"></div>';
   h+='<div class="cd"><h3>✨ AI bilan tuzish</h3>'
    +'<label class="drop" id="cw-drop" for="cw-file"><b>📄 Fayl yuklang</b><small>PDF · Word · PowerPoint · 3 MB gacha</small></label><input type="file" id="cw-file" hidden multiple accept=".pdf,.doc,.docx,.ppt,.pptx"><div id="cw-fl"></div>'
@@ -238,8 +242,9 @@ function paintEdit(){
   if(S.secOpen)h+='<div class="cd"><h3>🔑 Yashirin so’z</h3><input class="wi wa" id="cw-s" value="'+esc(S.secret)+'" maxlength="16" placeholder="Masalan: FOTOSINTEZ" autocomplete="off" spellcheck="false" aria-label="Yashirin so’z"><p class="hint sm">Mavzuning asosiy atamasi. Harflari to’rdagi sariq kataklarga joylashadi, so’zlar topilgan sari u ochiladi.</p><p class="msg" id="cw-sm"></p></div>';
   else h+='<button class="ghost" data-a="secopen"><span>🔑</span><div><b>Yashirin so’z qo’shish</b><small>Ixtiyoriy · harflari sariq kataklarda yashirinadi</small></div></button>';
   h+='<div class="cd" id="cw-pc" hidden><h3>Ko’rinish <button class="wb wb-s sm" data-a="shuf" style="margin-left:auto">🔄 Boshqacha</button></h3><div class="pv" id="cw-pv"></div><p class="msg" id="cw-pm"></p></div>';
-  h+='</div><div class="bar"><button class="wb wb-p" data-a="save">'+ico('save')+' Saqlash</button><button class="wb wb-s" data-a="play">'+ico('play')+' O’ynash</button><button class="wb wb-s" data-a="doc">'+ico('dl')+' Word</button><button class="wb wb-g" data-a="key">'+ico('dl')+' Javoblar</button><button class="wb wb-g" data-a="share">'+ico('share')+' Ulashish</button></div>';
-  R.className='';R.innerHTML=h;paintFiles();paintCnt();paintPrev();upAi()}
+  h+='</div>';
+  var old=$('#cw-b'),st=old?old.scrollTop:0;
+  R.className='';R.innerHTML=h;var nb=$('#cw-b');if(nb&&st)nb.scrollTop=st;paintFiles();paintCnt();paintPrev();upAi()}
 function valid(){return S.words.filter(okWord)}
 function paintCnt(){var b=$('#cw-n');if(b)b.textContent=valid().length+' / '+MAXW}
 function paintPrev(){
@@ -271,7 +276,9 @@ function msg(id,t,err){var m=$(id);if(m){m.textContent=t||'';m.className='msg'+(
 function dedupe(){var seen={};S.words=S.words.filter(function(w){var k=normA(w.a);if(!k)return true;if(seen[k])return false;seen[k]=1;return true})}
 function save(go){
   var ws=valid();
-  if(ws.length<MINW){msg('#cw-m','Kamida '+MINW+' ta to’liq so’z (atama + ta’rif) kerak.',1);var f=$('#cw-w input');if(f)f.focus();return false}
+  if(ws.length<MINW){
+    if(!S.words.length&&aiOk().length){aiNote('Fayl tayyor. Avval «Yaratish» tugmasini bosing — AI so’zlarni tuzib beradi.',0);var g=$('#cw-go');if(g){g.scrollIntoView({block:'center',behavior:'smooth'});g.classList.add('pulse');setTimeout(function(){g.classList.remove('pulse')},2500)}return false}
+    msg('#cw-m','Kamida '+MINW+' ta to’liq so’z (atama + ta’rif) kerak.',1);var f=$('#cw-w input');if(f)f.focus();return false}
   var seen={};for(var i=0;i<ws.length;i++){var k=normA(ws[i].a);if(seen[k]){msg('#cw-m','“'+ws[i].a+'” takrorlangan — bittasini o’chiring.',1);return false}seen[k]=1}
   var bad=ws.filter(leaks);if(bad.length){msg('#cw-m','“'+bad[0].a+'” ta’rifida javob so’zi bor — o’zgartiring.',1);return false}
   var a=App();if(!a.saveLesson){say('Saqlab bo’lmadi: app.html eski. app.html va crossword.js ni birga joylang');return false}
@@ -607,7 +614,11 @@ function onClick(e){
   if(a==='manual'){S.manual=true;S.words.push({a:'',q:''});paintEdit();var f0=$('#cw-w input');if(f0)f0.focus();return}
   if(a==='secopen'){S.secOpen=true;paintEdit();var f1=$('#cw-s');if(f1)f1.focus();return}
   if(a==='addw'){if(S.words.length>=MAXW){msg('#cw-m','Ko’pi bilan '+MAXW+' ta so’z',1);return}S.words.push({a:'',q:''});var w=$('#cw-w');if(w){w.insertAdjacentHTML('beforeend',wrow(S.words[S.words.length-1],S.words.length-1));var ins=w.querySelectorAll('.wr');ins[ins.length-1].querySelector('input').focus()}paintCnt();return}
-  if(a==='rmw'){var i=+b.dataset.i;S.words.splice(i,1);if(!S.words.length)S.manual=false;S.lay=null;S.chg=1;var fl=S.ai.files;paintEdit();return}
+  if(a==='rmw'){var i=+b.dataset.i;S.words.splice(i,1);S.lay=null;S.chg=1;
+    if(!S.words.length){S.manual=false;paintEdit();return}
+    var row=b.closest('.wr');if(row)row.remove();
+    $$('#cw-w .wr').forEach(function(r,n){r.dataset.r=n;r.querySelector('.wn').textContent=n+1;[].slice.call(r.querySelectorAll('[data-i]')).forEach(function(x){x.dataset.i=n})});
+    paintCnt();later();return}
   if(a==='shuf'){var ws2=valid();if(ws2.length<2)return;var c2={words:ws2,secret:S.secret};S.lay=null;try{S.lay=ensureLay(c2,true)}catch(e2){}S.chg=1;paintPrev();return}
   if(a==='cnt'){A.count=+b.dataset.n;$$('#cw-ns button').forEach(function(x){x.setAttribute('aria-pressed',+x.dataset.n===A.count)});return}
   if(a==='agen'){aiGen();return}
