@@ -102,12 +102,19 @@ function build(words,lay){
   clues.sort(function(a,b){return a.n-b.n});
   return{grid:grid,num:num,clues:clues}}
 function numH(o){return o?(o.h?'<i class="nh">'+o.h+'</i>':'')+(o.v?'<i class="nv">'+o.v+'</i>':''):''}
+/* so‘zlar atrofidagi bo‘sh qator/ustunlarni olib tashlaydi: to‘r aynan so‘zlar sig‘adigan o‘lchamda */
+function tighten(L,ws){
+  if(!L||!L.p||!L.p.length)return L;var r0=1e9,c0=1e9,r1=-1,c1=-1;
+  L.p.forEach(function(x){var n=units(ws[x.i].a).length,er=x.d?x.r+n-1:x.r,ec=x.d?x.c:x.c+n-1;
+    r0=Math.min(r0,x.r);c0=Math.min(c0,x.c);r1=Math.max(r1,er);c1=Math.max(c1,ec)});
+  if(r0>0||c0>0){L.p.forEach(function(x){x.r-=r0;x.c-=c0});(L.s||[]).forEach(function(p){p[0]-=r0;p[1]-=c0})}
+  L.h=r1-r0+1;L.w=c1-c0+1;return L}
 function ensureLay(cw,force){
   var ws=cw.words||[];
-  if(!force&&cw.lay&&cw.lay.p&&cw.lay.p.length===ws.length&&cw.lay.sig===sig(cw))return cw.lay;
+  if(!force&&cw.lay&&cw.lay.p&&cw.lay.p.length===ws.length&&cw.lay.sig===sig(cw))return tighten(cw.lay,ws);
   var L=layout(ws),sc=pickSecret(ws,L,cw.secret||'');
   if(sc.bad&&cw.secret){for(var t=0;t<30&&sc.bad;t++){L=layout(ws);sc=pickSecret(ws,L,cw.secret)}}
-  L.s=sc.s;L.sbad=!!sc.bad;L.sig=sig(cw);cw.lay=L;return L}
+  L.s=sc.s;L.sbad=!!sc.bad;L.sig=sig(cw);tighten(L,ws);cw.lay=L;return L}
 function sig(cw){return (cw.words||[]).map(function(w){return normA(w.a)}).join('|')+'#'+normA(cw.secret||'')}
 
 /* ===== Word (.docx) ===== */
@@ -129,7 +136,7 @@ function docxXml(title,cw,withKey){
   for(var r=0;r<H;r++){var cells='';
     for(var c=0;c<W;c++){var gr=r-oR,gc=c-oC,k=gr+','+gc,ch=B.grid[k],lb=lab[k],tcb,va='center',ps;
       if(ch){
-        tcb='<w:tcBorders>'+bd('000000',gs[k]?36:20)+'</w:tcBorders>';
+        tcb='<w:tcBorders>'+bd('000000',gs[k]?24:12)+'</w:tcBorders>';
         ps='<w:p><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr>'+(withKey?'<w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t xml:space="preserve">'+x(ch)+'</w:t></w:r>':'')+'</w:p>'}
       else{
         tcb='<w:tcBorders>'+bd('FFFFFF',4)+'</w:tcBorders>';
@@ -393,7 +400,7 @@ var CSS2=`#cw.dark{background:#14123A;color:#fff;color-scheme:dark}
 #cw .pl-cur button{width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:18px;flex:none;color:#fff}
 #cw .pl-cur div{flex:1;min-width:0;font-size:15px;line-height:1.3;font-weight:600;max-height:4.1em;overflow:auto}
 #cw .pl-cur b{display:inline-block;background:#FFC53D;color:#3A2500;border-radius:7px;padding:0 7px;margin-right:6px;font-weight:900}
-#cw .pl-gw{flex:1;min-height:0;overflow:auto;display:flex;padding:10px;overscroll-behavior:contain}
+#cw .pl-gw{flex:1;min-height:0;overflow:auto;display:flex;padding:10px;overscroll-behavior:contain;box-sizing:border-box}
 #cw .gr{display:grid;gap:3px;margin:auto}
 #cw .c{position:relative;width:var(--cs);height:var(--cs);border-radius:9px;background:#fff;color:#2B2650;font-weight:900;font-size:calc(var(--cs)*.52);display:grid;place-items:center;padding:0;line-height:1;transition:background .2s,transform .2s,box-shadow .2s}
 #cw .c i,#cw .pc i{position:absolute;top:1px;left:3px;font-size:max(8px,calc(var(--cs)*.27));font-style:normal;font-weight:800;color:#7A4DFF;line-height:1.1;pointer-events:none}
@@ -456,7 +463,7 @@ function playStart(l,cw,from){
   var sec=units(cw.secret||''),slots=(lay.s||[]).length===sec.length?sec.map(function(u,i){return{u:u,key:ck(lay.s[i][0],lay.s[i][1]),on:0}}):[];
   PL={l:l,cw:c2,from:from||null,lay:lay,B:B,cells:cells,cc:cc,cur:0,pos:0,found:0,score:0,wrong:0,streak:0,hints:0,t0:Date.now(),el:0,tab:'g',slots:slots,gold:{},guessed:0,end:0,timer:0,chk:0,toast:0,N:B.clues.length};
   slots.forEach(function(s){PL.gold[s.key]=1});
-  PL.stop=function(){clearInterval(PL.timer);clearTimeout(PL.chk);clearTimeout(PL.toast);document.removeEventListener('keydown',onKey,true);window.removeEventListener('resize',fit)};
+  PL.stop=function(){if(PL&&PL.ro)PL.ro.disconnect();clearInterval(PL.timer);clearTimeout(PL.chk);clearTimeout(PL.toast);document.removeEventListener('keydown',onKey,true);window.removeEventListener('resize',fit)};
   PL.timer=setInterval(function(){if(!PL||PL.end)return;PL.el=Math.floor((Date.now()-PL.t0)/1000);var e=$('#pl-tm');if(e)e.textContent=tfmt(PL.el)},1000);
   document.addEventListener('keydown',onKey,true);window.addEventListener('resize',fit);
   selClue(0);plPaint()}
@@ -472,15 +479,18 @@ function plPaint(){
   if(P.slots.length)h+='<div class="pl-sec" id="pl-sec"></div>';
   h+='<div class="pl-tabs"><button data-p="tab" data-t="q" aria-pressed="'+(P.tab==='q')+'">📋 Savollar <span id="pl-tq"></span></button><button data-p="tab" data-t="g" aria-pressed="'+(P.tab==='g')+'">▦ Kataklar</button></div>';
   h+='<div class="pl-main"><div class="pl-gp"><div class="pl-cur" id="pl-cur"></div><div class="pl-gw" id="pl-gw"><div class="gr" id="pl-gr"></div></div>'+kbHTML()+'</div><div class="pl-cp" id="pl-cp"></div></div></div>';
-  R.innerHTML=h;paintGrid();paintClues();paintCur();paintStat();paintSec();fit()}
+  R.innerHTML=h;paintGrid();paintClues();paintCur();paintStat();paintSec();fit();
+  if(window.ResizeObserver){if(PL.ro)PL.ro.disconnect();PL.ro=new ResizeObserver(function(){fit()});PL.ro.observe($('#pl-gw'))}
+  requestAnimationFrame(fit);setTimeout(fit,250)}
 function kbHTML(){
   var K=kbRows(),h='<div class="pl-kb" id="pl-kb">';
   K.rows.forEach(function(r,ri){h+='<div class="kr">'+r.map(function(k){return '<button data-p="key" data-k="'+k+'">'+k+'</button>'}).join('')+(ri===2?'<button class="kw" data-p="bs" aria-label="O’chirish">⌫</button>':'')+'</div>'});
   h+='<div class="kr"><button data-p="key" data-k="Oʻ">O‘</button><button data-p="key" data-k="Gʻ">G‘</button>'+K.extra.map(function(k){return '<button data-p="key" data-k="'+esc(k)+'">'+esc(k)+'</button>'}).join('')+'<button class="kh" id="pl-hint" data-p="hint">💡 Maslahat</button></div></div>';return h}
 function fit(){
   if(!PL||!$('#pl-gw'))return;var w=$('#pl-gw'),L=PL.lay,pad=22,gap=3,g=$('#pl-gr');
+  if(!w.clientWidth||!w.clientHeight)return;
   var aw=w.clientWidth-pad-(L.w-1)*gap,ah=w.clientHeight-pad-(L.h-1)*gap,s=Math.floor(Math.min(aw/L.w,ah/L.h));
-  s=Math.max(18,Math.min(64,s));g.style.setProperty('--cs',s+'px');g.classList.toggle('ar',s>=36)}
+  s=Math.max(16,Math.min(64,s));g.style.setProperty('--cs',s+'px');g.classList.toggle('ar',s>=36)}
 function curQ(){return PL.B.clues[PL.cur]}
 function paintGrid(){
   var P=PL,L=P.lay,q=curQ(),cur=q.cells[P.pos],inQ={};q.cells.forEach(function(k){inQ[k]=1});
