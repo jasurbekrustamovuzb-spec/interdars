@@ -120,31 +120,29 @@ function docxXml(title,cw,withKey){
   var lay=ensureLay(cw),B=build(cw.words,lay),body=[],gs={};
   (lay.s||[]).forEach(function(p){gs[p[0]+','+p[1]]=1});
   body.push(para(title,{bold:1,sz:34,c:1,a:160}));
-  /* to‘r: qo‘shimcha chekka qator/ustunlarsiz; raqamlar katak ichida (chap — gorizontal →, o‘ng — vertikal ↓) */
-  var H=lay.h,W=lay.w,sz=Math.max(400,Math.min(600,Math.floor(10000/W))),rows='';
+  /* raqamlar katakdan TASHQARIDA: gorizontal — so‘z katagining chap tomonida, vertikal — yuqorisida */
+  var lab={},oR=0,oC=0;
+  B.clues.forEach(function(q){var rr=q.d?q.r-1:q.r,cc=q.d?q.c:q.c-1,k=rr+','+cc,o=lab[k]||(lab[k]={});o[q.d?'v':'h']=q.n;if(-rr>oR)oR=-rr;if(-cc>oC)oC=-cc});
+  var H=lay.h+oR,W=lay.w+oC,sz=Math.max(400,Math.min(600,Math.floor(10000/W))),rows='';
   var bd=function(col,w){return ['top','left','bottom','right'].map(function(n){return '<w:'+n+' w:val="single" w:sz="'+w+'" w:space="0" w:color="'+col+'"/>'}).join('')};
-  var small=function(t,col){return '<w:r><w:rPr><w:b/><w:color w:val="'+col+'"/><w:sz w:val="14"/></w:rPr><w:t xml:space="preserve">'+x(t)+'</w:t></w:r>'};
+  var lp=function(t,jc,fs,line){return '<w:p><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="0"'+(line?' w:line="'+line+'" w:lineRule="exact"':'')+'/><w:jc w:val="'+jc+'"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="'+fs+'"/></w:rPr><w:t>'+t+'</w:t></w:r></w:p>'};
   for(var r=0;r<H;r++){var cells='';
-    for(var c=0;c<W;c++){var k=r+','+c,ch=B.grid[k],nm=B.num[k],tcb,va='center',ps;
+    for(var c=0;c<W;c++){var gr=r-oR,gc=c-oC,k=gr+','+gc,ch=B.grid[k],lb=lab[k],tcb,va='center',ps;
       if(ch){
-        tcb='<w:tcBorders>'+bd('000000',gs[k]?24:8)+'</w:tcBorders>';
-        var np='',run=withKey?'<w:r><w:rPr><w:b/><w:sz w:val="26"/></w:rPr><w:t xml:space="preserve">'+x(ch)+'</w:t></w:r>':'';
-        if(nm){va='top';
-          np='<w:p><w:pPr><w:keepNext/><w:tabs><w:tab w:val="right" w:pos="'+(sz-80)+'"/></w:tabs><w:spacing w:before="0" w:after="0" w:line="150" w:lineRule="exact"/></w:pPr>'+(nm.h?small(nm.h+'→','5B34D6'):'')+(nm.v?'<w:r><w:tab/></w:r>'+small(nm.v+'↓','C2185B'):'')+'</w:p>'}
-        ps=np+'<w:p><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="0" w:line="'+(nm?260:240)+'" w:lineRule="'+(nm?'exact':'auto')+'"/><w:jc w:val="center"/></w:pPr>'+run+'</w:p>'}
+        tcb='<w:tcBorders>'+bd('000000',gs[k]?36:20)+'</w:tcBorders>';
+        ps='<w:p><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr>'+(withKey?'<w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t xml:space="preserve">'+x(ch)+'</w:t></w:r>':'')+'</w:p>'}
       else{
-        /* bo‘sh katak: ko‘rinmaydi (oq chegara — Word’ning to‘r chiziqlari ham chiqmaydi) */
         tcb='<w:tcBorders>'+bd('FFFFFF',4)+'</w:tcBorders>';
-        ps='<w:p><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>'}
+        if(lb&&lb.h&&lb.v){ps=lp(lb.h,'right',17,200)+lp(lb.v,'center',17,200)}
+        else if(lb&&lb.h){ps=lp(lb.h,'right',20)}
+        else if(lb){va='bottom';ps=lp(lb.v,'center',20)}
+        else ps='<w:p><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>'}
       cells+='<w:tc><w:tcPr><w:tcW w:w="'+sz+'" w:type="dxa"/>'+tcb+'<w:vAlign w:val="'+va+'"/></w:tcPr>'+ps+'</w:tc>'}
     rows+='<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="'+sz+'" w:hRule="exact"/></w:trPr>'+cells+'</w:tr>'}
-  body.push('<w:tbl><w:tblPr><w:jc w:val="center"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="30" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+(new Array(W+1).join('<w:gridCol w:w="'+sz+'"/>'))+'</w:tblGrid>'+rows+'</w:tbl>');
-  body.push(para('Raqam katakning chap burchagida — gorizontal (→), o’ng burchagida — vertikal (↓) so’z boshlanishini bildiradi.',{sz:18,b:100,a:60}));
-  if(cw.secret&&lay.s&&lay.s.length)body.push(para('Qalin ramkali kataklardagi harflardan yashirin so’z ('+units(cw.secret).length+' harf) hosil bo’ladi.',{sz:22,b:60,a:60}));
-  [[0,'→ Gorizontal'],[1,'↓ Vertikal']].forEach(function(g){
-    var it=B.clues.filter(function(c){return c.d===g[0]});if(!it.length)return;
-    body.push(para(g[1],{bold:1,sz:26,b:200,a:80,keep:1}));
-    it.forEach(function(c){body.push(para(c.n+'. '+c.q+' ('+c.a.length+' harf)',{sz:23,a:50}))})});
+  body.push('<w:tbl><w:tblPr><w:jc w:val="center"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="30" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="50" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+(new Array(W+1).join('<w:gridCol w:w="'+sz+'"/>'))+'</w:tblGrid>'+rows+'</w:tbl>');
+  if(cw.secret&&lay.s&&lay.s.length)body.push(para('Juda qalin ramkali kataklardagi harflardan yashirin so’z ('+units(cw.secret).length+' harf) hosil bo’ladi.',{sz:22,b:160,a:60}));
+  body.push(para('Savollar',{bold:1,sz:26,b:240,a:80,keep:1}));
+  B.clues.forEach(function(q){body.push(para(q.n+'. '+q.q+' ('+q.a.length+' harf)',{sz:23,a:50}))});
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body.join('')+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="900" w:bottom="900" w:left="900" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>'}
 async function makeDocx(title,cw,withKey){
   var Z=await jszip(),z=new Z();
