@@ -127,12 +127,12 @@ var MS=['quiz','team','mill','class'];
 /* ---- yordamchilar ---- */
 function total(){var c=S.counts;return c.mcq+c.text+c.tf}
 var TY=[['mcq','A','Test','4 variant, bitta to’g’ri'],['text','✎','Savol-javob','variantsiz, qisqa javob'],['tf','✓✕','To’g’ri/Noto’g’ri','tasdiq: to’g’rimi yoki yo’q']];
- function renderTypes(){var c=S.counts,t=total(),kinds=[['mcq','A','Test'],['text','✎','Savol-javob'],['tf','✓✕','To’g’ri / noto’g’ri'],['mixed','◉','Aralash']];
+ function renderTypes(){var c=S.counts,t=total(),kinds=[['mcq','A','Test'],['text','✎','Savol-javob'],['cross','🧩','Krossvord'],['tf','✓✕','To’g’ri / noto’g’ri'],['mixed','◉','Aralash']];
    var h='<div class="ax-kinds" role="group" aria-label="Savol turi">'+kinds.map(function(x){return '<button type="button" class="ax-kind" data-kind="'+x[0]+'" aria-pressed="'+(S.kind===x[0])+'"><i>'+x[1]+'</i><span>'+T(x[2])+'</span></button>'}).join('')+'</div>';
    if(S.kind==='mixed')h+='<div class="axt-mix">'+TY.map(function(x){return '<div class="ax-mix-type"><b>'+T(x[2])+'</b><div><button type="button" data-axt="'+x[0]+'" data-d="-1" aria-label="'+T(x[2])+' −"'+(c[x[0]]<=0||t<=3?' disabled':'')+'>−</button><em>'+c[x[0]]+'</em><button type="button" data-axt="'+x[0]+'" data-d="1" aria-label="'+T(x[2])+' +"'+(t>=20?' disabled':'')+'>+</button></div></div>'}).join('')+'</div>';
-   else h+='<div class="ax-count-label">'+T('Savollar soni')+'</div><div class="ax-count-options" role="group" aria-label="'+T('Savollar soni')+'">'+[3,5,10,15,20].map(function(n){return '<button type="button" class="ax-count-choice" data-count="'+n+'" aria-pressed="'+(S.count===n)+'">'+n+'</button>'}).join('')+'</div>';
+   else h+='<div class="ax-count-label">'+T(S.kind==='cross'?'So’zlar soni':'Savollar soni')+'</div><div class="ax-count-options" role="group" aria-label="'+T('Savollar soni')+'">'+(S.kind==='cross'?[6,8,10,12,15]:[3,5,10,15,20]).map(function(n){return '<button type="button" class="ax-count-choice" data-count="'+n+'" aria-pressed="'+(S.count===n)+'">'+n+'</button>'}).join('')+'</div>';
    $('#ax-types').innerHTML=h;var sum=$('#ax-tsum');sum.hidden=S.kind!=='mixed';sum.textContent=T('Aralash jami')+': '+t;upBtn()}
- function setKind(kind){if(!['mcq','text','tf','mixed'].includes(kind))return;S.kind=kind;if(kind==='mixed')S.counts=Object.assign({},S.mixCounts);else{S.counts={mcq:0,text:0,tf:0};S.counts[kind]=S.count}renderTypes()}
+ function setKind(kind){if(!['mcq','text','cross','tf','mixed'].includes(kind))return;S.kind=kind;var okc=kind==='cross'?[6,8,10,12,15]:[3,5,10,15,20];if(okc.indexOf(S.count)<0)S.count=10;if(kind==='mixed')S.counts=Object.assign({},S.mixCounts);else{S.counts={mcq:0,text:0,tf:0};S.counts[kind==='cross'?'text':kind]=S.count}renderTypes()}
  function typeHint(){var c=S.counts,p=[];if(c.mcq)p.push(c.mcq+' ta test (4 variant, bitta to’g’ri javob)');if(c.text)p.push(c.text+' ta savol-javob (qisqa, variantsiz javob)');if(c.tf)p.push(c.tf+' ta to’g’ri yoki noto’g’ri tasdiq');return 'Faqat so’ralgan turlarda tuz: '+p.join(', ')+'. Har turga mos shakl ishlat; bir xil faktni takrorlama.'}
  function normQ(q){var k=(q.k||q.type)==='tf'?'tf':(q.k||q.type)==='text'?'text':'mcq',o={k:k,q:String(q.q||''),evidence:q.evidence||''};
   if(k==='mcq'){o.a=(q.options||q.a||[]).slice(0,4);o.c=q.correctIndex!=null?q.correctIndex:(q.c||0)}
@@ -196,10 +196,19 @@ async function generate(){
   var fs=okFiles();if(!fs.length){status('Avval fayl tanlang.',true);return}
   var text=fs.map(function(f){return f.text}).join('\n\n').replace(/\s+/g,' ').trim(),cut=text.length>MAXC;if(cut)text=text.slice(0,MAXC);
   S.busy=true;status('');wait(true);S.ctl=window.AbortController?new AbortController():null;
+  var cr=S.kind==='cross',ask=cr?Math.min(20,total()+4):total();
   try{
-    var res=await fetch('/api/generate-test',{method:'POST',headers:await authH(),signal:S.ctl&&S.ctl.signal,body:JSON.stringify({text:text,topic:$('#ax-topic').value.trim(),kind:S.kind,count:total(),counts:S.counts,level:S.level,request:reqText()})});
+    var res=await fetch('/api/generate-test',{method:'POST',headers:await authH(),signal:S.ctl&&S.ctl.signal,body:JSON.stringify({text:text,topic:$('#ax-topic').value.trim(),kind:cr?'text':S.kind,count:ask,counts:cr?{mcq:0,tf:0,text:ask}:S.counts,level:S.level,request:cr?(window.Crossword?window.Crossword.aiRequest(ask):''):reqText()})});
     var data={};try{data=await res.json()}catch(e){}
     if(!res.ok){var er=Error(data.error||T('Test tuzishda xatolik yuz berdi.'));er.retry=Number(data.retryAfter)||0;er.raw=true;throw er}
+    if(cr){var cwW=window.Crossword?window.Crossword.fromAI(data.questions||[]).slice(0,total()):[];
+      if(typeof data.remainingToday==='number'){S.remain=data.remainingToday;quota()}
+      wait(false);
+      if(!window.Crossword){status('Krossvord yuklanmadi — sahifani yangilang.',true);return}
+      if(!cwW.length){status('Mos so’z topilmadi — boshqa fayl bilan urinib ko’ring.',true);return}
+      window.Crossword.createFrom({title:$('#ax-topic').value.trim()||data.topic||'',words:cwW});
+      if(window.confetti)confetti(innerWidth/2,innerHeight*.3,36);
+      return}
     var generatedQuestions=B.QE.from(data.questions.map(normQ).filter(function(x,i,a){var n=x.q.trim().toLowerCase();return a.findIndex(function(y){return y.q.trim().toLowerCase()===n})===i}));
     var requestedCount=Number(data.requestedCount)||total();
     S.cur={topic:$('#ax-topic').value.trim()||data.topic||T('Yangi test'),questions:generatedQuestions,file:fs.map(function(f){return f.name}).join(', '),m:'quiz'};
@@ -274,7 +283,7 @@ function init(){
   ['dragleave','drop'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove('over')})});
   dz.addEventListener('drop',function(e){addFiles(e.dataTransfer&&e.dataTransfer.files)});
   $('#ax-files').addEventListener('click',function(e){var b=e.target.closest('[data-rmf]');if(!b)return;S.files.splice(+b.dataset.rmf,1);status('');renderFiles()});
-  $('#ax-types').addEventListener('click',function(e){var kind=e.target.closest('[data-kind]');if(kind){setKind(kind.dataset.kind);return}var count=e.target.closest('[data-count]');if(count){S.count=+count.dataset.count;S.counts={mcq:0,text:0,tf:0};S.counts[S.kind]=S.count;renderTypes();return}var b=e.target.closest('[data-axt]');if(!b)return;var k=b.dataset.axt,d=+b.dataset.d;if(d>0&&total()>=20)return;if(d<0&&total()<=3)return;S.counts[k]=Math.max(0,S.counts[k]+d);S.mixCounts=Object.assign({},S.counts);renderTypes()});
+  $('#ax-types').addEventListener('click',function(e){var kind=e.target.closest('[data-kind]');if(kind){setKind(kind.dataset.kind);return}var count=e.target.closest('[data-count]');if(count){S.count=+count.dataset.count;S.counts={mcq:0,text:0,tf:0};S.counts[S.kind==='cross'?'text':S.kind]=S.count;renderTypes();return}var b=e.target.closest('[data-axt]');if(!b)return;var k=b.dataset.axt,d=+b.dataset.d;if(d>0&&total()>=20)return;if(d<0&&total()<=3)return;S.counts[k]=Math.max(0,S.counts[k]+d);S.mixCounts=Object.assign({},S.counts);renderTypes()});
   $('#ax-lv').addEventListener('click',function(e){var b=e.target.closest('[data-l]');if(!b)return;S.level=b.dataset.l;$$('#ax-lv button').forEach(function(p){p.setAttribute('aria-pressed',p===b)})});
   $('#ax-go').addEventListener('click',generate);
   $('#ax-cancel').addEventListener('click',function(){if(S.ctl)S.ctl.abort()});

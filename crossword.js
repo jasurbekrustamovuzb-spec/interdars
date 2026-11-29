@@ -178,6 +178,13 @@ html.cw-open body>*:not(#cw){visibility:hidden!important}
 #cw .ns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #cw .ns button{min-width:46px;height:40px;padding:0 12px;border-radius:12px;border:1.5px solid #E1E6F4;font-weight:800;background:#fff;color:#69739A}
 #cw .ns button[aria-pressed=true]{background:#7A4DFF;border-color:#7A4DFF;color:#fff}
+#cw .cd-n{padding:10px}#cw .hint.sm{font-size:12px;margin-top:10px;opacity:.9}
+#cw .ns .nl{align-self:center;font-weight:800;font-size:13px;color:#69739A;margin-right:2px}
+#cw .ns button{min-width:42px;height:36px}
+#cw .drop{padding:14px;margin-top:8px}
+#cw .ghost{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 16px;margin:0 0 14px;border:2px dashed #C9B8FF;border-radius:18px;background:#FBFAFF;color:#5B34D6}
+#cw .ghost>span{font-size:24px}#cw .ghost b{display:block;font-size:15px}#cw .ghost small{color:#69739A;font-size:12.5px;font-weight:600}
+#cw .ghost:hover{background:#F2EDFF}
 #cw .spin{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(122,77,255,.3);border-top-color:#7A4DFF;animation:cwsp .8s linear infinite;display:inline-block}
 @keyframes cwsp{to{transform:rotate(360deg)}}
 #cw .pv{overflow:auto;padding:8px 0 2px;text-align:center}
@@ -211,32 +218,35 @@ function close(){
 function startEdit(l,isNew){
   open();var c=l.cw||{};
   S={v:'edit',l:l,isNew:isNew,title:l.title||(isNew?defTitle():''),words:clone(c.words||[]),secret:c.secret||'',lay:c.lay?clone(c.lay):null,chg:0,msg:'',
-    ai:{files:[],count:10,busy:false,cool:0,msg:'',err:false}};
-  if(!S.words.length)S.words=[{a:'',q:''},{a:'',q:''},{a:'',q:''},{a:'',q:''}];
+    manual:false,secOpen:!!(c.secret),ai:{files:[],count:10,busy:false,cool:0,msg:'',err:false}};
   paintEdit()}
 function wrow(w,i){
-  return '<div class="wr'+(leaks(w)?' bad':'')+'" data-r="'+i+'"><span class="wn">'+(i+1)+'</span><div class="wf"><input class="wi wa" data-i="'+i+'" data-f="a" value="'+esc(w.a)+'" placeholder="Atama (bitta so’z)" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Atama"><input class="wi wq" data-i="'+i+'" data-f="q" value="'+esc(w.q)+'" placeholder="Ta’rif / savol (javob so’zi bo’lmasin)" maxlength="140" autocomplete="off" aria-label="Ta’rif"><span class="wl">⚠️ Ta’rifda javob so’zi bor — o’zgartiring</span></div><button class="wx" data-a="rmw" data-i="'+i+'" aria-label="O’chirish">'+ico('trash')+'</button></div>'}
+  return '<div class="wr'+(leaks(w)?' bad':'')+'" data-r="'+i+'"><span class="wn">'+(i+1)+'</span><div class="wf"><input class="wi wa" data-i="'+i+'" data-f="a" value="'+esc(w.a)+'" placeholder="Atama" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Atama"><input class="wi wq" data-i="'+i+'" data-f="q" value="'+esc(w.q)+'" placeholder="Ta’rif" maxlength="140" autocomplete="off" aria-label="Ta’rif"><span class="wl">⚠️ Ta’rifda javob bor</span></div><button class="wx" data-a="rmw" data-i="'+i+'" aria-label="O’chirish">'+ico('trash')+'</button></div>'}
 function paintEdit(){
-  if(!S||S.v!=='edit')return;var A=S.ai;
+  if(!S||S.v!=='edit')return;var A=S.ai,hasW=S.words.length>0||S.manual;
   var h='<div class="ch"><button class="ic" data-a="x" aria-label="Yopish">'+ico('x')+'</button><b>🧩 '+T('Krossvord')+'</b></div><div class="cb" id="cw-b">';
-  h+='<div class="cd"><h3>Nomi</h3><input class="wi" id="cw-t" value="'+esc(S.title)+'" maxlength="80" placeholder="'+esc(defTitle())+'" aria-label="Nomi"></div>';
-  h+='<div class="cd"><h3>✨ AI bilan tuzish <span class="bdg" style="background:#FFF3D6;color:#9A6200">fayldan</span></h3><p class="hint">Darslik, taqdimot yoki konspekt yuklang. AI faqat asosiy atamalar, tushunchalar va nomlardan krossvord tuzadi; mayda tafsilot, sana va raqamlarni olmaydi.</p>'
-   +'<label class="drop" id="cw-drop" for="cw-file"><b>📄 Fayl tanlang yoki shu yerga tashlang</b><small>PDF, DOC, DOCX, PPT, PPTX · 3 MB gacha</small></label><input type="file" id="cw-file" hidden multiple accept=".pdf,.doc,.docx,.ppt,.pptx"><div id="cw-fl"></div>'
-   +'<div class="ns" id="cw-ns" role="group" aria-label="So’zlar soni">'+CNTS.map(function(n){return '<button data-a="cnt" data-n="'+n+'" aria-pressed="'+(A.count===n)+'">'+n+' ta</button>'}).join('')+'</div>'
-   +'<p class="hint" style="margin-top:10px">🔒 Faylning o’zi saqlanmaydi: u qurilmangizda o’qiladi, faqat undan olingan matn Google AI’ga yuboriladi. Bepul rejimda Google bu matndan xizmatni yaxshilash uchun foydalanishi mumkin.</p>'
-   +'<div class="row"><button class="wb wb-p" data-a="agen" id="cw-go">✨ Krossvord so’zlarini yaratish</button></div><p class="msg" id="cw-am"></p></div>';
-  h+='<div class="cd"><h3>Atamalar va ta’riflar <span class="bdg" id="cw-n"></span></h3><p class="hint">Qo’lda yozing yoki AI natijasini tahrirlang: so’zni o’zgartirish, ta’rifni qayta yozish yoki o’chirish mumkin.</p><div id="cw-w">'+S.words.map(wrow).join('')+'</div>'
-   +'<div class="row"><button class="wb wb-s sm" data-a="addw">'+ico('plus')+' So’z qo’shish</button></div><p class="msg" id="cw-m"></p></div>';
-  h+='<div class="cd"><h3>🔑 Yashirin so’z <span class="hint" style="margin-left:4px">(ixtiyoriy)</span></h3><p class="hint">Mavzuning eng muhim atamasi. Uning harflari krossvord ichida sariq kataklarga joylashadi; so’zlar topilgan sari u ochiladi.</p><input class="wi wa" id="cw-s" value="'+esc(S.secret)+'" maxlength="16" placeholder="Masalan: FOTOSINTEZ" autocomplete="off" spellcheck="false" aria-label="Yashirin so’z" style="margin-top:8px"><p class="msg" id="cw-sm"></p></div>';
-  h+='<div class="cd"><h3>Ko’rinish <button class="wb wb-s sm" data-a="shuf" style="margin-left:auto">🔄 Boshqacha joylashtir</button></h3><div class="pv" id="cw-pv"></div><p class="msg" id="cw-pm"></p></div>';
-  h+='</div><div class="bar"><button class="wb wb-p" data-a="save">'+ico('save')+' Saqlash</button><button class="wb wb-s" data-a="play">'+ico('play')+' O’ynash</button><button class="wb wb-s" data-a="doc">'+ico('dl')+' Word</button><button class="wb wb-g" data-a="key">'+ico('dl')+' Javoblar bilan</button><button class="wb wb-g" data-a="share">'+ico('share')+' Ulashish</button></div>';
+  h+='<div class="cd cd-n"><input class="wi" id="cw-t" value="'+esc(S.title)+'" maxlength="80" placeholder="Krossvord nomi" aria-label="Nomi"></div>';
+  h+='<div class="cd"><h3>✨ AI bilan tuzish</h3>'
+   +'<label class="drop" id="cw-drop" for="cw-file"><b>📄 Fayl yuklang</b><small>PDF · Word · PowerPoint · 3 MB gacha</small></label><input type="file" id="cw-file" hidden multiple accept=".pdf,.doc,.docx,.ppt,.pptx"><div id="cw-fl"></div>'
+   +'<div class="ns" id="cw-ns" role="group" aria-label="So’zlar soni"><span class="nl">So’zlar:</span>'+CNTS.map(function(n){return '<button data-a="cnt" data-n="'+n+'" aria-pressed="'+(A.count===n)+'">'+n+'</button>'}).join('')+'</div>'
+   +'<div class="row"><button class="wb wb-p" data-a="agen" id="cw-go">✨ Yaratish</button></div><p class="msg" id="cw-am"></p>'
+   +'<p class="hint sm">🔒 Fayl saqlanmaydi: u qurilmangizda o’qiladi, faqat matni Google AI’ga yuboriladi. Bepul rejimda Google bu matndan xizmatni yaxshilash uchun foydalanishi mumkin.</p></div>';
+  if(hasW){
+    h+='<div class="cd"><h3>Atamalar <span class="bdg" id="cw-n"></span></h3><div id="cw-w">'+S.words.map(wrow).join('')+'</div>'
+     +'<div class="row"><button class="wb wb-s sm" data-a="addw">'+ico('plus')+' So’z qo’shish</button></div><p class="msg" id="cw-m"></p></div>'}
+  else h+='<button class="ghost" data-a="manual"><span>✍️</span><div><b>Qo’lda kiritish</b><small>O’zingiz atama va ta’rif yozasiz</small></div></button><p class="msg" id="cw-m"></p>';
+  if(S.secOpen)h+='<div class="cd"><h3>🔑 Yashirin so’z</h3><input class="wi wa" id="cw-s" value="'+esc(S.secret)+'" maxlength="16" placeholder="Masalan: FOTOSINTEZ" autocomplete="off" spellcheck="false" aria-label="Yashirin so’z"><p class="hint sm">Mavzuning asosiy atamasi. Harflari to’rdagi sariq kataklarga joylashadi, so’zlar topilgan sari u ochiladi.</p><p class="msg" id="cw-sm"></p></div>';
+  else h+='<button class="ghost" data-a="secopen"><span>🔑</span><div><b>Yashirin so’z qo’shish</b><small>Ixtiyoriy · harflari sariq kataklarda yashirinadi</small></div></button>';
+  h+='<div class="cd" id="cw-pc" hidden><h3>Ko’rinish <button class="wb wb-s sm" data-a="shuf" style="margin-left:auto">🔄 Boshqacha</button></h3><div class="pv" id="cw-pv"></div><p class="msg" id="cw-pm"></p></div>';
+  h+='</div><div class="bar"><button class="wb wb-p" data-a="save">'+ico('save')+' Saqlash</button><button class="wb wb-s" data-a="play">'+ico('play')+' O’ynash</button><button class="wb wb-s" data-a="doc">'+ico('dl')+' Word</button><button class="wb wb-g" data-a="key">'+ico('dl')+' Javoblar</button><button class="wb wb-g" data-a="share">'+ico('share')+' Ulashish</button></div>';
   R.className='';R.innerHTML=h;paintFiles();paintCnt();paintPrev();upAi()}
 function valid(){return S.words.filter(okWord)}
 function paintCnt(){var b=$('#cw-n');if(b)b.textContent=valid().length+' / '+MAXW}
 function paintPrev(){
-  var pv=$('#cw-pv'),pm=$('#cw-pm');if(!pv)return;
-  var ws=valid(),dup=false;
-  if(ws.length<2){pv.innerHTML='<p class="hint">Kamida 2 ta to’liq so’z (atama + ta’rif) yozilgach to’r shu yerda ko’rinadi.</p>';pm.textContent='';return}
+  var pv=$('#cw-pv'),pm=$('#cw-pm'),pc=$('#cw-pc');if(!pv)return;
+  var ws=valid();
+  if(pc)pc.hidden=ws.length<2;
+  if(ws.length<2){pv.innerHTML='';pm.textContent='';return}
   var cw={words:ws,secret:S.secret};
   if(!S.lay||S.lay.sig!==sig(cw)||S.lay.p.length!==ws.length){S.lay=null;try{S.lay=ensureLay(cw)}catch(e){console.error(e)}}
   var L=S.lay;if(!L){pv.innerHTML='';return}
@@ -305,6 +315,14 @@ async function aiAdd(list){
   if(S===st)paintFiles()}
 /* AI uchun ko‘rsatma (prompt): savol-javob shaklida so‘raymiz, so‘ng mijozda krossvordga aylantiramiz */
 function aiHint(n){return 'Krossvord uchun tuz: '+n+' ta savol-javob. Javob — mavzuning ASOSIY atamasi, tushunchasi yoki nomi: BITTA so’z (3–14 harf, probelsiz, raqamsiz). Savol — shu atamaning qisqa ta’rifi (90 belgigacha), materialdan olingan. Ta’rifda javob so’zi yoki uning o’zagi qatnashmasin. Mayda tafsilot, sana, raqam, ro’yxat tartibi, umumiy so’zlarni OLMA. Javoblar takrorlanmasin; o’quvchi mavzuni eslab qolishi va bilimini sinashi uchun eng muhim atamalarni tanla.'}
+
+function convertAI(qs,have,api){
+  var add=[];
+  qs.map(api.normQ).forEach(function(q){
+    var raw=clean(q.ans||''),a=normA(raw.split(/[\s,;(]/)[0]),u=units(a);
+    if(!q.q||u.length<3||u.length>LIMA||/\d/.test(raw)||have[a]||/\s/.test(raw.replace(/\s*\(.*\)\s*$/,'')))return;
+    have[a]=1;add.push({a:a,q:maskLeak(clean(q.q).replace(/^\d+[.)]\s*/,''),a).slice(0,140)})});
+  return add}
 async function aiGen(){
   var A=S.ai,st=S,api=window.aiTestApi;if(A.busy)return;
   var fs=aiOk();if(!fs.length){aiNote('Avval fayl tanlang.',1);return}
@@ -318,14 +336,10 @@ async function aiGen(){
     if(!res.ok){var er=Error(data.error||'AI xatolik berdi.');er.retry=Number(data.retryAfter)||0;er.raw=1;throw er}
     if(S!==st)return;
     var have={};S.words.forEach(function(w){var k=normA(w.a);if(k)have[k]=1});
-    var add=[],skipped=0;
-    (data.questions||[]).map(api.normQ).forEach(function(q){
-      var raw=clean(q.ans||''),a=normA(raw.split(/[\s,;(]/)[0]),u=units(a);
-      if(!q.q||u.length<3||u.length>LIMA||/\d/.test(raw)||have[a]||/\s/.test(raw.replace(/\s*\(.*\)\s*$/,''))){skipped++;return}
-      have[a]=1;add.push({a:a,q:maskLeak(clean(q.q).replace(/^\d+[.)]\s*/,''),a).slice(0,140)})});
+    var add=convertAI(data.questions||[],have,api);
     add=add.slice(0,want);
     if(!add.length){aiNote('Mos so’z topilmadi — boshqa fayl yoki mavzu bilan urinib ko’ring.',1);return}
-    S.words=S.words.filter(function(w){return clean(w.a)||clean(w.q)});
+    S.manual=true;S.words=S.words.filter(function(w){return clean(w.a)||clean(w.q)});
     S.words=S.words.concat(add).slice(0,MAXW);S.lay=null;S.chg=1;
     var fl=S.ai.files,cnt=S.ai.count;paintEdit();S.ai.files=fl;S.ai.count=cnt;paintFiles();
     aiNote(add.length+' ta so’z qo’shildi. Ta’riflarni o’qib chiqing, kerak bo’lsa tahrirlang.'+(cut?' Matn qisqartirildi.':'')+(typeof data.remainingToday==='number'?' Bugun yana '+data.remainingToday+' ta urinish bor.':''));
@@ -590,8 +604,10 @@ function onClick(e){
   if(a==='doc'){download(false);return}
   if(a==='key'){download(true);return}
   if(a==='share'){if(S.isNew||S.chg||!S.l.code){if(!save(false))return}var ap=App();if(ap.share)ap.share(S.l);return}
+  if(a==='manual'){S.manual=true;S.words.push({a:'',q:''});paintEdit();var f0=$('#cw-w input');if(f0)f0.focus();return}
+  if(a==='secopen'){S.secOpen=true;paintEdit();var f1=$('#cw-s');if(f1)f1.focus();return}
   if(a==='addw'){if(S.words.length>=MAXW){msg('#cw-m','Ko’pi bilan '+MAXW+' ta so’z',1);return}S.words.push({a:'',q:''});var w=$('#cw-w');if(w){w.insertAdjacentHTML('beforeend',wrow(S.words[S.words.length-1],S.words.length-1));var ins=w.querySelectorAll('.wr');ins[ins.length-1].querySelector('input').focus()}paintCnt();return}
-  if(a==='rmw'){var i=+b.dataset.i;S.words.splice(i,1);S.lay=null;S.chg=1;var fl=S.ai.files;paintEdit();return}
+  if(a==='rmw'){var i=+b.dataset.i;S.words.splice(i,1);if(!S.words.length)S.manual=false;S.lay=null;S.chg=1;var fl=S.ai.files;paintEdit();return}
   if(a==='shuf'){var ws2=valid();if(ws2.length<2)return;var c2={words:ws2,secret:S.secret};S.lay=null;try{S.lay=ensureLay(c2,true)}catch(e2){}S.chg=1;paintPrev();return}
   if(a==='cnt'){A.count=+b.dataset.n;$$('#cw-ns button').forEach(function(x){x.setAttribute('aria-pressed',+x.dataset.n===A.count)});return}
   if(a==='agen'){aiGen();return}
@@ -599,6 +615,9 @@ function onClick(e){
 
 /* ===== ochiq API ===== */
 window.Crossword={
+  aiRequest:function(n){return aiHint(n)},
+  fromAI:function(qs){var api=window.aiTestApi;return api?convertAI(qs||[],{},api):[]},
+  createFrom:function(o){startEdit({m:'cross',title:o.title||'',cw:{words:o.words||[],secret:''}},true);S.chg=1},
   create:function(){startEdit({m:'cross',title:'',cw:{words:[],secret:''}},true)},
   edit:function(l){if(l&&l.cw)startEdit(l,false)},
   host:function(l){if(l&&l.cw)playStart(l,clone(l.cw),null)},
