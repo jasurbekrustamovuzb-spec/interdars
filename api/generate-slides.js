@@ -1,7 +1,7 @@
 /* Taqdimot matni Groq orqali yaratiladi; Groq ishlamasa Gemini zaxiraga o'tadi. */
 const MAX_TEXT = 100000;
-const MAX_IMAGES = 7;
-const MAX_IMAGE_BYTES = 300000;
+const MAX_IMAGES = 6;
+const MAX_IMAGE_BYTES = 550000;
 const lastCall = new Map();
 
 function send(res, code, body) {
@@ -33,7 +33,7 @@ function normalize(data, count, topic) {
     bullets: (Array.isArray(s.bullets) ? s.bullets : []).map(x => clean(x, 220)).filter(Boolean).slice(0, 4),
     groups: (Array.isArray(s.groups) ? s.groups : []).slice(0, 2).map(g => ({ title: clean(g.title, 90), bullets: (Array.isArray(g.bullets) ? g.bullets : []).map(x => clean(x, 170)).filter(Boolean).slice(0, 3) })).filter(g => g.title && g.bullets.length),
     steps: (Array.isArray(s.steps) ? s.steps : []).slice(0, 4).map(x => ({ title: clean(x.title, 90), text: clean(x.text, 170) })).filter(x => x.title),
-    notes: clean(s.notes, 700), imageQuery: clean(s.imageQuery, 180), sources: cleanSources(s.sources)
+    notes: clean(s.notes, 700), imageQuery: clean(s.imageQuery, 180) || clean((topic || '') + ' ' + (s.title || ''), 180), sources: cleanSources(s.sources)
   }));
   const content = raw.filter((s, i) => i > 0 && s.layout !== 'cover' && s.layout !== 'agenda');
   const outline = (Array.isArray(data.outline) ? data.outline : []).map(x => clean(x, 100)).filter(Boolean).slice(0, 4);
@@ -76,30 +76,31 @@ async function groq(prompt, key, web) {
 async function commonsImage(query) {
   if (!query) return null;
   try {
-    const api = new URL('https://commons.wikimedia.org/w/api.php');
-    api.search = new URLSearchParams({ action: 'query', generator: 'search', gsrsearch: query, gsrnamespace: '6', gsrlimit: '6', prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '900', format: 'json', origin: '*' }).toString();
-    const search = await fetch(api, { headers: { 'User-Agent': 'InterDarsSlides/1.0 (educational presentation builder)' }, signal: AbortSignal.timeout(3500) });
-    if (!search.ok) return null;
-    const result = await search.json(), pages = Object.values(result.query && result.query.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
-    for (const page of pages) {
-      const info = page.imageinfo && page.imageinfo[0];
-      if (!info || !info.thumburl || !/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//i.test(info.thumburl)) continue;
-      const thumbPath = info.thumburl.split('?')[0];
-      if (!/\.(jpe?g|png)$/i.test(thumbPath) && !/^image\/(jpeg|png)$/i.test(info.thumbmime || '')) continue;
-      const length = Number(info.thumbsize || 0);
-      if (length > MAX_IMAGE_BYTES) continue;
-      const image = await fetch(info.thumburl, { headers: { 'User-Agent': 'InterDarsSlides/1.0 (educational presentation builder)' }, signal: AbortSignal.timeout(4000) });
-      if (!image.ok) continue;
-      const mime = (image.headers.get('content-type') || info.thumbmime || '').split(';')[0];
-      if (!/^image\/(jpeg|png)$/i.test(mime)) continue;
-      const bytes = Buffer.from(await image.arrayBuffer());
-      if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) continue;
-      const meta = info.extmetadata || {};
-      return {
-        data: 'data:' + mime + ';base64,' + bytes.toString('base64'),
-        title: plain(page.title, 180), url: clean(info.descriptionurl, 500),
-        artist: plain(meta.Artist && meta.Artist.value, 180), license: plain(meta.LicenseShortName && meta.LicenseShortName.value, 80)
-      };
+    const terms = [query, query.split(/\s+/).slice(0, 4).join(' ')].filter((x, i, a) => x && a.indexOf(x) === i);
+    for (const term of terms) {
+      const api = new URL('https://commons.wikimedia.org/w/api.php');
+      api.search = new URLSearchParams({ action: 'query', generator: 'search', gsrsearch: term, gsrnamespace: '6', gsrlimit: '8', prop: 'imageinfo', iiprop: 'url|thumbmime|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName', iiurlwidth: '900', format: 'json', origin: '*' }).toString();
+      const search = await fetch(api, { headers: { 'User-Agent': 'InterDarsSlides/1.0 (educational presentation builder)' }, signal: AbortSignal.timeout(8000) });
+      if (!search.ok) continue;
+      const result = await search.json(), pages = Object.values(result.query && result.query.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+      for (const page of pages) {
+        const info = page.imageinfo && page.imageinfo[0];
+        if (!info || !info.thumburl || !/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//i.test(info.thumburl)) continue;
+        if (!/^image\/(jpeg|png)$/i.test(info.thumbmime || '')) continue;
+        if (Number(info.thumbsize || 0) > MAX_IMAGE_BYTES) continue;
+        const image = await fetch(info.thumburl, { headers: { 'User-Agent': 'InterDarsSlides/1.0 (educational presentation builder)' }, signal: AbortSignal.timeout(6000) });
+        if (!image.ok) continue;
+        const mime = (image.headers.get('content-type') || info.thumbmime || '').split(';')[0];
+        if (!/^image\/(jpeg|png)$/i.test(mime)) continue;
+        const bytes = Buffer.from(await image.arrayBuffer());
+        if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) continue;
+        const meta = info.extmetadata || {};
+        return {
+          data: 'data:' + mime + ';base64,' + bytes.toString('base64'),
+          title: plain(page.title, 180), url: clean(info.descriptionurl, 500),
+          artist: plain(meta.Artist && meta.Artist.value, 180), license: plain(meta.LicenseShortName && meta.LicenseShortName.value, 80)
+        };
+      }
     }
   } catch (e) { console.error('generate-slides: commons image unavailable', e && e.name); }
   return null;
@@ -172,7 +173,7 @@ module.exports = async function handler(req, res) {
     }
     const slides = normalize(data, count, topic);
     await addImages(slides, web);
-    return send(res, 200, { title: clean(data.title, 150) || topic || 'Taqdimot', outline: (Array.isArray(data.outline) ? data.outline : []).map(x => clean(x, 100)).filter(Boolean).slice(0, 4), slides, provider });
+    return send(res, 200, { title: clean(data.title, 150) || topic || 'Taqdimot', outline: (Array.isArray(data.outline) ? data.outline : []).map(x => clean(x, 100)).filter(Boolean).slice(0, 4), slides, provider, imagesFound: slides.filter(s => s.image && s.image.data).length });
   } catch (e) {
     console.error('generate-slides: error', e && e.name);
     return send(res, 502, { error: 'Slayd tayyorlashda aloqa yoki javob formati xatosi. Qayta urinib ko’ring.' });
