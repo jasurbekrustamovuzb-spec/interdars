@@ -66,7 +66,7 @@ async function gemini(prompt, key, web) {
   });
 }
 async function groq(prompt, key, web) {
-  const body = { model: web ? (process.env.GROQ_SLIDES_SEARCH_MODEL || 'openai/gpt-oss-120b') : (process.env.GROQ_SLIDES_MODEL || 'llama-3.3-70b-versatile'), messages: [{ role: 'user', content: prompt }], temperature: web ? 0.2 : 0.5 };
+  const body = { model: web ? (process.env.GROQ_SLIDES_SEARCH_MODEL || 'openai/gpt-oss-120b') : (process.env.GROQ_SLIDES_MODEL || 'openai/gpt-oss-20b'), messages: [{ role: 'user', content: prompt }], temperature: web ? 0.2 : 0.5 };
   if (web) Object.assign(body, { max_completion_tokens: 8000, reasoning_effort: 'low', tool_choice: 'required', tools: [{ type: 'browser_search' }] });
   else Object.assign(body, { max_tokens: 8000, response_format: { type: 'json_object' } });
   return fetch('https://api.groq.com/openai/v1/chat/completions', {
