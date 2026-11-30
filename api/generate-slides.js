@@ -66,7 +66,7 @@ async function gemini(prompt, key, web) {
   });
 }
 async function groq(prompt, key, web) {
-  const body = { model: web ? (process.env.GROQ_SLIDES_SEARCH_MODEL || 'openai/gpt-oss-120b') : (process.env.GROQ_SLIDES_MODEL || 'llama-3.3-70b-versatile'), messages: [{ role: 'user', content: prompt }], temperature: 0.5 };
+  const body = { model: web ? (process.env.GROQ_SLIDES_SEARCH_MODEL || 'openai/gpt-oss-120b') : (process.env.GROQ_SLIDES_MODEL || 'llama-3.3-70b-versatile'), messages: [{ role: 'user', content: prompt }], temperature: web ? 0.2 : 0.5 };
   if (web) Object.assign(body, { max_completion_tokens: 8000, reasoning_effort: 'low', tool_choice: 'required', tools: [{ type: 'browser_search' }] });
   else Object.assign(body, { max_tokens: 8000, response_format: { type: 'json_object' } });
   return fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -128,7 +128,7 @@ MAZMUN QOIDALARI:
 - layout uchun cover, agenda, concept, image, comparison, steps, takeaway qiymatlaridan mosini tanla. Comparison uchun groups ichida 2 ta tomon va ularning aniq belgilarini yoz. Steps uchun steps ichida sababli ketma-ketlikdagi 3–4 qadam ber. Boshqa slaydlarda groups/steps bo'sh bo'lsin.
 - Har slayd uchun inglizcha, aniq imageQuery yoz: mavzuga mos real tarixiy surat, joy, buyum, tabiat yoki inson faoliyati. Bir xil rasm qidiruvini takrorlama. Reja va matnli xulosa slaydlariga imageQuery bo'sh qolsin.
 - Manbadan olingan muhim faktlar uchun sources massivida qisqa sarlavha va haqiqiy URL ber. Manba satrini slayd matniga kiritma. Notes ixtiyoriy: faqat o'qituvchiga kerakli izoh, takroriy eslatma emas.
-${web ? 'MAVZU BO’YICHA INTERNETDAN IZLA. Ishonchli manbalardan foydalan, fakt va sanalarni tekshir, sourcesga havolalarni kirit.' : 'Faqat berilgan material va ishonchli umumiy bilimdan foydalan; internetdan qidirmagin.'}
+${web ? 'Avval browser_search vositasi bilan mavzuni qidir. Kamida ikki ishonchli sahifani topib, asosiy dalillar va sanalarni tekshir. So‘ng slaydlarni yoz va faqat haqiqatan ochilgan sahifalarning URL manzillarini sourcesga qo‘y.' : 'Faqat berilgan material va ishonchli umumiy bilimdan foydalan; internetdan qidirmagin. Bilmagan havola yoki manbani to‘qib yozma.'}
 
 Faqat quyidagi JSON shaklida javob ber, markdown ishlatma: {"title":"...","outline":["...","...","..."],"slides":[{"layout":"cover","title":"...","lead":"...","bullets":[],"groups":[],"steps":[],"notes":"","imageQuery":"...","sources":[]},{"layout":"agenda","title":"Reja","lead":"","bullets":["...","...","..."],"groups":[],"steps":[],"notes":"","imageQuery":"","sources":[]}]}. slides massivida aynan ${count} element bo'lsin; har elementda shu kalitlar bo'lsin.
 
@@ -152,14 +152,22 @@ module.exports = async function handler(req, res) {
   const prompt = promptFor({ count, topic, request, text, web });
   let payload = {}, response;
   try {
-    let data, provider;
+    let data, provider, webSearchUsed = false;
     if (process.env.GROQ_API_KEY) {
       try {
         response = await groq(prompt, process.env.GROQ_API_KEY, web);
         payload = await response.json().catch(() => ({}));
-        if (response.ok) { data = parse(payload.choices?.[0]?.message?.content || ''); provider = 'groq'; }
+        if (response.ok) { data = parse(payload.choices?.[0]?.message?.content || ''); provider = 'groq'; webSearchUsed = web; }
         else console.error('generate-slides: groq error', response.status);
       } catch (e) { console.error('generate-slides: groq request failed', e && e.name); }
+      if (!data && web) {
+        try {
+          response = await groq(prompt + '\n\nInternet qidiruv vositasi javob bermadi. Umumiy bilim bilan davom et, tekshirilmagan sanalarni aniq fakt qilib ko’rsatma va manbalarni to’qima. Rasm qidiruvi alohida bajariladi.', process.env.GROQ_API_KEY, false);
+          payload = await response.json().catch(() => ({}));
+          if (response.ok) { data = parse(payload.choices?.[0]?.message?.content || ''); provider = 'groq'; }
+          else console.error('generate-slides: groq no-search fallback error', response.status);
+        } catch (e) { console.error('generate-slides: groq no-search fallback failed', e && e.name); }
+      }
     }
     if (!data && process.env.GEMINI_SLIDES_API_KEY) {
       response = await gemini(prompt, process.env.GEMINI_SLIDES_API_KEY, web);
@@ -173,7 +181,7 @@ module.exports = async function handler(req, res) {
     }
     const slides = normalize(data, count, topic);
     await addImages(slides, web);
-    return send(res, 200, { title: clean(data.title, 150) || topic || 'Taqdimot', outline: (Array.isArray(data.outline) ? data.outline : []).map(x => clean(x, 100)).filter(Boolean).slice(0, 4), slides, provider, imagesFound: slides.filter(s => s.image && s.image.data).length });
+    return send(res, 200, { title: clean(data.title, 150) || topic || 'Taqdimot', outline: (Array.isArray(data.outline) ? data.outline : []).map(x => clean(x, 100)).filter(Boolean).slice(0, 4), slides, provider, webSearchRequested: web, webSearchUsed, imagesFound: slides.filter(s => s.image && s.image.data).length });
   } catch (e) {
     console.error('generate-slides: error', e && e.name);
     return send(res, 502, { error: 'Slayd tayyorlashda aloqa yoki javob formati xatosi. Qayta urinib ko’ring.' });
