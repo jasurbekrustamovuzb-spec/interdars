@@ -1,6 +1,9 @@
-/* Taqdimotlar Groq orqali yaratiladi; Groq ishlamasa Gemini zaxiraga o'tadi. */
+/* Taqdimot matni Groq orqali yaratiladi; Groq ishlamasa Gemini zaxiraga o'tadi. */
 const MAX_TEXT = 100000;
+const MAX_IMAGES = 7;
+const MAX_IMAGE_BYTES = 300000;
 const lastCall = new Map();
+
 function send(res, code, body) {
   res.statusCode = code;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -8,6 +11,9 @@ function send(res, code, body) {
   res.end(JSON.stringify(body));
 }
 function clean(value, max) { return typeof value === 'string' ? value.trim().slice(0, max) : ''; }
+function plain(value, max) {
+  return clean(String(value || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&#039;/g, "'"), max);
+}
 function parse(raw) {
   const text = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   const a = text.indexOf('{'), b = text.lastIndexOf('}');
@@ -16,15 +22,32 @@ function parse(raw) {
   if (!Array.isArray(data.slides) || data.slides.length < 3) throw new Error('Slides missing');
   return data;
 }
-function normalize(data, count) {
-  const slides = data.slides.slice(0, count).map(s => ({
-    title: clean(s.title, 180),
-    bullets: (Array.isArray(s.bullets) ? s.bullets : []).map(x => clean(x, 300)).filter(Boolean).slice(0, 5),
-    notes: clean(s.notes, 1000), emoji: clean(s.emoji, 8),
-    sources: (Array.isArray(s.sources) ? s.sources : []).map(x => ({ title: clean(x.title, 120), url: clean(x.url, 500) }))
-      .filter(x => /^https?:\/\//i.test(x.url)).slice(0, 3)
+function cleanSources(value) {
+  return (Array.isArray(value) ? value : []).map(x => ({ title: clean(x && x.title, 120), url: clean(x && x.url, 500) }))
+    .filter(x => /^https:\/\//i.test(x.url)).slice(0, 4);
+}
+function normalize(data, count, topic) {
+  const raw = data.slides.slice(0, count).map(s => ({
+    layout: ['cover', 'agenda', 'comparison', 'steps', 'takeaway', 'concept', 'image'].includes(s.layout) ? s.layout : 'concept',
+    title: clean(s.title, 150), lead: clean(s.lead, 260),
+    bullets: (Array.isArray(s.bullets) ? s.bullets : []).map(x => clean(x, 220)).filter(Boolean).slice(0, 4),
+    groups: (Array.isArray(s.groups) ? s.groups : []).slice(0, 2).map(g => ({ title: clean(g.title, 90), bullets: (Array.isArray(g.bullets) ? g.bullets : []).map(x => clean(x, 170)).filter(Boolean).slice(0, 3) })).filter(g => g.title && g.bullets.length),
+    steps: (Array.isArray(s.steps) ? s.steps : []).slice(0, 4).map(x => ({ title: clean(x.title, 90), text: clean(x.text, 170) })).filter(x => x.title),
+    notes: clean(s.notes, 700), imageQuery: clean(s.imageQuery, 180), sources: cleanSources(s.sources)
   }));
-  if (slides.some(s => !s.title || !s.bullets.length)) throw new Error('Slides incomplete');
+  const content = raw.filter((s, i) => i > 0 && s.layout !== 'cover' && s.layout !== 'agenda');
+  const outline = (Array.isArray(data.outline) ? data.outline : []).map(x => clean(x, 100)).filter(Boolean).slice(0, 4);
+  while (outline.length < 3 && content.length) {
+    const candidate = content[outline.length] && content[outline.length].title;
+    if (!candidate) break;
+    outline.push(candidate);
+  }
+  const coverRaw = raw.find(s => s.layout === 'cover') || raw[0];
+  const agendaRaw = raw.find(s => s.layout === 'agenda');
+  const cover = Object.assign({}, coverRaw, { layout: 'cover', title: clean(data.title, 150) || clean(coverRaw.title, 150) || topic || 'Taqdimot', bullets: [], groups: [], steps: [], imageQuery: clean(coverRaw.imageQuery, 180) || clean(data.imageQuery, 180) || topic, sources: coverRaw.sources || [] });
+  const agenda = Object.assign({}, agendaRaw || {}, { layout: 'agenda', title: 'Reja', lead: '', bullets: outline.slice(0, 4), groups: [], steps: [], imageQuery: '', notes: '' });
+  const slides = [cover, agenda].concat(content).slice(0, count);
+  if (slides.length < 3 || slides.some((s, i) => i > 1 && !s.title)) throw new Error('Slides incomplete');
   return slides;
 }
 async function userFromToken(token) {
@@ -35,7 +58,7 @@ async function userFromToken(token) {
   const u = await r.json(); return u && u.id ? u : null;
 }
 async function gemini(prompt, key, web) {
-  const body = { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.45, maxOutputTokens: 7000 } };
+  const body = { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.45, maxOutputTokens: 8000 } };
   if (web) body.tools = [{ google_search: {} }];
   else body.generationConfig.responseMimeType = 'application/json';
   return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(process.env.GEMINI_SLIDES_MODEL || 'gemini-2.5-flash') + ':generateContent', {
@@ -43,12 +66,68 @@ async function gemini(prompt, key, web) {
   });
 }
 async function groq(prompt, key, web) {
-  const body = { model: web ? (process.env.GROQ_SLIDES_SEARCH_MODEL || 'openai/gpt-oss-120b') : (process.env.GROQ_SLIDES_MODEL || 'llama-3.3-70b-versatile'), messages: [{ role: 'user', content: prompt }], temperature: 0.45 };
-  if (web) Object.assign(body, { max_completion_tokens: 7000, reasoning_effort: 'low', tool_choice: 'required', tools: [{ type: 'browser_search' }] });
-  else Object.assign(body, { max_tokens: 7000, response_format: { type: 'json_object' } });
+  const body = { model: web ? (process.env.GROQ_SLIDES_SEARCH_MODEL || 'openai/gpt-oss-120b') : (process.env.GROQ_SLIDES_MODEL || 'llama-3.3-70b-versatile'), messages: [{ role: 'user', content: prompt }], temperature: 0.5 };
+  if (web) Object.assign(body, { max_completion_tokens: 8000, reasoning_effort: 'low', tool_choice: 'required', tools: [{ type: 'browser_search' }] });
+  else Object.assign(body, { max_tokens: 8000, response_format: { type: 'json_object' } });
   return fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000)
   });
+}
+async function commonsImage(query) {
+  if (!query) return null;
+  try {
+    const api = new URL('https://commons.wikimedia.org/w/api.php');
+    api.search = new URLSearchParams({ action: 'query', generator: 'search', gsrsearch: query, gsrnamespace: '6', gsrlimit: '6', prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '900', format: 'json', origin: '*' }).toString();
+    const search = await fetch(api, { headers: { 'User-Agent': 'InterDarsSlides/1.0 (educational presentation builder)' }, signal: AbortSignal.timeout(3500) });
+    if (!search.ok) return null;
+    const result = await search.json(), pages = Object.values(result.query && result.query.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+    for (const page of pages) {
+      const info = page.imageinfo && page.imageinfo[0];
+      if (!info || !info.thumburl || !/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//i.test(info.thumburl)) continue;
+      const thumbPath = info.thumburl.split('?')[0];
+      if (!/\.(jpe?g|png)$/i.test(thumbPath) && !/^image\/(jpeg|png)$/i.test(info.thumbmime || '')) continue;
+      const length = Number(info.thumbsize || 0);
+      if (length > MAX_IMAGE_BYTES) continue;
+      const image = await fetch(info.thumburl, { headers: { 'User-Agent': 'InterDarsSlides/1.0 (educational presentation builder)' }, signal: AbortSignal.timeout(4000) });
+      if (!image.ok) continue;
+      const mime = (image.headers.get('content-type') || info.thumbmime || '').split(';')[0];
+      if (!/^image\/(jpeg|png)$/i.test(mime)) continue;
+      const bytes = Buffer.from(await image.arrayBuffer());
+      if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) continue;
+      const meta = info.extmetadata || {};
+      return {
+        data: 'data:' + mime + ';base64,' + bytes.toString('base64'),
+        title: plain(page.title, 180), url: clean(info.descriptionurl, 500),
+        artist: plain(meta.Artist && meta.Artist.value, 180), license: plain(meta.LicenseShortName && meta.LicenseShortName.value, 80)
+      };
+    }
+  } catch (e) { console.error('generate-slides: commons image unavailable', e && e.name); }
+  return null;
+}
+async function addImages(slides, enabled) {
+  if (!enabled) return slides;
+  const targets = slides.map((s, i) => ({ s, i })).filter(x => x.s.imageQuery && (x.i === 0 || (x.i > 1 && x.s.layout !== 'takeaway')));
+  const selected = targets.length <= MAX_IMAGES ? targets : targets.filter((_, i) => i === 0 || i === targets.length - 1 || i % Math.ceil(targets.length / MAX_IMAGES) === 0).slice(0, MAX_IMAGES);
+  await Promise.all(selected.map(async x => { x.s.image = await commonsImage(x.s.imageQuery); }));
+  return slides;
+}
+function promptFor({ count, topic, request, text, web }) {
+  return `Sen maktab darsi uchun mazmunli va tushunarli taqdimot yozadigan tajribali o'qituvchi va muharrirsan. O'zbek lotinida yoz. Mavzu: ${topic || 'biriktirilgan materialdan aniqlang'}. Qo'shimcha istak: ${request || 'yo’q'}. Aynan ${count} ta slayd tuz.
+
+MAZMUN QOIDALARI:
+- Mavzuni avval tushuntir, so'ng uning 3 yoki 4 ta eng muhim qismiga mantiqiy tartibda o't. Ikkinchi slayd aynan "Reja" bo'lsin va outline ichida shu 3–4 qism nomi tursin.
+- Birinchi slayd faqat aniq mavzu nomi va bitta mazmunli kirish jumlasi. Ikkinchisi reja. O'rtadagi slaydlar reja bo'limlarini yetarli izoh va misol bilan ochsin. Oxirgisi 2–3 aniq xulosa bilan yakunlansin.
+- Har mazmun slaydida bitta asosiy fikrni tushuntir: lead maydonida sodda, to'liq jumla; keyin 2–4 ta lo'nda, mazmunli dalil yoki misol. Bir punkt odatda 8–18 so'z bo'lsin. Tushunarsiz qisqartma, umumiy gap va ma'nosiz qisqa ibora yozma.
+- Bir xil eslatma, "muhim", "xulosa", "bu slaydda", AI haqidagi izoh, bezak emoji, sun'iy shior va takrorlarni yozma. Mavzuga tegishli bo'lmagan bo'lim qo'shma.
+- layout uchun cover, agenda, concept, image, comparison, steps, takeaway qiymatlaridan mosini tanla. Comparison uchun groups ichida 2 ta tomon va ularning aniq belgilarini yoz. Steps uchun steps ichida sababli ketma-ketlikdagi 3–4 qadam ber. Boshqa slaydlarda groups/steps bo'sh bo'lsin.
+- Har slayd uchun inglizcha, aniq imageQuery yoz: mavzuga mos real tarixiy surat, joy, buyum, tabiat yoki inson faoliyati. Bir xil rasm qidiruvini takrorlama. Reja va matnli xulosa slaydlariga imageQuery bo'sh qolsin.
+- Manbadan olingan muhim faktlar uchun sources massivida qisqa sarlavha va haqiqiy URL ber. Manba satrini slayd matniga kiritma. Notes ixtiyoriy: faqat o'qituvchiga kerakli izoh, takroriy eslatma emas.
+${web ? 'MAVZU BO’YICHA INTERNETDAN IZLA. Ishonchli manbalardan foydalan, fakt va sanalarni tekshir, sourcesga havolalarni kirit.' : 'Faqat berilgan material va ishonchli umumiy bilimdan foydalan; internetdan qidirmagin.'}
+
+Faqat quyidagi JSON shaklida javob ber, markdown ishlatma: {"title":"...","outline":["...","...","..."],"slides":[{"layout":"cover","title":"...","lead":"...","bullets":[],"groups":[],"steps":[],"notes":"","imageQuery":"...","sources":[]},{"layout":"agenda","title":"Reja","lead":"","bullets":["...","...","..."],"groups":[],"steps":[],"notes":"","imageQuery":"","sources":[]}]}. slides massivida aynan ${count} element bo'lsin; har elementda shu kalitlar bo'lsin.
+
+MATERIAL (bo'sh bo'lishi mumkin):
+${text || '(mavzu asosida mustaqil va sodda tushuntir)'} `;
 }
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(res, 405, { error: 'POST talab qilinadi.' }); }
@@ -61,32 +140,34 @@ module.exports = async function handler(req, res) {
   if (now - previous < 12000) return send(res, 429, { error: 'Yangi taqdimot yaratishdan oldin biroz kuting.', retryAfter: Math.ceil((12000 - now + previous) / 1000) });
   lastCall.set(user.id, now);
   const body = req.body || {}, text = clean(body.text, MAX_TEXT), topic = clean(body.topic, 180), request = clean(body.request, 600), web = body.web !== false;
-  const count = Math.max(4, Math.min(12, Number(body.count) || 8));
+  const count = Math.max(6, Math.min(12, Number(body.count) || 8));
   if (!topic && text.length < 80) return send(res, 400, { error: 'Taqdimot mavzusini yozing yoki kamida 80 belgili fayl biriktiring.' });
-  if (!process.env.GROQ_API_KEY && !process.env.GEMINI_SLIDES_API_KEY) return send(res, 503, { error: 'Vercel Preview deployida GROQ_API_KEY sozlanmagan. Environment Variables ichida Preview ni tanlab, shu branchni qayta deploy qiling.' });
-  const prompt = `Sen tajribali taqdimot muallifisan. O'zbek lotin tilida aynan ${count} slayd tayyorla. Mavzu: ${topic || 'biriktirilgan materialdan aniqlang'}. Qo'shimcha istak: ${request || 'yo’q'}. ${web ? 'Mavzu bo’yicha internetdan izla, ishonchli va dolzarb manbalardan foydalan. Faktlarni uydirma. Har slaydda tegishli manbalar uchun sources massiviga title va to’liq https URL yoz.' : 'Faqat quyidagi materialdan foydalan, internetdan izlama.'} Har slaydda qisqa sarlavha (title), 2–5 ta lo'nda punkt (bullets), ma'ruzachi uchun 1–3 gap (notes), mavzuga mos emoji bo'lsin. Birinchi slayd kirish, oxirgisi xulosa bo'lsin. Faqat JSON qaytar: {"title":"...","slides":[{"title":"...","bullets":["..."],"notes":"...","emoji":"...","sources":[{"title":"...","url":"https://..."}]}]}.\nBIRIKTIRILGAN MATERIAl (bo'sh bo'lishi mumkin):\n${text || '(mavzu asosida mustaqil tayyorla)'}`;
+  if (!process.env.GEMINI_SLIDES_API_KEY && !process.env.GROQ_API_KEY) return send(res, 503, { error: 'Slayd AI kalitlari sozlanmagan.' });
+  const prompt = promptFor({ count, topic, request, text, web });
   let payload = {}, response;
   try {
+    let data, provider;
     if (process.env.GROQ_API_KEY) {
       try {
         response = await groq(prompt, process.env.GROQ_API_KEY, web);
         payload = await response.json().catch(() => ({}));
-        if (response.ok) {
-          const data = parse(payload.choices?.[0]?.message?.content || ''), slides = normalize(data, count);
-          return send(res, 200, { title: clean(data.title, 180) || topic || 'Taqdimot', slides, provider: 'groq' });
-        }
-        console.error('generate-slides: groq error', response.status);
+        if (response.ok) { data = parse(payload.choices?.[0]?.message?.content || ''); provider = 'groq'; }
+        else console.error('generate-slides: groq error', response.status);
       } catch (e) { console.error('generate-slides: groq request failed', e && e.name); }
     }
-    if (!process.env.GEMINI_SLIDES_API_KEY) {
-      const detail = response && response.status ? ' Groq API statusi: ' + response.status + (payload && payload.error && payload.error.message ? ' — ' + clean(payload.error.message, 240) : '') + '.' : ' Groq bilan ulanishda xatolik yuz berdi.';
-      return send(res, 502, { error: 'Groq javob bermadi.' + detail + ' Gemini zaxira kaliti sozlanmagan.' });
+    if (!data && process.env.GEMINI_SLIDES_API_KEY) {
+      response = await gemini(prompt, process.env.GEMINI_SLIDES_API_KEY, web);
+      payload = await response.json().catch(() => ({}));
+      if (response.ok) { const raw = payload.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || ''; data = parse(raw); provider = 'gemini'; }
+      else console.error('generate-slides: gemini fallback error', response.status);
     }
-    response = await gemini(prompt, process.env.GEMINI_SLIDES_API_KEY, web);
-    payload = await response.json().catch(() => ({}));
-    if (!response.ok) { console.error('generate-slides: gemini fallback error', response.status); return send(res, 502, { error: 'Groq va Gemini zaxira xizmati javob bermadi. Keyinroq urinib ko’ring.' }); }
-    const raw = payload.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '', data = parse(raw), slides = normalize(data, count);
-    return send(res, 200, { title: clean(data.title, 180) || topic || 'Taqdimot', slides, provider: 'gemini' });
+    if (!data) {
+      const detail = response && response.status ? ' API statusi: ' + response.status + (payload && payload.error && payload.error.message ? ' — ' + clean(payload.error.message, 200) : '') + '.' : ' AI xizmati bilan ulanishda xatolik.';
+      return send(res, 502, { error: 'Taqdimot yaratilmay qoldi.' + detail + (!process.env.GEMINI_SLIDES_API_KEY ? ' Gemini zaxira kaliti sozlanmagan.' : '') });
+    }
+    const slides = normalize(data, count, topic);
+    await addImages(slides, web);
+    return send(res, 200, { title: clean(data.title, 150) || topic || 'Taqdimot', outline: (Array.isArray(data.outline) ? data.outline : []).map(x => clean(x, 100)).filter(Boolean).slice(0, 4), slides, provider });
   } catch (e) {
     console.error('generate-slides: error', e && e.name);
     return send(res, 502, { error: 'Slayd tayyorlashda aloqa yoki javob formati xatosi. Qayta urinib ko’ring.' });
