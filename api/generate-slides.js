@@ -107,8 +107,13 @@ async function commonsImage(query) {
 async function addImages(slides, enabled) {
   if (!enabled) return slides;
   const targets = slides.map((s, i) => ({ s, i })).filter(x => x.s.imageQuery && (x.i === 0 || (x.i > 1 && x.s.layout !== 'takeaway')));
-  const selected = targets.length <= MAX_IMAGES ? targets : targets.filter((_, i) => i === 0 || i === targets.length - 1 || i % Math.ceil(targets.length / MAX_IMAGES) === 0).slice(0, MAX_IMAGES);
-  await Promise.all(selected.map(async x => { x.s.image = await commonsImage(x.s.imageQuery); }));
+  const selected = targets.length <= MAX_IMAGES ? targets : Array.from({ length: MAX_IMAGES }, (_, i) => targets[Math.round(i * (targets.length - 1) / (MAX_IMAGES - 1))]);
+  const images = await Promise.all(selected.map(x => commonsImage(x.s.imageQuery)));
+  const used = new Set();
+  selected.forEach((target, i) => {
+    const image = images[i];
+    if (image && !used.has(image.url)) { target.s.image = image; used.add(image.url); }
+  });
   return slides;
 }
 function promptFor({ count, topic, request, text, web }) {
