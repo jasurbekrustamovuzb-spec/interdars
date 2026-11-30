@@ -399,5 +399,3 @@ init();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)renderSaved()});
 })();
 
-warning: in the working copy of 'ai-test.js', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'api/generate-slides.js', LF will be replaced by CRLF the next time Git touches it
