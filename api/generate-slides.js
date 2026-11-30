@@ -43,9 +43,9 @@ async function gemini(prompt, key, web) {
   });
 }
 async function groq(prompt, key, web) {
-  const body = { model: web ? (process.env.GROQ_SLIDES_SEARCH_MODEL || 'openai/gpt-oss-120b') : (process.env.GROQ_SLIDES_MODEL || 'llama-3.3-70b-versatile'), messages: [{ role: 'user', content: prompt }], temperature: 0.45, max_tokens: 7000 };
-  if (web) body.tools = [{ type: 'browser_search' }];
-  else body.response_format = { type: 'json_object' };
+  const body = { model: web ? (process.env.GROQ_SLIDES_SEARCH_MODEL || 'openai/gpt-oss-120b') : (process.env.GROQ_SLIDES_MODEL || 'llama-3.3-70b-versatile'), messages: [{ role: 'user', content: prompt }], temperature: 0.45 };
+  if (web) Object.assign(body, { max_completion_tokens: 7000, reasoning_effort: 'low', tool_choice: 'required', tools: [{ type: 'browser_search' }] });
+  else Object.assign(body, { max_tokens: 7000, response_format: { type: 'json_object' } });
   return fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000)
   });
@@ -78,7 +78,10 @@ module.exports = async function handler(req, res) {
         console.error('generate-slides: groq error', response.status);
       } catch (e) { console.error('generate-slides: groq request failed', e && e.name); }
     }
-    if (!process.env.GEMINI_SLIDES_API_KEY) return send(res, 502, { error: 'Groq hozir javob bermadi. Gemini zaxira kaliti sozlanmagan.' });
+    if (!process.env.GEMINI_SLIDES_API_KEY) {
+      const detail = response && response.status ? ' Groq API statusi: ' + response.status + (payload && payload.error && payload.error.message ? ' — ' + clean(payload.error.message, 240) : '') + '.' : ' Groq bilan ulanishda xatolik yuz berdi.';
+      return send(res, 502, { error: 'Groq javob bermadi.' + detail + ' Gemini zaxira kaliti sozlanmagan.' });
+    }
     response = await gemini(prompt, process.env.GEMINI_SLIDES_API_KEY, web);
     payload = await response.json().catch(() => ({}));
     if (!response.ok) { console.error('generate-slides: gemini fallback error', response.status); return send(res, 502, { error: 'Groq va Gemini zaxira xizmati javob bermadi. Keyinroq urinib ko’ring.' }); }
