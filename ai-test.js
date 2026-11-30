@@ -238,9 +238,11 @@ async function generate(){
 
 function renderSlides(){
   var title=S.slides&&S.slides.title||'Taqdimot',slides=S.slides&&S.slides.slides||[];
+  var imageCount=S.slides&&Number(S.slides.imagesFound)||0;
+  var searchLabel=S.slides&&S.slides.webSearchRequested?(S.slides.webSearchUsed?' · Manbalar tekshirildi':' · Internet qidiruvi ishlamadi'):'';
   $('#ax-form').hidden=true;$('#ax-saved-s').hidden=true;
   var box=$('#ax-editor');box.hidden=false;
-  box.innerHTML='<div class="axe-top">'+AI_ORB('sm')+'<div><b>'+esc(title)+'</b><small>'+slides.length+' ta slayd · '+(S.slides.provider==='gemini'?'Gemini zaxirasi':'Groq')+'</small></div></div><div class="axs">'+slides.map(function(s,i){
+  box.innerHTML='<div class="axe-top">'+AI_ORB('sm')+'<div><b>'+esc(title)+'</b><small>'+slides.length+' ta slayd · '+(S.slides.provider==='gemini'?'Gemini zaxirasi':'Groq')+' · '+imageCount+' ta rasm'+searchLabel+'</small></div></div><div class="axs">'+slides.map(function(s,i){
     var photo=s.image&&s.image.data?'<img src="'+esc(s.image.data)+'" alt="'+esc(s.title)+'" style="width:100%;height:230px;object-fit:cover;border-radius:14px;margin-bottom:14px">':'';
     var lead=s.lead?'<p style="font-size:17px;font-weight:800;line-height:1.5;margin:12px 0;color:var(--ink)">'+esc(s.lead)+'</p>':'';
     var bullets=Array.isArray(s.bullets)?s.bullets:[];
@@ -397,3 +399,5 @@ init();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)renderSaved()});
 })();
 
+warning: in the working copy of 'ai-test.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'api/generate-slides.js', LF will be replaced by CRLF the next time Git touches it
