@@ -1039,9 +1039,10 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
 </section>
 
 <section class="page" id="p-ai-test"><div class="ax">
-  <div class="axh"><button class="icon-btn" id="ai-back" aria-label="Orqaga">←</button><h1>AI bilan savol tuzish</h1><span class="axq" id="ax-quota" hidden></span></div>
+  <div class="axh"><button class="icon-btn" id="ai-back" aria-label="Orqaga">←</button><h1>AI bilan yaratish</h1><span class="axq" id="ax-quota" hidden></span></div>
   <div id="ax-status" class="ax-status" role="status"></div>
   <div id="ax-form">
+    <div class="axs" style="margin:0 0 16px"><div><span class="lab">Nima yaratamiz?</span><div class="pills" role="group" aria-label="Yaratish turi"><button class="pill" id="ax-mode-test" type="button" aria-pressed="true">📝 Test</button><button class="pill" id="ax-mode-slides" type="button" aria-pressed="false">📊 Taqdimot slaydlari</button></div></div><label id="ax-slide-count-wrap" hidden><span class="lab">Slaydlar soni</span><select class="inp" id="ax-slide-count"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option></select></label></div>
     <input id="ax-file" type="file" multiple hidden accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation">
     <label class="ax-drop" id="ax-drop" for="ax-file"><span class="orb lg" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path class="s2" d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/><path class="s3" d="M5 17l.6 1.4L7 19l-1.4.6L5 21l-.6-1.4L3 19l1.4-.6z"/></svg></span><b>Fayl tashlang</b><small>yoki bosib tanlang · 3 MB gacha</small><span class="ftypes"><i class="ft pdf">PDF</i><i class="ft doc">Word</i><i class="ft ppt">PowerPoint</i></span></label>
     <div class="ax-files" id="ax-files"></div>
@@ -1053,7 +1054,7 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
     
     <button class="cta axb" id="ax-go" type="button" disabled><span class="orb xs" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path class="s2" d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/><path class="s3" d="M5 17l.6 1.4L7 19l-1.4.6L5 21l-.6-1.4L3 19l1.4-.6z"/></svg></span><span class="lb">Savollarni yaratish</span></button>
     <p class="ax-hint" id="ax-hint">Avval fayl tanlang</p>
-    <details class="ax-priv"><summary><span>🔒</span> Faylingizning o’zi saqlanmaydi</summary><p>Fayl qurilmangizda o’qiladi. Faqat undan olingan matn test tuzish uchun Google AI’ga yuboriladi. Bepul rejimda Google bu matndan xizmatni yaxshilash uchun foydalanishi mumkin.</p></details>
+    <details class="ax-priv"><summary><span>🔒</span> Faylingizning o’zi saqlanmaydi</summary><p>Fayl qurilmangizda o’qiladi. Undan olingan matn so’ralgan natijani tayyorlash uchun AI xizmatiga yuborilishi mumkin. Slaydlar avval Groq’da yaratiladi; Groq ishlamasa Gemini zaxirasi qo’llanadi.</p></details>
   </div>
   <div class="axw" id="ax-wait" hidden><span class="orb xl" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path class="s2" d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/><path class="s3" d="M5 17l.6 1.4L7 19l-1.4.6L5 21l-.6-1.4L3 19l1.4-.6z"/></svg></span><b id="ax-wm">Fayl o’qilmoqda…</b><div class="axsteps" id="ax-wd"><i></i><i></i><i></i><i></i></div><button class="go alt" id="ax-cancel" type="button">Bekor qilish</button></div>
   <div class="axe" id="ax-editor" hidden></div>
@@ -2014,7 +2015,7 @@ try{if(remOn()){var td=dstr(new Date());if(lsg('idRemDay')!==td&&D.streak.last!=
 <script>
 window.confetti=function(x,y,n){if(matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.animate)return;var C=['#4B6BFF','#8A63F5','#FF7AB6','#FFC53D','#27C99A','#FF6F61'];for(var i=0;i<(n||30);i++){var e=document.createElement('i');e.className='cf';e.style.background=C[i%6];document.body.appendChild(e);var a=Math.random()*Math.PI*2,v=120+Math.random()*220,dx=Math.cos(a)*v,dy=Math.sin(a)*v-140;e.animate([{transform:'translate('+x+'px,'+y+'px) rotate(0)',opacity:1},{transform:'translate('+(x+dx)+'px,'+(y+dy+260)+'px) rotate('+(Math.random()*720)+'deg)',opacity:0}],{duration:1100+Math.random()*600,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=(function(el){return function(){el.remove()}})(e)}};
 </script>
-<script src="/ai-test.js?v=4"></script>
+<script src="/ai-test.js?v=6"></script>
 <script src="/qrcode.js"></script>
 <script src="/live.js?v=8"></script>
 <script src="/league.js?v=8"></script>
@@ -2024,5 +2025,6 @@ window.confetti=function(x,y,n){if(matchMedia('(prefers-reduced-motion: reduce)'
 <script src="/debate.js?v=5"></script>
 </body>
 </html>
+
 
 
