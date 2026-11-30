@@ -79,13 +79,13 @@ async function commonsImage(query) {
     const terms = [query, query.split(/\s+/).slice(0, 4).join(' ')].filter((x, i, a) => x && a.indexOf(x) === i);
     for (const term of terms) {
       const api = new URL('https://commons.wikimedia.org/w/api.php');
-      api.search = new URLSearchParams({ action: 'query', generator: 'search', gsrsearch: term, gsrnamespace: '6', gsrlimit: '8', prop: 'imageinfo', iiprop: 'url|thumbmime|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName', iiurlwidth: '900', format: 'json', origin: '*' }).toString();
+      api.search = new URLSearchParams({ action: 'query', generator: 'search', gsrsearch: term, gsrnamespace: '6', gsrlimit: '8', prop: 'imageinfo', iiprop: 'url|thumbmime|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName', iiurlwidth: '760', format: 'json', origin: '*' }).toString();
       const search = await fetch(api, { headers: { 'User-Agent': 'InterDarsSlides/1.0 (educational presentation builder)' }, signal: AbortSignal.timeout(8000) });
       if (!search.ok) continue;
       const result = await search.json(), pages = Object.values(result.query && result.query.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
       for (const page of pages) {
         const info = page.imageinfo && page.imageinfo[0];
-        if (!info || !info.thumburl || !/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//i.test(info.thumburl)) continue;
+        if (!info || !info.thumburl || !/^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons\//i.test(info.thumburl)) continue;
         if (!/^image\/(jpeg|png)$/i.test(info.thumbmime || '')) continue;
         if (Number(info.thumbsize || 0) > MAX_IMAGE_BYTES) continue;
         const image = await fetch(info.thumburl, { headers: { 'User-Agent': 'InterDarsSlides/1.0 (educational presentation builder)' }, signal: AbortSignal.timeout(6000) });
