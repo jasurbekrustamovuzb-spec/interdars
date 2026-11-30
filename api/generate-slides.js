@@ -16,6 +16,17 @@ function parse(raw) {
   if (!Array.isArray(data.slides) || data.slides.length < 3) throw new Error('Slides missing');
   return data;
 }
+function normalize(data, count) {
+  const slides = data.slides.slice(0, count).map(s => ({
+    title: clean(s.title, 180),
+    bullets: (Array.isArray(s.bullets) ? s.bullets : []).map(x => clean(x, 300)).filter(Boolean).slice(0, 5),
+    notes: clean(s.notes, 1000), emoji: clean(s.emoji, 8),
+    sources: (Array.isArray(s.sources) ? s.sources : []).map(x => ({ title: clean(x.title, 120), url: clean(x.url, 500) }))
+      .filter(x => /^https?:\/\//i.test(x.url)).slice(0, 3)
+  }));
+  if (slides.some(s => !s.title || !s.bullets.length)) throw new Error('Slides incomplete');
+  return slides;
+}
 async function userFromToken(token) {
   const base = (process.env.SUPABASE_URL || '').replace(/\/+$/, ''), key = process.env.SUPABASE_ANON_KEY;
   if (!base || !key) return null;
@@ -23,18 +34,20 @@ async function userFromToken(token) {
   if (!r.ok) return null;
   const u = await r.json(); return u && u.id ? u : null;
 }
-async function gemini(prompt, key) {
+async function gemini(prompt, key, web) {
+  const body = { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.45, maxOutputTokens: 7000 } };
+  if (web) body.tools = [{ google_search: {} }];
+  else body.generationConfig.responseMimeType = 'application/json';
   return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(process.env.GEMINI_SLIDES_MODEL || 'gemini-2.5-flash') + ':generateContent', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.45, maxOutputTokens: 7000 } }),
-    signal: AbortSignal.timeout(14000)
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body), signal: AbortSignal.timeout(14000)
   });
 }
-async function groq(prompt, key) {
+async function groq(prompt, key, web) {
+  const body = { model: web ? (process.env.GROQ_SLIDES_SEARCH_MODEL || 'openai/gpt-oss-120b') : (process.env.GROQ_SLIDES_MODEL || 'llama-3.3-70b-versatile'), messages: [{ role: 'user', content: prompt }], temperature: 0.45, max_tokens: 7000 };
+  if (web) body.tools = [{ type: 'browser_search' }];
+  else body.response_format = { type: 'json_object' };
   return fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-    body: JSON.stringify({ model: process.env.GROQ_SLIDES_MODEL || 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: prompt }], temperature: 0.45, max_tokens: 7000, response_format: { type: 'json_object' } }),
-    signal: AbortSignal.timeout(12000)
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000)
   });
 }
 module.exports = async function handler(req, res) {
@@ -47,38 +60,33 @@ module.exports = async function handler(req, res) {
   const now = Date.now(), previous = lastCall.get(user.id) || 0;
   if (now - previous < 12000) return send(res, 429, { error: 'Yangi taqdimot yaratishdan oldin biroz kuting.', retryAfter: Math.ceil((12000 - now + previous) / 1000) });
   lastCall.set(user.id, now);
-  const body = req.body || {}, text = clean(body.text, MAX_TEXT), topic = clean(body.topic, 180), request = clean(body.request, 1200);
+  const body = req.body || {}, text = clean(body.text, MAX_TEXT), topic = clean(body.topic, 180), request = clean(body.request, 600), web = body.web !== false;
   const count = Math.max(4, Math.min(12, Number(body.count) || 8));
-  if (text.length < 80) return send(res, 400, { error: 'Materialdan yetarli matn topilmadi.' });
+  if (!topic && text.length < 80) return send(res, 400, { error: 'Taqdimot mavzusini yozing yoki kamida 80 belgili fayl biriktiring.' });
   if (!process.env.GEMINI_SLIDES_API_KEY && !process.env.GROQ_API_KEY) return send(res, 503, { error: 'Slayd AI kalitlari sozlanmagan.' });
-  const prompt = `Sen tajribali taqdimot muallifisan. Manbaga tayangan holda o'zbek lotin tilida aynan ${count} slaydli, darsda namoyish qilishga tayyor taqdimot tuz. Mavzu: ${topic || 'materialdan aniqlang'}. Qo'shimcha istak: ${request || 'yo’q'}. Har slaydda qisqa sarlavha (title), 2–5 ta lo'nda punkt (bullets), ma'ruzachi uchun 1–3 gap (notes), mavzuga mos emoji bo'lsin. Birinchi slayd sarlavha va kirish, oxirgisi xulosa yoki savol bo'lsin. Takror va manbada yo'q fakt bo'lmasin. Faqat JSON qaytar: {"title":"...","slides":[{"title":"...","bullets":["..."],"notes":"...","emoji":"..."}]}.\nMANBA:\n${text}`;
+  const prompt = `Sen tajribali taqdimot muallifisan. O'zbek lotin tilida aynan ${count} slayd tayyorla. Mavzu: ${topic || 'biriktirilgan materialdan aniqlang'}. Qo'shimcha istak: ${request || 'yo’q'}. ${web ? 'Mavzu bo’yicha internetdan izla, ishonchli va dolzarb manbalardan foydalan. Faktlarni uydirma. Har slaydda tegishli manbalar uchun sources massiviga title va to’liq https URL yoz.' : 'Faqat quyidagi materialdan foydalan, internetdan izlama.'} Har slaydda qisqa sarlavha (title), 2–5 ta lo'nda punkt (bullets), ma'ruzachi uchun 1–3 gap (notes), mavzuga mos emoji bo'lsin. Birinchi slayd kirish, oxirgisi xulosa bo'lsin. Faqat JSON qaytar: {"title":"...","slides":[{"title":"...","bullets":["..."],"notes":"...","emoji":"...","sources":[{"title":"...","url":"https://..."}]}]}.\nBIRIKTIRILGAN MATERIAl (bo'sh bo'lishi mumkin):\n${text || '(mavzu asosida mustaqil tayyorla)'}`;
   let payload = {}, response;
   try {
     if (process.env.GROQ_API_KEY) {
       try {
-        response = await groq(prompt, process.env.GROQ_API_KEY);
+        response = await groq(prompt, process.env.GROQ_API_KEY, web);
         payload = await response.json().catch(() => ({}));
         if (response.ok) {
-          const raw = payload.choices?.[0]?.message?.content || '';
-          const data = parse(raw);
-          const slides = data.slides.slice(0, count).map(s => ({ title: clean(s.title, 180), bullets: (Array.isArray(s.bullets) ? s.bullets : []).map(x => clean(x, 300)).filter(Boolean).slice(0, 5), notes: clean(s.notes, 1000), emoji: clean(s.emoji, 8) }));
-          if (slides.some(s => !s.title || !s.bullets.length)) throw new Error('Groq slides incomplete');
+          const data = parse(payload.choices?.[0]?.message?.content || ''), slides = normalize(data, count);
           return send(res, 200, { title: clean(data.title, 180) || topic || 'Taqdimot', slides, provider: 'groq' });
         }
         console.error('generate-slides: groq error', response.status);
       } catch (e) { console.error('generate-slides: groq request failed', e && e.name); }
     }
     if (!process.env.GEMINI_SLIDES_API_KEY) return send(res, 502, { error: 'Groq hozir javob bermadi. Gemini zaxira kaliti sozlanmagan.' });
-    response = await gemini(prompt, process.env.GEMINI_SLIDES_API_KEY);
+    response = await gemini(prompt, process.env.GEMINI_SLIDES_API_KEY, web);
     payload = await response.json().catch(() => ({}));
     if (!response.ok) { console.error('generate-slides: gemini fallback error', response.status); return send(res, 502, { error: 'Groq va Gemini zaxira xizmati javob bermadi. Keyinroq urinib ko’ring.' }); }
-    const raw = payload.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '', data = parse(raw);
-    const slides = data.slides.slice(0, count).map(s => ({ title: clean(s.title, 180), bullets: (Array.isArray(s.bullets) ? s.bullets : []).map(x => clean(x, 300)).filter(Boolean).slice(0, 5), notes: clean(s.notes, 1000), emoji: clean(s.emoji, 8) }));
-    if (slides.some(s => !s.title || !s.bullets.length)) return send(res, 502, { error: 'AI slaydlarni to’liq tayyorlay olmadi. Qayta urinib ko’ring.' });
+    const raw = payload.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '', data = parse(raw), slides = normalize(data, count);
     return send(res, 200, { title: clean(data.title, 180) || topic || 'Taqdimot', slides, provider: 'gemini' });
   } catch (e) {
     console.error('generate-slides: error', e && e.name);
-    return send(res, 502, { error: 'Slayd tayyorlashda aloqa xatosi. Keyinroq urinib ko’ring.' });
+    return send(res, 502, { error: 'Slayd tayyorlashda aloqa yoki javob formati xatosi. Qayta urinib ko’ring.' });
   }
 };
 
