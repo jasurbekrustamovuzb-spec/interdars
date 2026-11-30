@@ -79,7 +79,7 @@ function layout(words){
     var ws=shuffle(all.slice()).sort(function(a,b){return b.u.length-a.u.length+(Math.random()-.5)*2.4});
     var L=tryLayout(ws);
     var area=L.h*L.w,ratio=Math.max(L.h,L.w)/Math.min(L.h,L.w);
-    L.score=(L.p.length*1000)+Math.min(380/L.w,340/L.h)*40-area*.15-ratio*2+Math.random();
+    L.score=(L.p.length*1000)+Math.min(380/L.w,350/(L.h*.85))*40-area*.15-ratio*2+Math.random();
     if(!best||L.score>best.score)best=L}
   delete best.score;best.p.sort(function(a,b){return a.i-b.i});return best}
 /* yashirin so‘z: har harf uchun alohida katak */
@@ -406,7 +406,7 @@ var CSS2=`#cw.dark{background:#14123A;color:#fff;color-scheme:dark}
 #cw .pl-cur b{display:inline-block;background:#FFC53D;color:#3A2500;border-radius:7px;padding:0 7px;margin-right:6px;font-weight:900}
 #cw .pl-gw{flex:1;min-height:0;overflow:auto;display:block;position:relative;padding:0;overscroll-behavior:contain;box-sizing:border-box}
 #cw .gr{display:grid;gap:2px;position:absolute;left:0;top:0;margin:0}
-#cw .c{position:relative;width:var(--cs);height:var(--cs);border-radius:9px;background:#fff;color:#2B2650;font-weight:900;font-size:calc(var(--cs)*.52);display:grid;place-items:center;padding:0;line-height:1;transition:background .2s,transform .2s,box-shadow .2s}
+#cw .c{position:relative;width:var(--cs);height:var(--ch,var(--cs));border-radius:max(6px,calc(var(--cs)*.26));background:#fff;color:#2B2650;font-weight:900;font-size:calc(var(--cs)*.62);display:grid;place-items:center;padding:0;line-height:1;transition:background .2s,transform .2s,box-shadow .2s}
 #cw .c i,#cw .pc i{position:absolute;top:1px;left:3px;font-size:max(8px,calc(var(--cs)*.27));font-style:normal;font-weight:800;color:#7A4DFF;line-height:1.1;pointer-events:none}
 #cw .c i.nv,#cw .pc i.nv{left:auto;right:3px;color:#E0457B}
 #cw .gr.ar i.nh::after{content:'→'}#cw .gr.ar i.nv::after{content:'↓'}
@@ -494,12 +494,16 @@ function kbHTML(){
 /* To‘r joylashuvi: brauzerning avtomatik markazlashiga tayanmaymiz — hamma o‘lcham va joy aniq piksel bilan beriladi */
 function fit(){
   if(!PL||!PL.win||!$('#pl-gw'))return;
-  var w=$('#pl-gw'),g=$('#pl-gr'),W=PL.win.w,H=PL.win.h,gap=2,pad=6,cw=w.clientWidth,ch=w.clientHeight;
+  var w=$('#pl-gw'),g=$('#pl-gr'),W=PL.win.w,H=PL.win.h,cw=w.clientWidth,ch=w.clientHeight;
   if(!cw||!ch)return;
-  var s=Math.floor(Math.min((cw-2*pad-(W-1)*gap)/W,(ch-2*pad-(H-1)*gap)/H));s=Math.max(14,Math.min(64,s));
-  if(PL.zoom)s=Math.max(s,44);
-  var gw=W*s+(W-1)*gap,gh=H*s+(H-1)*gap;
-  g.style.setProperty('--cs',s+'px');g.classList.toggle('ar',s>=36);
+  var pad=cw<480?3:6,gap=cw<480?1:2;
+  var sw=Math.floor((cw-2*pad-(W-1)*gap)/W),sh=Math.floor((ch-2*pad-(H-1)*gap)/H),a,b;
+  if(sh>=sw){a=Math.max(14,Math.min(64,sw));b=Math.max(a,Math.min(sh,Math.round(a*1.4)))}   /* kenglik cheklaydi: balandlikdagi joyni ishlatamiz */
+  else{a=b=Math.max(14,Math.min(64,sh))}                                                       /* balandlik cheklaydi: kvadrat */
+  if(PL.zoom){a=Math.max(a,44);b=Math.max(b,44)}
+  var gw=W*a+(W-1)*gap,gh=H*b+(H-1)*gap;
+  g.style.setProperty('--cs',a+'px');g.style.setProperty('--ch',b+'px');g.classList.toggle('ar',a>=36);
+  g.style.gap=gap+'px';g.style.gridTemplateRows='repeat('+H+','+b+'px)';
   g.style.width=gw+'px';g.style.height=gh+'px';
   g.style.left=Math.max(pad,Math.round((cw-gw)/2))+'px';g.style.top=Math.max(pad,Math.round((ch-gh)/2))+'px';
   var sp=$('#pl-sp');if(!sp){sp=document.createElement('div');sp.id='pl-sp';sp.style.cssText='position:absolute;width:1px;height:1px;pointer-events:none';w.appendChild(sp)}
