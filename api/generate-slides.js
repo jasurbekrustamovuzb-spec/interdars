@@ -63,7 +63,7 @@ module.exports = async function handler(req, res) {
   const body = req.body || {}, text = clean(body.text, MAX_TEXT), topic = clean(body.topic, 180), request = clean(body.request, 600), web = body.web !== false;
   const count = Math.max(4, Math.min(12, Number(body.count) || 8));
   if (!topic && text.length < 80) return send(res, 400, { error: 'Taqdimot mavzusini yozing yoki kamida 80 belgili fayl biriktiring.' });
-  if (!process.env.GEMINI_SLIDES_API_KEY && !process.env.GROQ_API_KEY) return send(res, 503, { error: 'Slayd AI kalitlari sozlanmagan.' });
+  if (!process.env.GROQ_API_KEY && !process.env.GEMINI_SLIDES_API_KEY) return send(res, 503, { error: 'Vercel Preview deployida GROQ_API_KEY sozlanmagan. Environment Variables ichida Preview ni tanlab, shu branchni qayta deploy qiling.' });
   const prompt = `Sen tajribali taqdimot muallifisan. O'zbek lotin tilida aynan ${count} slayd tayyorla. Mavzu: ${topic || 'biriktirilgan materialdan aniqlang'}. Qo'shimcha istak: ${request || 'yo’q'}. ${web ? 'Mavzu bo’yicha internetdan izla, ishonchli va dolzarb manbalardan foydalan. Faktlarni uydirma. Har slaydda tegishli manbalar uchun sources massiviga title va to’liq https URL yoz.' : 'Faqat quyidagi materialdan foydalan, internetdan izlama.'} Har slaydda qisqa sarlavha (title), 2–5 ta lo'nda punkt (bullets), ma'ruzachi uchun 1–3 gap (notes), mavzuga mos emoji bo'lsin. Birinchi slayd kirish, oxirgisi xulosa bo'lsin. Faqat JSON qaytar: {"title":"...","slides":[{"title":"...","bullets":["..."],"notes":"...","emoji":"...","sources":[{"title":"...","url":"https://..."}]}]}.\nBIRIKTIRILGAN MATERIAl (bo'sh bo'lishi mumkin):\n${text || '(mavzu asosida mustaqil tayyorla)'}`;
   let payload = {}, response;
   try {
