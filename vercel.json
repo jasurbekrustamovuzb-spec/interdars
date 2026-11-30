@@ -8,6 +8,8 @@
     { "source": "/kola-test.html", "destination": "/home", "permanent": false }
   ],
   "functions": {
-    "api/generate-debate.js": { "maxDuration": 30 }
+    "api/generate-debate.js": { "maxDuration": 30 },
+    "api/generate-slides.js": { "maxDuration": 30 }
   }
 }
+
