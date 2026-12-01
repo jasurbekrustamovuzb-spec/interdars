@@ -2,7 +2,7 @@
    POST /api/slide-images  { queries: ["inglizcha so'rov", ...] }   Header: Authorization: Bearer <Supabase token>
    Javob: { images: [{ url, title, page, artist, license }] }  — rasm baytlari qaytarilmaydi, faqat havolalar. */
 const UA = { 'User-Agent': 'InterDarsSlides/2.0 (educational presentation builder)' };
-const BAD = /(cover|barcode|isbn|logo|icon|signature|stamp|scan|manuscript|\bmap\b|flag of|coat of arms|diagram|chart|screenshot|poster|\bpage\b)/i;
+const BAD = /(cover|barcode|isbn|logo|icon|signature|stamp|scan|manuscript|\bmap\b|flag of|coat of arms|diagram|chart|screenshot|poster|\bpage\b|MRI|magnetic resonance|neuroimag|\bCT scan\b|radiograph|molecule|molecular|chemical structure|skeletal formula|album sleeve|record sleeve|band portrait|pop group)/i;
 const calls = new Map();
 
 function send(res, code, body) {
@@ -27,6 +27,14 @@ async function userFromToken(token) {
 }
 const plain = (v, n) => String(v || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim().slice(0, n);
 const okUrl = u => /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//i.test(u || '') && /\.(jpe?g|png)(\?|$)/i.test(u);
+const STOP = new Set(['portrait', 'photo', 'photograph', 'image', 'picture', 'illustration', 'the', 'and', 'of', 'for', 'with', 'from', 'in', 'on', 'a', 'an', 'person', 'people']);
+function terms(v) { return String(v || '').toLowerCase().replace(/\.[a-z]{3,4}$/i, '').replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(x => x.length > 2 && !STOP.has(x)); }
+function relevance(title, query) {
+  const q = terms(query), t = new Set(terms(title));
+  if (!q.length) return 0;
+  const hits = q.filter(x => t.has(x)).length;
+  return hits / q.length;
+}
 
 async function wiki(term) {
   const api = new URL('https://en.wikipedia.org/w/api.php');
@@ -75,15 +83,16 @@ module.exports = async function handler(req, res) {
   try {
     const lists = await Promise.all(queries.map(async q => {
       const [a, b] = await Promise.all([wiki(q).catch(() => []), commons(q).catch(() => [])]);
-      return a.concat(b);
+      return a.concat(b).map(x => Object.assign({}, x, { relevance: relevance(x.title, q), query: q }));
     }));
+    const ranked = lists.flat().filter(x => x.relevance >= 0.34)
+      .sort((a, b) => b.relevance - a.relevance);
     const seen = new Set(), images = [];
-    for (let k = 0; images.length < 12 && lists.some(l => k < l.length); k++) {
-      for (const l of lists) { const x = l[k]; if (x && !seen.has(x.url)) { seen.add(x.url); images.push(x); } }
-    }
-    return send(res, 200, { images: images.slice(0, 12) });
+    for (const x of ranked) if (!seen.has(x.url)) { seen.add(x.url); images.push(x); if (images.length === 12) break; }
+    return send(res, 200, { images });
   } catch (e) {
     console.error('slide-images: error', e && e.name);
     return send(res, 502, { error: 'Rasm qidiruvi ishlamadi.' });
   }
 };
+
