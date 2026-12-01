@@ -19,6 +19,7 @@ async function readBody(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch (e) { return {}; }
 }
 function clean(v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; }
+function words(v) { return clean(v, 4000).split(/\s+/).filter(Boolean).length; }
 function tidy(v, max) {
   return clean(String(v || '')
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
@@ -33,6 +34,10 @@ function parse(raw, planOnly) {
   if (a < 0 || b < a) throw new Error('JSON missing');
   const data = JSON.parse(text.slice(a, b + 1));
   if (planOnly ? !Array.isArray(data.sections) : (!Array.isArray(data.slides) || data.slides.length < 3)) throw new Error(planOnly ? 'Plan missing' : 'Slides missing');
+  if (!planOnly) {
+    const lessons = data.slides.filter(s => s && !['cover', 'agenda', 'takeaway'].includes(s.layout));
+    if (lessons.length < 3 || lessons.some(s => words(s.notes) < 30 || words(s.lead) < 9 || words(s.theory) < 2 || words(s.example) < 10)) throw new Error('Lesson content too brief');
+  }
   return data;
 }
 function cleanSources(v) {
@@ -58,7 +63,8 @@ function normalize(data, count, topic) {
     if (['steps', 'timeline', 'cycle'].includes(layout) && steps.length < 3) layout = 'concept';
     if (layout === 'comparison' && groups.some(g => g.bullets.length < 2)) layout = 'concept';
     if (layout === 'matrix' && quadrants.length < 4) layout = 'concept';
-    const imageQuery = ['cover', 'image', 'concept'].includes(layout) ? clean(s.imageQuery, 100) : '';
+    const scholar = ['Sigmund Freud', 'Wilhelm Wundt', 'William James', 'Ivan Pavlov', 'B. F. Skinner', 'Jean Piaget', 'Abraham Maslow', 'Carl Rogers'].find(name => (title + ' ' + s.theory).toLowerCase().includes(name.toLowerCase()));
+    const imageQuery = ['cover', 'image', 'concept'].includes(layout) ? (clean(s.imageQuery, 100) || (scholar ? scholar + ' portrait' : '')) : '';
     return { layout, title, lead, explanation: tidy(s.explanation, 1200), theory: tidy(s.theory, 160), example: tidy(s.example, 260), bullets, groups, steps, quadrants,
       quote: tidy(s.quote, 420), quoteAuthor: tidy(s.quoteAuthor, 120), statValue: tidy(s.statValue, 32), statLabel: tidy(s.statLabel, 140), statContext: tidy(s.statContext, 260),
       notes: clean(s.notes, 1800), imageQuery, imageAlt: imageQuery ? clean(s.imageAlt, 60) : '', sources: cleanSources(s.sources) };
@@ -68,7 +74,7 @@ function normalize(data, count, topic) {
   const content = raw.filter(s => s !== coverRaw && s !== agendaRaw && s.title);
   const outline = (Array.isArray(data.outline) ? data.outline : []).map(x => tidy(x, 90)).filter(Boolean).slice(0, 4);
   for (let i = 0; outline.length < 3 && i < content.length; i++) if (content[i].layout !== 'takeaway') outline.push(content[i].title);
-  const cover = Object.assign({}, coverRaw, { layout: 'cover', title: tidy(data.title, 120) || coverRaw.title || topic || 'Taqdimot', bullets: [], groups: [], steps: [], imageQuery: coverRaw.imageQuery || clean(data.imageQuery, 100) });
+  const cover = Object.assign({}, coverRaw, { layout: 'cover', title: topic || tidy(data.title, 120) || coverRaw.title || 'Taqdimot', bullets: [], groups: [], steps: [], imageQuery: coverRaw.imageQuery || clean(data.imageQuery, 100) });
   const agenda = { layout: 'agenda', title: 'Reja', lead: '', explanation: '', theory: '', example: '', bullets: outline.slice(0, 4), groups: [], steps: [], quadrants: [], notes: '', imageQuery: '', imageAlt: '', sources: [] };
   const slides = [cover, agenda].concat(content).slice(0, count);
   if (slides.length < 4) throw new Error('Slides incomplete');
@@ -92,13 +98,13 @@ const AUD = {
   umumiy: "keng auditoriya: ilmiy jihatdan ishonchli, izchil va tushunarli tushuntirish; atamani ilk bor ishlatganda izohla"
 };
 function planPrompt({ topic, text, request, aud, web }) {
-  return `Sen akademik muharrirsan. Mavzu: ${topic || 'materialdan aniqlanadi'}. Auditoriya: ${AUD[aud]}. Istak: ${request || 'yo‘q'}. O'zbek lotinida ixcham JSON o'quv reja tuz: 3–5 bo'lim. Har bo'limda asosiy da'vo, tushuntirilishi lozim mexanizm va sabab-oqibat, mavzuga mos olim/nazariya/tadqiqot, kattalar hayotidan misol va eng mos ko'rinish (photo, diagram yoki typography) bo'lsin. Noto'g'ri soddalashtirma; ilmiy bahsli yoki tarixan eskirgan qarashlarni zamonaviy konsensus deb bermagin. Aniq bo'lmagan raqam/manbani to'qima.
+  return `Sen akademik muharrirsan. Mavzu: ${topic || 'materialdan aniqlanadi'}. Bu foydalanuvchi tanlagan ASOSIY MAVZU: uni boshqa mavzu bilan almashtirma va bitta kichik nazariyani butun taqdimot mavzusi qilib olma. Agar mavzu keng bo'lsa, muhim bo'limlarni muvozanatli qamrab ol; masalan “psixologiya” bo'lsa, faqat operant o'rganishga toraytirma. Auditoriya: ${AUD[aud]}. Istak: ${request || 'yo‘q'}. O'zbek lotinida ixcham JSON o'quv reja tuz: 3–5 bo'lim. Har bo'limda asosiy da'vo, tushuntirilishi lozim mexanizm va sabab-oqibat, mavzuga mos olim/nazariya/tadqiqot, kattalar hayotidan misol va eng mos ko'rinish (photo, diagram yoki typography) bo'lsin. Noto'g'ri soddalashtirma; ilmiy bahsli yoki tarixan eskirgan qarashlarni zamonaviy konsensus deb bermagin. Aniq bo'lmagan raqam/manbani to'qima.
 ${web ? "browser_search bilan ishonchli darslik, universitet yoki peer-reviewed manbalarni qidirib asosiy da'volarni tekshir. sources faqat ochilgan https sahifalar bo'lsin." : "Faqat biriktirilgan matn va ishonchli umumiy bilimdan foydalan. Hech qanday havola yoki tadqiqot natijasini to'qima."}
 JSON shakli: {"topicEn":"...","outline":["..."],"sections":[{"claim":"...","mechanism":"...","theory":"...","example":"...","visual":"photo|diagram|typography","imageQuery":"aniq nomlangan shaxs/buyum/sahna bo'lsa 2–5 inglizcha so'z, aks holda bo'sh","sources":[{"title":"...","url":"https://..."}]}]}
 MATERIAL: ${text || '(mavzuni ishonchli bilim asosida rejalashtir)'}`;
 }
 function promptFor({ count, topic, request, text, aud, plan }) {
-  return `Sen professional darslik muallifi va taqdimot dizaynerisan. O'zbek lotinida yoz. Mavzu: ${topic || 'materialdan aniqlanadi'}. Auditoriya: ${AUD[aud] || AUD.darslik}. Istak: ${request || 'yo‘q'}. Aynan ${count} slayd tuz.
+  return `Sen professional darslik muallifi va taqdimot dizaynerisan. O'zbek lotinida yoz. Mavzu: ${topic || 'materialdan aniqlanadi'}. Bu foydalanuvchi tanlagan ASOSIY MAVZU va butun taqdimotning doirasi: uni boshqa mavzu bilan ALMASHTIRMA; masalan, “psixologiya” so'ralganda operant o'rganishni butun taqdimot deb berma. Sarlavhani aynan foydalanuvchi mavzusiga teng qo'y: ${topic || '(mavzuni materialdan ol)'}. Keng mavzuni o'zaro bog'liq bo'limlarga ajratib muvozanatli o'rgat. Auditoriya: ${AUD[aud] || AUD.darslik}. Istak: ${request || 'yo‘q'}. Aynan ${count} slayd tuz.
 Oldindan rejalash va tekshirilgan manbalar: ${JSON.stringify(plan)}
 TUZILMA: cover, Reja, reja bo'limlarini to'liq o'rgatuvchi mavzuli slaydlar va takeaway. Mavzuli slaydlar soni yetarli bo'lsin; Reja bandlari keyingi mazmunga aynan mos kelsin.
 MATN VA ILMIY SIFAT:
@@ -106,12 +112,12 @@ MATN VA ILMIY SIFAT:
 - bullets 2–3 ta kengaytirilgan tezisdan iborat bo'lsin, har biri 12–24 so'zda mexanizm, sabab-oqibat yoki muhim farqni ochsin.
 - Har mavzuli slaydda theory maydoni: mavzuga mos olim, yondashuv, nazariya, darslik yoki tadqiqot va uning izohga aloqasi. Uydirma olim/manba ishlatma.
 - example: kattalar hayoti, klinik yoki ijtimoiy vaziyatdan aniq, 15–30 so'zli misol. Bolalarcha misol ishlatma.
-- notes: 40–60 so'zli batafsil o'qituvchi izohi. Atama, mexanizm, sabab-oqibat va noto'g'ri talqin qilmaslik uchun zarur cheklovni izchil tushuntir.
+- notes: 40–60 so'zli batafsil o'qituvchi izohi. Atama, mexanizm, sabab-oqibat va noto'g'ri talqin qilmaslik uchun zarur cheklovni izchil tushuntir. 30 so'zdan qisqa izoh yoki mazmunsiz umumiy jumla qabul qilinmaydi.
 - Tabiiy o'zbekcha yoz. "X – bu Y" qolipi, noqulay tarjima, emoji, nuqtali ro'yxat, takroriy jumla, bezak so'zi va slayd raqamini matnga yozma. Qadam raqami maketda alohida ko'rinsin, title ichida emas.
 DIZAYN VA MAZMUNGA MOS MAKET:
 - 12 maket: cover, agenda, concept, image, comparison, steps, timeline, cycle, matrix, quote, statistic, takeaway. Har slaydda mazmunni eng aniq ko'rsatadigan maketni tanla va ketma-ket takrorlama.
 - timeline/cycle/steps uchun 3–4 steps; comparison uchun 2 groups; matrix uchun 4 quadrants. quote faqat haqiqiy, tekshirilgan so'zma-so'z iqtibos; statistic faqat manbada tekshirilgan qiymat bilan.
-- AI vizual turini mazmunga qarab tanlaydi. Shaxs, joy, buyum yoki aniq real sahna kerak bo'lsa image/imageQuery ishlat. Aks holda kod chizadigan diagramma yoki tipografik kompozitsiya tanla, imageQuery va imageAlt bo'sh qolsin. Tasodifiy portret, noma'lum aktyor, MRT/KT, molekula, muqova yoki aloqasiz guruh fotosini so'rama. imageQuery aniq, inglizcha 2–5 so'z bo'lsin.
+- AI vizual turini mazmunga qarab tanlaydi. Taqdimot davomida kamida 2 ta real foto kerak bo'ladigan slayd tanla: mavzuga aloqador olim portreti, asbob yoki aniq real sahna. Ular uchun layout concept/image va aniq, inglizcha 2–5 so'zli imageQuery ber. Boshqa mavzuli slaydlarda kod chizadigan diagramma yoki tipografik kompozitsiya tanla. Tasodifiy portret, noma'lum aktyor, MRT/KT, molekula, muqova yoki aloqasiz guruh fotosini so'rama.
 - sources faqat rejada haqiqatan ochilgan https manbalar. Manbani matn ichiga tiqma; notes ichida tegishli slaydga yoz.
 Faqat JSON qaytar, markdown yo'q: {"title":"...","topicEn":"...","outline":["..."],"slides":[{"layout":"cover","title":"...","lead":"...","explanation":"...","theory":"...","example":"...","bullets":[],"groups":[],"steps":[],"quadrants":[],"quote":"","quoteAuthor":"","statValue":"","statLabel":"","statContext":"","notes":"","imageQuery":"","imageAlt":"","sources":[]}]}. slides massivida aynan ${count} element, barcha maydonlar bo'lsin.
 MATERIAL: ${text || '(mavzu va tekshirilgan reja asosida to\'liq tushuntir)'}`;
@@ -191,7 +197,7 @@ module.exports = async function handler(req, res) {
     const seen = new Set(), sources = [];
     slides.forEach(s => (s.sources || []).forEach(x => { if (!seen.has(x.url)) { seen.add(x.url); sources.push(x); } }));
     console.log('generate-slides: ok', provider, slides.length, 'slides', Date.now() - t0, 'ms');
-    return send(res, 200, { title: tidy(data.title, 120) || topic || 'Taqdimot', topicEn: clean(data.topicEn, 100), slides, sources: sources.slice(0, 8), provider, webSearchRequested: web, webSearchUsed: planSearchUsed });
+    return send(res, 200, { title: topic || tidy(data.title, 120) || 'Taqdimot', topicEn: clean(data.topicEn, 100), slides, sources: sources.slice(0, 8), provider, webSearchRequested: web, webSearchUsed: planSearchUsed });
   } catch (e) {
     lastCall.delete(user.id);
     console.error('generate-slides: error', e && e.name, e && e.message);

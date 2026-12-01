@@ -74,6 +74,7 @@ function bl(x, y, w, h, pt, arr, color) {
 }
 function slideHTML(s) {
   var L = effLayout(s), ph = s.image && s.image.url ? s.image.url : '', b = s.bullets || [], g = s.groups || [], st = s.steps || [], qd = s.quadrants || [], h = '', lead = s.lead || '', title = s.title || '', theory = s.theory || '', example = s.example || '';
+  var deckIndex = S.deck && S.deck.slides ? S.deck.slides.indexOf(s) : -1, variant = deckIndex >= 0 ? deckIndex % 4 : 0;
   var H2 = function (x, y, w, hh, pt, css, va) { return tx(x, y, w, hh, pt, 'font-family:var(--hf);font-weight:700;line-height:1.12;' + (css || ''), esc(title), va); };
   if (L === 'cover') {
     if (ph) {
@@ -117,15 +118,18 @@ function slideHTML(s) {
   } else if (L === 'takeaway') {
     h += H2(.8, .7, 11.7, .9, 32, 'color:#fff') + tx(.8, 1.9, 11.7, 1.9, 28, 'font-family:var(--hf);font-weight:700;color:var(--lt);line-height:1.2', esc(lead)) + bl(.9, 4.1, 11.5, 2.8, 20, b, '#fff');
   } else {
-    var W1 = ph ? 6.35 : 8.0;
+    var W1 = 6.7;
     h += H2(.8, .5, 11.7, .85, ptTitle(title.length), 'color:var(--ink)');
     if (theory) h += tx(.8, 1.38, W1, .42, 13, 'font-family:var(--hf);font-weight:700;color:var(--acc);letter-spacing:.03em', esc(theory));
     h += tx(.8, 1.9, W1, 1.05, 23, 'font-weight:700;color:var(--ink);line-height:1.2', esc(lead)) + bl(.8, 3.12, W1, 2.9, ptBul(b, false), b, 'var(--ink)');
     if (ph) h += '<div class="ph" style="' + ab(7.55, 1.65, 5.0, 4.35) + '"><img src="' + esc(ph) + '" alt="" referrerpolicy="no-referrer"></div>';
-    else if (theory) h += '<i style="' + ab(9.25, 2.2, 2.25, 3.35) + ';border:.24cqw solid var(--acc);border-radius:48% 48% 4% 4%;opacity:.62"></i>' + tx(9.25, 5.65, 2.6, .7, 14, 'color:var(--acc);text-align:center;font-family:var(--hf);font-weight:700', 'ILMIY TAYANCH', 'center');
+    else if (theory) {
+      h += '<i class="card" style="' + ab(7.75, 1.65, 4.85, 4.4) + ';border-radius:1.2cqw 0 1.2cqw 0;border-top:.2cqw solid var(--acc)"></i>' + tx(8.05, 1.88, 4.2, .42, 14, 'font-family:var(--hf);font-weight:800;color:var(--acc);letter-spacing:.04em', 'ASOSIY BOG‘LANISHLAR');
+      b.slice(0, 3).forEach(function (x, j) { var y = 2.48 + j * 1.12; h += '<i style="' + ab(8.08, y + .06, .38, .38) + ';background:var(--acc);border-radius:50%"></i>' + tx(8.08, y + .06, .38, .38, 11, 'color:var(--onacc);font-weight:800;text-align:center', String(j + 1), 'center') + tx(8.62, y, 3.65, .85, 16, 'color:var(--ink);font-weight:700;line-height:1.2', esc(x)); });
+    }
     if (example) h += '<i style="' + ab(.8, 6.25, 11.7, .9) + ';background:var(--soft);border-left:.2cqw solid var(--acc)"></i>' + tx(1.05, 6.37, 11.15, .66, 15, 'color:var(--ink);line-height:1.24', '<b>Misol</b>  ' + esc(example));
   }
-  return '<div class="sl" data-l="' + L + '" data-theme="' + esc((S.deck || {}).theme || S.theme) + '" style="' + tstyle(th()) + ';' + (L === 'cover' && !ph || L === 'takeaway' ? 'background:var(--dk)' : '') + '">' + h + '</div>';
+  return '<div class="sl" data-l="' + L + '" data-variant="' + variant + '" data-theme="' + esc((S.deck || {}).theme || S.theme) + '" style="' + tstyle(th()) + ';' + (L === 'cover' && !ph || L === 'takeaway' ? 'background:var(--dk)' : variant === 2 ? 'background:var(--soft)' : '') + '">' + h + '</div>';
 }
 
 /* ---------- Mount ---------- */
@@ -510,7 +514,7 @@ async function makePptx() {
   d.slides.forEach(function (s, i) {
     var sl = pptx.addSlide(), L = effLayout(s), ph = photos[i], b = s.bullets || [], g = s.groups || [], st = s.steps || [], qd = s.quadrants || [], title = s.title || '', lead = s.lead || '', theory = s.theory || '', example = s.example || '';
     var hasPh = !!ph, dark = (L === 'cover' && !hasPh) || L === 'takeaway';
-    sl.background = { color: dark ? t.dk : t.bg };
+    sl.background = { color: dark ? t.dk : i % 4 === 2 ? t.soft : t.bg };
     var oval = SHP.ellipse || 'ellipse';
     if (d.theme === 'qum') { sl.addShape(RECT, { x: 0, y: 0, w: .16, h: SH, line: { color: t.acc, transparency: 100 }, fill: { color: t.acc } }); sl.addShape(oval, { x: 11.1, y: -.25, w: 2.1, h: 1.7, line: { color: t.soft, transparency: 100 }, fill: { color: t.soft, transparency: 28 } }); }
     else if (d.theme === 'tun') { sl.addShape(oval, { x: 10.9, y: -.6, w: 3.2, h: 3.2, line: { color: t.soft, transparency: 45, width: 2 }, fill: { color: t.bg, transparency: 100 } }); sl.addShape(RECT, { x: 0, y: 7.12, w: 5.2, h: .12, line: { color: t.acc, transparency: 100 }, fill: { color: t.acc } }); }
@@ -582,13 +586,18 @@ async function makePptx() {
       head(sl, lead, { x: .8, y: 1.9, w: 11.7, h: 1.9, fontSize: 28, color: t.lt });
       bul(sl, b, { x: .9, y: 4.1, w: 11.5, h: 2.8, fontSize: 20, color: 'FFFFFF' });
     } else {
-      var W1 = hasPh ? 6.35 : 8.0;
+    var W1 = 6.7;
       head(sl, title, { x: .8, y: .5, w: 11.7, h: .85, fontSize: ptTitle(title.length) });
       theoryText(sl, theory, { x: .8, y: 1.38, w: W1, h: .42, fontSize: 13 });
       txt(sl, lead, { x: .8, y: 1.9, w: W1, h: 1.05, fontSize: 23, bold: true, color: t.ink });
       bul(sl, b, { x: .8, y: 3.12, w: W1, h: 2.9, fontSize: ptBul(b, false) });
       if (hasPh) sl.addImage({ data: ph, x: 7.55, y: 1.65, w: 5.0, h: 4.35 });
-      else if (theory) { sl.addShape(ELL, { x: 9.25, y: 2.2, w: 2.25, h: 3.35, line: { color: t.acc, transparency: 38, width: 2 }, fill: { color: t.bg, transparency: 100 } }); theoryText(sl, 'ILMIY TAYANCH', { x: 9.0, y: 5.65, w: 2.75, h: .7, fontSize: 14, align: 'center' }); }
+      else if (theory) {
+        sl.addShape(RECT, { x: 7.75, y: 1.65, w: 4.85, h: 4.4, line: { color: t.acc, transparency: 100 }, fill: { color: t.soft } });
+        sl.addShape(RECT, { x: 7.75, y: 1.65, w: 4.85, h: .08, line: { color: t.acc, transparency: 100 }, fill: { color: t.acc } });
+        theoryText(sl, 'ASOSIY BOG‘LANISHLAR', { x: 8.05, y: 1.88, w: 4.2, h: .42, fontSize: 14 });
+        b.slice(0, 3).forEach(function (x, j) { var y = 2.48 + j * 1.12; sl.addShape(ELL, { x: 8.08, y: y + .06, w: .38, h: .38, line: { color: t.acc, transparency: 100 }, fill: { color: t.acc } }); txt(sl, String(j + 1), { x: 8.08, y: y + .06, w: .38, h: .38, fontSize: 11, bold: true, color: t.onacc || 'FFFFFF', align: 'center', valign: 'mid' }); txt(sl, x, { x: 8.62, y: y, w: 3.65, h: .85, fontSize: 16, bold: true }); });
+      }
       if (example) exampleText(sl, example);
     }
     var notes = [s.notes || ''];
@@ -611,6 +620,7 @@ async function exportDeck(share) {
       else { saveBlob(blob); status('Bu brauzer faylni bevosita ulashmaydi — taqdimot yuklab olindi. Uni kerakli ilovada ulashing.'); }
     } else { saveBlob(blob); status('Taqdimot yuklab olindi.'); }
   } catch (e) {
+    console.error('pptx export failed', e && e.stack || e);
     if (e && e.name === 'AbortError') status('Ulashish bekor qilindi');
     else status('PowerPoint yaratib bo’lmadi: ' + ((e && e.message) || 'kutubxona yuklanmadi') + '. Internetni tekshirib, qayta urinib ko’ring.', true);
   } finally { bt.disabled = false; bt.innerHTML = old; }
