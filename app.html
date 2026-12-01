@@ -513,6 +513,7 @@ html{background:var(--bg)}
 .axh h1{font-size:32px;flex:1;background:linear-gradient(90deg,var(--blue),var(--violet) 60%,#FF7AB6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .axq{font:800 13px "Baloo 2";background:var(--card);border:2px solid var(--line);border-radius:99px;padding:5px 12px;color:var(--muted)}
 .ax-drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin-top:16px;padding:28px 16px 22px;border-radius:30px;border:3px dashed #B4BFFF;background:linear-gradient(180deg,rgba(75,107,255,.06),rgba(138,99,245,.12));cursor:pointer;transition:transform .2s,border-color .2s}
+.ax-drop[hidden]{display:none}
 .ax-drop:hover,.ax-drop.over{border-color:var(--blue);transform:translateY(-2px)}
 .ax-drop.over{background:rgba(75,107,255,.14)}
 .ax-drop b{font:800 23px "Baloo 2";margin-top:8px}.ax-drop small{color:var(--muted);font-size:14px}
@@ -521,6 +522,12 @@ html{background:var(--bg)}
 .ft{font-style:normal;font-weight:800;font-size:12px;padding:4px 10px;border-radius:10px;color:#fff}
 .ft.pdf,.fi.pdf{background:#E5484D}.ft.doc,.fi.doc{background:#2F6BFF}.ft.ppt,.fi.ppt{background:#F2761A}
 .ax-files{display:grid;gap:8px;margin-top:12px}
+.ax-slide-options{display:grid;gap:10px;margin-top:16px;padding:18px;border-radius:22px;background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow)}
+.ax-slide-options[hidden]{display:none}.ax-slide-options>.lab{font-size:15px;font-weight:900;color:var(--ink)}
+.ax-slide-web{display:flex;align-items:center;gap:9px;padding:12px 13px;border-radius:15px;background:var(--bg);font-weight:800}
+.ax-slide-web input{width:20px;height:20px;accent-color:var(--blue)}.ax-slide-web small{margin-left:auto;color:var(--muted);font-size:12px;font-weight:600}
+.ax-slide-attach{justify-self:start;display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:13px;background:var(--bg);font-weight:800;color:var(--muted)}
+.ax-slide-attach span{display:flex;align-items:center;gap:5px}.ax-slide-attach small{font-size:11px;font-weight:600;opacity:.8}
 .axf{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:9px 10px;box-shadow:var(--shadow)}
 .axf .fi{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;font:800 12px "Baloo 2"}
 .axf div{flex:1;min-width:0}
@@ -1039,12 +1046,20 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
 </section>
 
 <section class="page" id="p-ai-test"><div class="ax">
-  <div class="axh"><button class="icon-btn" id="ai-back" aria-label="Orqaga">←</button><h1>AI bilan savol tuzish</h1><span class="axq" id="ax-quota" hidden></span></div>
+  <div class="axh"><button class="icon-btn" id="ai-back" aria-label="Orqaga">←</button><h1>AI bilan yaratish</h1><span class="axq" id="ax-quota" hidden></span></div>
   <div id="ax-status" class="ax-status" role="status"></div>
   <div id="ax-form">
+    <div class="axs" style="margin:0 0 16px"><div><span class="lab">Nima yaratamiz?</span><div class="pills" role="group" aria-label="Yaratish turi"><button class="pill" id="ax-mode-test" type="button" aria-pressed="true">📝 Test</button><button class="pill" id="ax-mode-slides" type="button" aria-pressed="false">📊 Taqdimot slaydlari</button></div></div><label id="ax-slide-count-wrap" hidden><span class="lab">Slaydlar soni</span><select class="inp" id="ax-slide-count"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option></select></label></div>
     <input id="ax-file" type="file" multiple hidden accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation">
     <label class="ax-drop" id="ax-drop" for="ax-file"><span class="orb lg" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path class="s2" d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/><path class="s3" d="M5 17l.6 1.4L7 19l-1.4.6L5 21l-.6-1.4L3 19l1.4-.6z"/></svg></span><b>Fayl tashlang</b><small>yoki bosib tanlang · 3 MB gacha</small><span class="ftypes"><i class="ft pdf">PDF</i><i class="ft doc">Word</i><i class="ft ppt">PowerPoint</i></span></label>
     <div class="ax-files" id="ax-files"></div>
+    <section class="ax-slide-options" id="ax-slide-options" hidden>
+      <label class="lab" for="ax-slide-topic">Taqdimot mavzusi</label>
+      <input class="inp" id="ax-slide-topic" maxlength="180" placeholder="Masalan: O’zbekistonning qadimiy shaharlari">
+      <label class="ax-slide-web"><input id="ax-slide-web" type="checkbox" checked> Internetdan ham izlash <small>Dolzarb ma’lumotlar va havolalarni qo’shadi</small></label>
+      <input class="inp" id="ax-slide-request" maxlength="600" placeholder="Qo’shimcha istak (ixtiyoriy)">
+      <button class="ax-slide-attach" id="ax-slide-attach" type="button" aria-label="Ixtiyoriy fayl biriktirish">📎 <span>Fayl qo’shish <small>ixtiyoriy</small></span></button>
+    </section>
     <div class="axs">
       <div><span class="lab">Savol turi va soni</span><div class="axt" id="ax-types"></div><p class="axt-sum" id="ax-tsum"></p></div>
       <div><span class="lab">Qiyinlik</span><div class="seg" id="ax-lv"><button type="button" data-l="oson" aria-pressed="false"><span>🌱</span>Sodda</button><button type="button" data-l="o’rtacha" aria-pressed="true"><span>⚖️</span>O’rtacha</button><button type="button" data-l="murakkab" aria-pressed="false"><span>🔥</span>Murakkab</button></div></div>
@@ -1053,7 +1068,7 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
     
     <button class="cta axb" id="ax-go" type="button" disabled><span class="orb xs" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path class="s2" d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/><path class="s3" d="M5 17l.6 1.4L7 19l-1.4.6L5 21l-.6-1.4L3 19l1.4-.6z"/></svg></span><span class="lb">Savollarni yaratish</span></button>
     <p class="ax-hint" id="ax-hint">Avval fayl tanlang</p>
-    <details class="ax-priv"><summary><span>🔒</span> Faylingizning o’zi saqlanmaydi</summary><p>Fayl qurilmangizda o’qiladi. Faqat undan olingan matn test tuzish uchun Google AI’ga yuboriladi. Bepul rejimda Google bu matndan xizmatni yaxshilash uchun foydalanishi mumkin.</p></details>
+    <details class="ax-priv"><summary><span>🔒</span> Faylingizning o’zi saqlanmaydi</summary><p>Fayl qurilmangizda o’qiladi. Undan olingan matn so’ralgan natijani tayyorlash uchun AI xizmatiga yuborilishi mumkin. Slaydlar avval Groq’da yaratiladi; Groq ishlamasa Gemini zaxirasi qo’llanadi.</p></details>
   </div>
   <div class="axw" id="ax-wait" hidden><span class="orb xl" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path class="s2" d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/><path class="s3" d="M5 17l.6 1.4L7 19l-1.4.6L5 21l-.6-1.4L3 19l1.4-.6z"/></svg></span><b id="ax-wm">Fayl o’qilmoqda…</b><div class="axsteps" id="ax-wd"><i></i><i></i><i></i><i></i></div><button class="go alt" id="ax-cancel" type="button">Bekor qilish</button></div>
   <div class="axe" id="ax-editor" hidden></div>
@@ -2014,7 +2029,7 @@ try{if(remOn()){var td=dstr(new Date());if(lsg('idRemDay')!==td&&D.streak.last!=
 <script>
 window.confetti=function(x,y,n){if(matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.animate)return;var C=['#4B6BFF','#8A63F5','#FF7AB6','#FFC53D','#27C99A','#FF6F61'];for(var i=0;i<(n||30);i++){var e=document.createElement('i');e.className='cf';e.style.background=C[i%6];document.body.appendChild(e);var a=Math.random()*Math.PI*2,v=120+Math.random()*220,dx=Math.cos(a)*v,dy=Math.sin(a)*v-140;e.animate([{transform:'translate('+x+'px,'+y+'px) rotate(0)',opacity:1},{transform:'translate('+(x+dx)+'px,'+(y+dy+260)+'px) rotate('+(Math.random()*720)+'deg)',opacity:0}],{duration:1100+Math.random()*600,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=(function(el){return function(){el.remove()}})(e)}};
 </script>
-<script src="/ai-test.js?v=4"></script>
+<script src="/ai-test.js?v=8"></script>
 <script src="/qrcode.js"></script>
 <script src="/live.js?v=8"></script>
 <script src="/league.js?v=8"></script>
