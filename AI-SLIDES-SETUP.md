@@ -18,3 +18,9 @@ Kalit qo'shgach qayta deploy qiling. PPTX uchun PptxGenJS brauzerda CDN'dan yukl
 
 ## Limitlar
 Bir foydalanuvchi uchun 12 soniyalik pauza; rasm qidiruvi daqiqasiga 40 ta so'rov.
+
+## Dizayn va mazmun
+- 6 ta dizayn uslubi (Akademik, Jurnal, Neon, Pastel, Tabiat, Quyosh) va 12 ta slayd ko'rinishi (muqova, reja, atama, tushuntirish, raqam, xronologiya, jarayon, tushunchalar xaritasi, taqqoslash, matritsa, katta rasm, xulosa). Ko'rinish va PPTX bitta tavsifdan chiziladi, shuning uchun bir xil chiqadi.
+- Auditoriya turlari: Darslik (standart), Talabalar, Oddiy auditoriya.
+- Rasm faqat nomi so'rovga mos kelganda qo'yiladi; MRT, molekula, muqova kabilar filtrlanadi. Mos rasm bo'lmasa slayd diagramma yoki matnli ko'rinishda qoladi.
+- `app.html` da `slides.js?v=2` — o'zgartirishdan keyin versiyani oshiring.
