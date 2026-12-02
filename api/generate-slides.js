@@ -45,6 +45,14 @@ function uniq(list) {
   const seen = new Set();
   return list.filter(x => { const k = x.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
 }
+function str(x) {
+  if (typeof x === 'string') return x;
+  if (x && typeof x === 'object') {
+    const a = x.title || x.term || x.h || x.name || x.heading || '', b = x.text || x.description || x.t || x.explanation || x.body || '';
+    return [a, b].filter(v => typeof v === 'string' && v).join(': ');
+  }
+  return x == null ? '' : String(x);
+}
 function toBullets(s) {
   const out = s.bullets.slice();
   s.steps.forEach(x => out.push(x.title + (x.text ? ': ' + x.text : '')));
@@ -56,15 +64,15 @@ function normalize(data, count, topic) {
     s = s || {};
     let layout = LAYOUTS.includes(s.layout) ? s.layout : 'concept';
     const title = tidy(s.title, 120);
-    let lead = tidy(s.lead, 420);
+    let lead = tidy(str(s.lead), 420);
     if (lead.toLowerCase() === title.toLowerCase()) lead = '';
-    const bullets = uniq((Array.isArray(s.bullets) ? s.bullets : []).map(x => tidy(x, 330)).filter(x => x && x.toLowerCase() !== title.toLowerCase() && x.toLowerCase() !== lead.toLowerCase())).slice(0, 4);
+    const bullets = uniq((Array.isArray(s.bullets) ? s.bullets : []).map(x => tidy(str(x), 330)).filter(x => x && x.toLowerCase() !== title.toLowerCase() && x.toLowerCase() !== lead.toLowerCase())).slice(0, 4);
     const maxG = layout === 'matrix' ? 4 : 2;
-    const groups = (Array.isArray(s.groups) ? s.groups : []).slice(0, maxG).map(g => ({ title: tidy(g && g.title, 70), bullets: uniq((Array.isArray(g && g.bullets) ? g.bullets : []).map(x => tidy(x, 300)).filter(Boolean)).slice(0, layout === 'matrix' ? 2 : 3) })).filter(g => g.title && g.bullets.length);
+    const groups = (Array.isArray(s.groups) ? s.groups : []).slice(0, maxG).map(g => ({ title: tidy(g && g.title, 70), bullets: uniq((Array.isArray(g && g.bullets) ? g.bullets : []).map(x => tidy(str(x), 300)).filter(Boolean)).slice(0, layout === 'matrix' ? 2 : 3) })).filter(g => g.title && g.bullets.length);
     const maxS = layout === 'timeline' ? 5 : 4;
-    const steps = (Array.isArray(s.steps) ? s.steps : []).slice(0, maxS).map(x => ({ title: layout === 'timeline' ? clean(x && x.title, 40) : tidy(x && x.title, 70), text: tidy(x && x.text, 260) })).filter(x => x.title);
-    const st = s.stat && typeof s.stat === 'object' ? { value: clean(String(s.stat.value || ''), 24), label: tidy(s.stat.label, 90) } : null;
-    const example = tidy(s.example, 520), center = tidy(s.center, 50);
+    const steps = (Array.isArray(s.steps) ? s.steps : []).slice(0, maxS).map(x => ({ title: layout === 'timeline' ? clean(x && x.title, 40) : tidy(x && x.title, 70), text: tidy(str(x && x.text), 260) })).filter(x => x.title);
+    const st = s.stat && typeof s.stat === 'object' ? { value: clean(String(s.stat.value || ''), 24), label: tidy(str(s.stat.label), 90) } : null;
+    const example = tidy(str(s.example), 520), center = tidy(s.center, 50);
     const o = { layout, title, lead, bullets, groups, steps, example, center, stat: st && st.value ? st : null, notes: clean(s.notes, 1200), imageQuery: clean(s.imageQuery, 100), imageAlt: clean(s.imageAlt, 60), sources: cleanSources(s.sources) };
     if (layout === 'comparison' && groups.length < 2) layout = 'concept';
     if (layout === 'matrix' && groups.length < 4) layout = groups.length >= 2 ? 'comparison' : 'concept';
@@ -79,7 +87,7 @@ function normalize(data, count, topic) {
   const coverRaw = raw.find(s => s.layout === 'cover') || raw[0];
   const agendaRaw = raw.find(s => s.layout === 'agenda');
   const content = raw.filter(s => s !== coverRaw && s !== agendaRaw && s.title);
-  const outline = (Array.isArray(data.outline) ? data.outline : []).map(x => tidy(x, 90)).filter(Boolean).slice(0, 4);
+  const outline = (Array.isArray(data.outline) ? data.outline : []).map(x => tidy(str(x), 90)).filter(Boolean).slice(0, 4);
   for (let i = 0; outline.length < 3 && i < content.length; i++) if (content[i].layout !== 'takeaway') outline.push(content[i].title);
   const blank = { bullets: [], groups: [], steps: [], example: '', center: '', stat: null };
   const cover = Object.assign({}, coverRaw, blank, { layout: 'cover', title: tidy(data.title, 120) || coverRaw.title || topic || 'Taqdimot', imageQuery: coverRaw.imageQuery || clean(data.imageQuery, 100) });
@@ -112,7 +120,7 @@ function promptFor({ count, topic, request, text, web, aud }) {
 ILMIY SIFAT (eng muhim):
 - Faqat darsliklar va ilmiy tadqiqotlarda tasdiqlangan ma'lumotni yoz: atama, muallif, yil, nazariya nomi, tadqiqot natijasi aniq bo'lsin. Ishonching komil bo'lmagan sana, raqam yoki nomni yozma. Ilmiy atamalarni to'g'ri o'zbekcha ber, kerak joyda qavs ichida xalqaro nomini yoz.
 - Har slaydda tushunchani "nima, qanday ishlaydi, nima uchun muhim, misol" zanjirida ochib ber: mexanizm, sabab-oqibat, tadqiqot yoki nazariya (muallifi bilan), hayotiy yoki klinik/amaliy misol. Faqat nom sanab o'tma.
-- Til: ravon, to'liq gaplar, mashina tarjimasi va bolalarcha misollarsiz. Takror, "bu slaydda", "muhim", AI haqida izoh, emoji, slayd raqami, bezak belgilari, qadam raqami prefiksi ("1-qadam") YOZMA. Matnda so'zni defis bilan bo'lib yozma. Har bir slayd boshqasini takrorlamasin.
+- Til: butun matn FAQAT o'zbek tilida (lotin). Inglizcha so'z faqat atamaning xalqaro nomi sifatida qavs ichida ruxsat etiladi (masalan: o'sish modeli (growth model)); inglizcha jumla yozma. bullets, groups.bullets, steps.text faqat oddiy satr (string) bo'lsin, obyekt emas. Ravon, to'liq gaplar, mashina tarjimasi va bolalarcha misollarsiz. Takror, "bu slaydda", "muhim", AI haqida izoh, emoji, slayd raqami, bezak belgilari, qadam raqami prefiksi ("1-qadam") YOZMA. Matnda so'zni defis bilan bo'lib yozma. Har bir slayd boshqasini takrorlamasin.
 
 TUZILMA: 1) cover. 2) agenda ("Reja", 3–4 bo'lim nomi, outline bilan bir xil). 3) O'rtada reja bo'limlarini ketma-ket ochuvchi slaydlar. 4) Oxirgi — takeaway.
 
@@ -131,7 +139,7 @@ LAYOUTLAR va maydonlar (har slaydda faqat o'ziga tegishli maydonlarni to'ldir, b
 - takeaway: title (boshqa sarlavhalarni takrorlama), lead = 15–25 so'zli umumlashtiruvchi jumla, bullets = 3 ta "Sarlavha: 15–22 so'zli amaliy xulosa".
 Ketma-ket ikki slaydda bir xil layout bo'lmasin. Kamida bitta term, kamida 2 ta diagramma layout (stat, timeline, steps, map, comparison, matrix), kamida 2 ta rasmli (image yoki concept + imageQuery) slayd bo'lsin. Mazmunga mos layoutni tanla.
 
-RASM: imageQuery faqat jismoniy, internetdan topiladigan aniq narsa bo'lsa yoz: shaxs (ismi bilan, masalan "Wilhelm Wundt"), joy, bino, asbob, tabiat obyekti yoki hodisa (inglizcha, 2–4 so'z). Mavhum tushuncha, kasallik tasviri, sxema, kitob muqovasi, logotip uchun imageQuery YOZMA (bo'sh qoldir). Aniq bo'lmasa — bo'sh qoldir: yomon rasm rasm bo'lmaganidan yomon. imageAlt — kengroq 1–2 so'zli nom. Bir xil so'rovni takrorlama.
+RASM: imageQuery faqat slayd matnida nomi aytilgan aniq shaxs (ismi bilan, masalan "Robert Solow"), joy, tarixiy bino yoki asbob uchun yoz (inglizcha, 2–4 so'z). Tashkilot binosi, umumiy iqtisodiy, huquqiy yoki mavhum mavzu uchun rasm YOZMA — bunday slaydlarga diagramma layoutlarini (stat, timeline, steps, map, comparison, matrix) ishlat. Mavhum tushuncha, kasallik tasviri, sxema, kitob muqovasi, logotip uchun imageQuery YOZMA (bo'sh qoldir). Aniq bo'lmasa — bo'sh qoldir: yomon rasm rasm bo'lmaganidan yomon. imageAlt — kengroq 1–2 so'zli nom. Bir xil so'rovni takrorlama.
 
 notes: ma'ruzachi uchun 3–5 jumlalik batafsil matn (slaydda ko'rinmaydi). sources: faqat haqiqiy ochilgan sahifa URL'lari (https), qisqa sarlavha bilan; slayd matniga manba yozma.
 ${web ? "Avval browser_search vositasi bilan mavzuni qidir, kamida ikki ishonchli sahifada asosiy dalil, atama va sanalarni tekshir, so'ng yoz. sources'ga faqat ochgan sahifalaringni qo'y." : "Faqat berilgan material va ishonchli umumiy bilimdan foydalan; internetdan qidirma. Bilmagan havola yoki manbani to'qima, tekshirilmagan sanalarni aniq fakt qilib yozma."}
