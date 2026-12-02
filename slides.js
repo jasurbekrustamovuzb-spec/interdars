@@ -13,13 +13,13 @@ function orb(c) { return '<span class="orb ' + (c || '') + '" aria-hidden="true"
 
 /* ---------- Uslublar (bitta rang tizimi, bitta urg'u rangi) ---------- */
 var THEMES = {
-  okean: { sty: 'ed', n: 'Okean', bg: 'F6F4EE', ink: '1F2A37', dk: '12304A', acc: '1B8A8C', acc2: 'D9822B', soft: 'E3EEEC', lt: 'BFE6E2', hf: 'Calibri', bf: 'Calibri', hc: "Calibri,'Segoe UI',Arial,sans-serif" },
-  qum: { sty: 'ed', n: 'Qum', bg: 'FAF5EC', ink: '2B2623', dk: '3A2A22', acc: 'C2552D', acc2: '2F6F6A', soft: 'F1E3D0', lt: 'F6C9B3', hf: 'Georgia', bf: 'Calibri', hc: "Georgia,'Times New Roman',serif" },
-  tun: { sty: 'bd', n: 'Tun', bg: '161B34', ink: 'EEF0FC', dk: '0D1126', acc: '8C7CFF', acc2: '3DD6B5', soft: '232A52', lt: 'C9C2FF', onacc: '0D1126', hf: 'Trebuchet MS', bf: 'Calibri', hc: "'Trebuchet MS',Calibri,Arial,sans-serif" },
-  orman: { sty: 'bl', n: 'O’rmon', bg: 'F4F7F1', ink: '1E2B22', dk: '1F3D2E', acc: '2E8B57', acc2: 'C98A2B', soft: 'E1EEDF', lt: 'BFE5CC', hf: 'Georgia', bf: 'Calibri', hc: "Georgia,'Times New Roman',serif" },
-  darslik: { sty: 'ed', n: 'Darslik', bg: 'FBF7EF', ink: '2A2220', dk: '4A1824', acc: '9B2D45', acc2: 'B8862F', soft: 'F1E6D6', lt: 'E9B8C2', hf: 'Georgia', bf: 'Calibri', hc: "Georgia,'Times New Roman',serif" },
-  pastel: { sty: 'bl', n: 'Pastel', bg: 'FFF8F3', ink: '2D2A4A', dk: '3F3585', acc: '7C5CFF', acc2: 'F2704F', soft: 'EFE9FF', lt: 'D4C8FF', hf: 'Trebuchet MS', bf: 'Calibri', hc: "'Trebuchet MS',Calibri,Arial,sans-serif" },
-  yorqin: { sty: 'bd', n: 'Yorqin', bg: 'FFFDF5', ink: '151515', dk: '151515', acc: 'E8392B', acc2: 'F5B800', soft: 'FFF0C2', lt: 'FFD66B', hf: 'Trebuchet MS', bf: 'Calibri', hc: "'Trebuchet MS',Calibri,Arial,sans-serif" }
+  darslik: { n: 'Darslik', bg: 'FFFFFF', ink: '111827', dk: '0F2A47', acc: 'E8590C', acc2: '2B8A9E', soft: 'EEF2F6', lt: 'FFD8BF', hf: 'Georgia', bf: 'Calibri', hc: "Georgia,'Times New Roman',serif" },
+  okean: { n: 'Okean', bg: 'FFFFFF', ink: '0B2239', dk: '0A4D68', acc: '0891B2', acc2: 'F97316', soft: 'E6F4F8', lt: 'A5E3F0', hf: 'Calibri', bf: 'Calibri', hc: "Calibri,'Segoe UI',Arial,sans-serif" },
+  qum: { n: 'Qum', bg: 'FFFFFF', ink: '2B2118', dk: '4B2E1E', acc: 'C2410C', acc2: '3F6B5C', soft: 'F6EFE6', lt: 'F8D9A8', hf: 'Georgia', bf: 'Calibri', hc: "Georgia,'Times New Roman',serif" },
+  tun: { n: 'Tun', bg: '0F172A', ink: 'F1F5F9', dk: '020617', acc: '38BDF8', acc2: 'F472B6', soft: '1E293B', lt: 'BAE6FD', onacc: '020617', hf: 'Trebuchet MS', bf: 'Calibri', hc: "'Trebuchet MS',Calibri,Arial,sans-serif" },
+  orman: { n: 'O’rmon', bg: 'FFFFFF', ink: '14281D', dk: '14532D', acc: '15803D', acc2: 'EAB308', soft: 'E8F3EC', lt: 'B7E4C7', hf: 'Georgia', bf: 'Calibri', hc: "Georgia,'Times New Roman',serif" },
+  pastel: { n: 'Pastel', bg: 'FFFFFF', ink: '2D2A4A', dk: '4C3A8C', acc: '7C3AED', acc2: 'FB7185', soft: 'F3EEFF', lt: 'DDD0FF', hf: 'Trebuchet MS', bf: 'Calibri', hc: "'Trebuchet MS',Calibri,Arial,sans-serif" },
+  yorqin: { n: 'Yorqin', bg: 'FFFFFF', ink: '111111', dk: '111111', acc: 'E63900', acc2: 'FFD400', soft: 'F2F2F2', lt: 'FFD400', hf: 'Trebuchet MS', bf: 'Calibri', hc: "'Trebuchet MS',Calibri,Arial,sans-serif" }
 };
 function th(d) { return THEMES[(d || S.deck || {}).theme] || THEMES[S.theme] || THEMES.okean; }
 function rgb(h) { return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }).join(','); }
@@ -64,104 +64,104 @@ function effLayout(s) { var L = s.layout; if (L === 'image' && !(s.image && s.im
 function E(x, y, w, h, c, a, r) { return { k: 'ell', x: x, y: y, w: w, h: h, c: c, a: a || 0, r: r || 0 }; }
 function R(x, y, w, h, c, a, r, rd) { return { k: 'rect', x: x, y: y, w: w, h: h, c: c, a: a || 0, r: r || 0, rd: rd }; }
 function X(x, y, w, h, pt, c, o) { return Object.assign({ k: 'text', x: x, y: y, w: w, h: h, pt: pt, c: c || 'ink' }, o || {}); }
-function split(b) { var m = /^([^:]{2,60}):\s+([\s\S]+)$/.exec(b || ''); return m ? { h: m[1], t: m[2] } : { h: '', t: b || '' }; }
+function str(v) { if (v == null) return ''; if (typeof v === 'string') return v; if (typeof v === 'object') { var h = str(v.title || v.head || v.name || v.term || ''), t = str(v.text || v.definition || v.def || v.description || ''); return h && t ? h + ': ' + t : h || t || Object.keys(v).map(function (k) { return str(v[k]); }).join(' '); } return String(v); }
+function split(b) { b = str(b); var m = /^([^:]{2,60}):\s+([\s\S]+)$/.exec(b || ''); return m ? { h: m[1], t: m[2] } : { h: '', t: b }; }
 function items(arr) { return (arr || []).map(split); }
+function halves(txt) { var ss = txt.split(/(?<=[.!?])\s+/), tot = txt.length, a = '', i = 0; while (i < ss.length && (a + ss[i]).length < tot / 2 + 30) a += (a ? ' ' : '') + ss[i++]; return [a, ss.slice(i).join(' ')]; }
 function ptTitle(n) { return n <= 36 ? 34 : n <= 56 ? 30 : 26; }
 function ptCover(n, ph) { var a = ph ? [44, 38, 32] : [54, 46, 38]; return n <= 28 ? a[0] : n <= 50 ? a[1] : a[2]; }
 function ptBody(n) { return n <= 420 ? 22 : n <= 600 ? 20 : n <= 800 ? 18 : 16; }
 function ptCardTxt(n, cnt) { var p = n <= 110 ? 17 : n <= 170 ? 15 : 14; return cnt >= 3 ? Math.max(12, p - 1) : p; }
 function ptStat(n) { return n <= 4 ? 100 : n <= 6 ? 80 : 60; }
-/* Mavzu bezaklari: har uslubning o'z shakllari (organik, jurnal, diagonal) */
-function deco(L, dark, t) {
-  var st = t.sty, o = [];
-  if (L === 'image') return o;
-  if (st === 'bl') {
-    if (dark) o.push(E(-1.5, 4.6, 5, 5, 'acc', 78), E(10.6, -1.8, 4.2, 4.2, 'acc2', 80));
-    else o.push(E(-1.6, 5.5, 4.4, 4.0, 'soft'), E(11.3, -1.3, 3.2, 3.2, 'lt', 55), E(10.2, 6.3, 1.2, 1.2, 'acc2', 70));
-  } else if (st === 'bd') {
-    if (dark) o.push(R(9.8, -1.4, 5.6, 1.7, 'acc', 70, 28), R(-1.2, 6.5, 6.5, 1.2, 'acc2', 78, -8));
-    else o.push(R(10.4, -1.3, 5.2, 1.5, 'acc', 85, 28), R(-1.5, 6.9, 6.5, 1.0, 'acc2', 85, -8));
-  } else {
-    if (dark) o.push(E(9.3, 3.4, 6.2, 6.2, 'acc', 80), E(11.6, -1.4, 3.4, 3.4, 'acc2', 82), R(0, 0, .22, SH, 'acc'));
-    else o.push(R(0, 0, .22, SH, 'acc'), E(10.8, -1.9, 4.2, 4.2, 'soft'));
-  }
-  return o;
-}
-/* Tezislar kartalari: "Sarlavha: izoh" */
-function stack(x, y, w, h, arr, out) {
+/* Kompozitsiya: qo'lda chizilgandek — katta rang bloklari, o'zgarib turuvchi tomon, bezaksiz (doira, chiziq, sahifa raqamisiz) */
+function ptPanel(t) { var n = t.length, wl = Math.max.apply(null, t.split(' ').map(function (w) { return w.length; })), p = n <= 24 ? 36 : n <= 40 ? 32 : 28; return wl > 14 ? Math.min(p, 22) : wl > 11 ? Math.min(p, 26) : p; }
+function ptBodyW(n) { return n <= 420 ? 20 : n <= 600 ? 18 : n <= 800 ? 17 : 16; }
+/* Tezislar: ustunlar (sarlavha + izoh), qutisiz */
+function cols(x, y, w, h, arr, hc, tc, out) {
   var it = items(arr).slice(0, 3), n = it.length; if (!n) return;
-  var gap = .16, ch = (h - gap * (n - 1)) / n;
+  var gap = .45, cw = (w - gap * (n - 1)) / n;
   it.forEach(function (p, j) {
-    var yy = y + j * (ch + gap), sz = ptCardTxt(p.t.length, n);
-    out.push(R(x, yy, w, ch, 'soft', 0, 0, 1), R(x, yy, .09, ch, 'acc'));
-    if (p.h) out.push(X(x + .3, yy + .1, w - .5, .42, 15, 'ink', { s: p.h, f: 'h', b: 1, va: 'center' }), X(x + .3, yy + .52, w - .5, ch - .6, sz, 'ink', { s: p.t, lh: 1.25 }));
-    else out.push(X(x + .3, yy + .1, w - .5, ch - .2, sz, 'ink', { s: p.t, lh: 1.25, va: 'center' }));
+    var xx = x + j * (cw + gap), sz = n === 1 ? 17 : n === 2 ? 15.5 : 14;
+    if (p.h) out.push(X(xx, y, cw, .55, 17, hc, { s: p.h, f: 'h', b: 1, va: 'top' }), X(xx, y + .6, cw, h - .6, sz, tc, { s: p.t, lh: 1.3 }));
+    else out.push(X(xx, y, cw, h, sz, tc, { s: p.t, lh: 1.3 }));
+  });
+}
+function rows(x, y, w, h, arr, hc, tc, out) {
+  var it = items(arr).slice(0, 4), n = it.length; if (!n) return;
+  var rh = h / n;
+  it.forEach(function (p, j) {
+    var yy = y + j * rh;
+    if (p.h) out.push(X(x, yy, w, .5, 18, hc, { s: p.h, f: 'h', b: 1 }), X(x, yy + .5, w, rh - .6, 15.5, tc, { s: p.t, lh: 1.3 }));
+    else out.push(X(x, yy, w, rh - .1, 17, tc, { s: p.t, lh: 1.3, va: 'center' }));
   });
 }
 function build(s, d, idx) {
-  var t = th(d), L = effLayout(s), ph = s.image && s.image.url ? s.image.url : '', b = s.bullets || [], g = s.groups || [], st = s.steps || [], title = s.title || '', lead = s.lead || '', body = s.body || '';
-  var dark = (L === 'cover' && !ph) || L === 'takeaway', bgk = dark || L === 'cover' ? 'dk' : 'bg', o = deco(L, dark || (L === 'cover'), t), n;
-  var hasHead = ['concept', 'comparison', 'steps', 'stat', 'timeline', 'terms', 'review'].indexOf(L) >= 0;
-  var TW = 10.3;
-  function header() {
-    o.push(X(.8, .5, TW, 1.05, ptTitle(title.length), 'ink', { s: title, f: 'h', b: 1, lh: 1.1, va: 'bottom' }));
-    o.push(X(11.4, .45, 1.4, .8, 36, 'lt', { s: pad2(idx + 1), f: 'h', b: 1, al: 'right' }));
-    if (lead) o.push(X(.8, 1.62, 11.7, .8, 20, 'acc', { s: lead, b: 1, lh: 1.2 }));
+  var t = th(d), L = effLayout(s), ph = s.image && s.image.url ? s.image.url : '', b = (s.bullets || []).map(str), g = s.groups || [], st = s.steps || [], title = str(s.title), lead = str(s.lead), body = str(s.body);
+  var photoL = ph && (L === 'image' || L === 'quote');
+  var dark = (L === 'cover' && !ph) || L === 'takeaway' || L === 'cover' || photoL, o = [], n;
+  /* yon panel: tomoni va rangi slaydlar bo'yicha almashadi */
+  var side = idx % 2, PW = 4.4, px = side ? SW - PW : 0, cx = side ? .8 : PW + .8, cw = SW - PW - 1.6;
+  var pf = idx % 3 === 1 ? 'acc' : 'dk', tc = pf === 'acc' ? 'onacc' : 'w', lc = pf === 'acc' ? 'onacc' : 'lt';
+  function panel(withLead) {
+    o.push(R(px, 0, PW, SH, pf));
+    o.push(X(px + .55, .9, PW - 1.1, 3.4, ptPanel(title), tc, { s: title, f: 'h', b: 1, lh: 1.1 }));
+    if (withLead && lead) o.push(X(px + .55, 4.4, PW - 1.1, 2.4, 16, lc, { s: lead, lh: 1.3, va: 'bottom' }));
   }
   if (L === 'cover') {
-    if (ph) o.push({ k: 'img', x: 0, y: 0, w: SW, h: SH, u: ph }, R(0, 0, 7.9, SH, 'dk', 8), R(7.9, 0, 2.6, SH, 'dk', 55));
-    var cw = ph ? 6.4 : 9.0;
-    o.push(X(.9, 1.5, cw, 3.1, ptCover(title.length, !!ph), 'w', { s: title, f: 'h', b: 1, lh: 1.1, va: 'bottom' }), R(.9, 4.82, 1.3, .07, 'acc2'), X(.9, 5.08, ph ? 6.2 : 8.4, 1.6, 19, 'wl', { s: lead, lh: 1.25 }));
+    if (ph) {
+      o.push({ k: 'img', x: 0, y: 0, w: SW, h: SH, u: ph }, R(0, 0, SW, SH, 'dk', 28));
+      o.push({ k: 'img', x: 8.0, y: .9, w: 4.5, h: 5.7, u: ph, rd: 1 });
+      o.push(X(.9, 1.2, 6.6, 3.4, ptCover(title.length, 1), 'w', { s: title, f: 'h', b: 1, lh: 1.1, va: 'bottom' }), X(.9, 4.9, 6.4, 1.8, 19, 'wl', { s: lead, lh: 1.3 }));
+    } else {
+      o.push(R(9.2, 0, SW - 9.2, SH, 'acc'));
+      o.push(X(.9, 1.4, 7.9, 3.4, ptCover(title.length, 0), 'w', { s: title, f: 'h', b: 1, lh: 1.1, va: 'bottom' }), X(.9, 5.1, 7.6, 1.7, 19, 'wl', { s: lead, lh: 1.3 }));
+    }
   } else if (L === 'agenda') {
-    o.push(X(.9, .7, 8, 1, 36, 'ink', { s: title, f: 'h', b: 1 }));
-    b.slice(0, 4).forEach(function (x, j) { var y = 2.0 + j * 1.2; o.push(R(.8, y, 11.7, .95, 'soft', 0, 0, 1), X(1.05, y, 1.2, .95, 34, 'acc', { s: pad2(j + 1), f: 'h', b: 1, va: 'center' }), X(2.4, y, 9.8, .95, 26, 'ink', { s: x, va: 'center' })); });
-  } else if (L === 'image') {
-    o.push({ k: 'img', x: 0, y: 0, w: 5.4, h: SH, u: ph }, R(5.4, 0, .12, SH, 'acc'));
-    o.push(X(6.0, .6, 6.8, 1.6, Math.min(28, ptTitle(title.length)), 'ink', { s: title, f: 'h', b: 1, lh: 1.1, va: 'bottom' }));
-    o.push(X(6.0, 2.35, 6.8, 1.0, 18, 'acc', { s: lead, b: 1, lh: 1.2 }));
-    o.push(X(6.0, 3.5, 6.8, 3.5, Math.max(14, ptBody(body.length) - 1), 'ink', { s: body, lh: 1.3 }));
+    panel(false);
+    b.slice(0, 4).forEach(function (x, j) { o.push(X(cx, 1.0 + j * 1.5, cw, 1.2, 28, 'ink', { s: x, f: 'h', va: 'center', lh: 1.15 })); });
+  } else if (photoL) {
+    o.push({ k: 'img', x: 0, y: 0, w: SW, h: SH, u: ph }, R(0, 0, SW, SH, 'dk', 25));
+    o.push(R(.75, .8, 5.0, 5.9, 'w'), { k: 'img', x: .9, y: .95, w: 4.7, h: 5.6, u: ph, rd: 0 });
+    o.push(X(6.4, .8, 6.2, 1.5, Math.min(30, ptTitle(title.length)), 'w', { s: title, f: 'h', b: 1, lh: 1.1, va: 'bottom' }));
+    o.push(X(6.4, 2.5, 6.2, 1.6, L === 'quote' ? 21 : 18, 'lt', { s: lead, f: L === 'quote' ? 'h' : 'b', it: L === 'quote' ? 1 : 0, lh: 1.25 }));
+    o.push(X(6.4, 4.25, 6.2, 2.8, Math.max(14, ptBody(body.length) - 4), 'wl', { s: body, lh: 1.3 }));
   } else if (L === 'quote') {
-    var tx0 = ph ? 4.9 : 3.0, tw0 = 12.5 - tx0;
-    if (ph) o.push({ k: 'img', x: .8, y: 1.0, w: 3.5, h: 4.7, u: ph, rd: 1 }, R(.8, 5.85, 3.5, .08, 'acc2'));
-    else o.push(X(.8, .5, 2.0, 2.3, 150, 'acc', { s: '\u201C', f: 'h', b: 1, lh: .8 }));
-    o.push(X(tx0, .7, tw0, 1.1, 28, 'ink', { s: title, f: 'h', b: 1, va: 'bottom', lh: 1.1 }));
-    o.push(X(tx0, 1.95, tw0, 2.0, 22, 'acc', { s: lead, f: 'h', it: 1, lh: 1.25 }));
-    o.push(X(tx0, 4.1, tw0, 2.9, Math.max(14, ptBody(body.length) - 1), 'ink', { s: body, lh: 1.3 }));
+    panel(true);
+    o.push(X(cx, .8, cw, 2.4, 26, 'acc', { s: lead, f: 'h', it: 1, lh: 1.2 }), X(cx, 3.4, cw, 3.6, ptBodyW(body.length), 'ink', { s: body, lh: 1.3 }));
   } else if (L === 'stat') {
-    header();
+    panel(true);
     var sv = (s.stat && s.stat.v) || '', sl = (s.stat && s.stat.l) || '';
-    o.push(R(.8, 2.6, 5.2, 4.4, 'dk', 0, 0, 1), X(1.1, 2.95, 4.6, 2.0, ptStat(sv.length), 'lt', { s: sv, f: 'h', b: 1, va: 'center', al: 'center' }), X(1.1, 5.05, 4.6, 1.7, 18, 'w', { s: sl, al: 'center', lh: 1.25 }));
-    o.push(X(6.5, 2.6, 6.0, 2.5, Math.max(14, ptBody(body.length) - 2), 'ink', { s: body, lh: 1.3 }));
-    stack(6.5, 5.25, 6.0, 1.75, b.slice(0, 1), o);
+    o.push(X(cx, .7, cw, 2.7, ptStat(sv.length) + 12, 'acc', { s: sv, f: 'h', b: 1, va: 'center' }), X(cx, 3.5, cw, .9, 20, 'ink', { s: sl, b: 1, lh: 1.2 }), X(cx, 4.55, cw, 2.5, Math.max(15, ptBodyW(body.length) - 3), 'ink', { s: body, lh: 1.3 }));
   } else if (L === 'comparison') {
-    header();
-    g.slice(0, 2).forEach(function (c, j) { var x = j ? 6.88 : .8, sz = c.bullets.join('').length <= 200 ? 18 : 16; o.push(R(x, 2.65, 5.65, 4.35, 'soft', 0, 0, 1), X(x + .35, 2.85, 4.95, .6, 22, j ? 'acc2' : 'acc', { s: c.title, f: 'h', b: 1 }), { k: 'list', x: x + .35, y: 3.6, w: 4.95, h: 3.2, pt: sz, c: 'ink', items: c.bullets.map(function (z) { return { h: '', t: z }; }) }); });
+    panel(true);
+    g.slice(0, 2).forEach(function (c, j) { var x = cx + j * (cw / 2 + .2), w2 = cw / 2 - .2; o.push(X(x, .8, w2, .9, 24, j ? 'dk' : 'acc', { s: c.title, f: 'h', b: 1, va: 'bottom' }), { k: 'list', x: x, y: 2.0, w: w2, h: 4.9, pt: 17, c: 'ink', items: c.bullets.map(function (z) { return { h: '', t: str(z) }; }) }); });
   } else if (L === 'steps') {
-    header();
-    n = Math.min(4, st.length); var w = (11.7 - .3 * (n - 1)) / n;
-    st.slice(0, 4).forEach(function (q, j) { var x = .8 + j * (w + .3); o.push(R(x, 2.65, w, 4.35, 'soft', 0, 0, 1), E(x + .25, 2.9, .55, .55, 'acc'), X(x + .25, 2.9, .55, .55, 16, 'onacc', { s: String(j + 1), b: 1, al: 'center', va: 'center' }), X(x + .25, 3.65, w - .5, .85, 20, 'ink', { s: q.title, f: 'h', b: 1, lh: 1.1 }), X(x + .25, 4.55, w - .5, 2.3, 16, 'ink', { s: q.text, lh: 1.3 })); });
+    panel(true);
+    n = Math.min(4, st.length); var rh = 6.2 / n;
+    st.slice(0, 4).forEach(function (q, j) { var y = .8 + j * rh; o.push(X(cx, y, 1.0, 1.2, 46, 'acc', { s: String(j + 1), f: 'h', b: 1 }), X(cx + 1.2, y, cw - 1.2, .55, 20, 'ink', { s: q.title, f: 'h', b: 1 }), X(cx + 1.2, y + .55, cw - 1.2, rh - .65, 15.5, 'ink', { s: q.text, lh: 1.25 })); });
   } else if (L === 'timeline') {
-    header();
-    n = Math.min(5, st.length); var tw = 11.7 / n;
-    o.push(R(.8, 3.62, 11.7, .07, 'acc', 30));
-    st.slice(0, 5).forEach(function (q, j) { var x = .8 + j * tw;
-      o.push(X(x + .1, 2.65, tw - .2, .7, 22, 'acc', { s: q.tag, f: 'h', b: 1, al: 'center', va: 'bottom' }), E(x + tw / 2 - .19, 3.46, .38, .38, 'acc'), E(x + tw / 2 - .08, 3.57, .16, .16, 'bg'),
-        X(x + .12, 4.1, tw - .24, .95, 17, 'ink', { s: q.title, f: 'h', b: 1, al: 'center', lh: 1.1 }), X(x + .12, 5.1, tw - .24, 1.9, n > 4 ? 13 : 15, 'ink', { s: q.text, al: 'center', lh: 1.25 })); });
+    panel(true);
+    n = Math.min(5, st.length); var rt = 6.2 / n;
+    st.slice(0, 5).forEach(function (q, j) { var y = .8 + j * rt; o.push(X(cx, y, 1.9, rt - .2, 24, 'acc', { s: q.tag, f: 'h', b: 1 }), X(cx + 2.1, y, cw - 2.1, .5, 19, 'ink', { s: q.title, f: 'h', b: 1 }), X(cx + 2.1, y + .5, cw - 2.1, rt - .6, n > 4 ? 13.5 : 15, 'ink', { s: q.text, lh: 1.25 })); });
   } else if (L === 'terms') {
-    header();
-    st.slice(0, 4).forEach(function (q, j) { var x = j % 2 ? 6.78 : .8, y = j < 2 ? 2.6 : 4.8, sz = q.text.length <= 130 ? 17 : q.text.length <= 190 ? 15.5 : 14;
-      o.push(R(x, y, 5.75, 2.05, 'soft', 0, 0, 1), R(x, y, .09, 2.05, j % 2 ? 'acc2' : 'acc'), X(x + .35, y + .15, 5.1, .5, 20, j % 2 ? 'acc2' : 'acc', { s: q.title, f: 'h', b: 1, va: 'center' }), X(x + .35, y + .7, 5.1, 1.3, sz, 'ink', { s: q.text, lh: 1.25 })); });
+    panel(true);
+    var fills = ['soft', 'dk', 'acc', 'soft'], tcl = { soft: 'ink', dk: 'w', acc: 'onacc' }, hcl = { soft: 'acc', dk: 'lt', acc: 'onacc' };
+    var tw = cw / 2, th2 = 3.1, ox = side ? .8 : PW + .8;
+    st.slice(0, 4).forEach(function (q, j) { var f = fills[j], x = ox + (j % 2) * tw, y = .8 + (j < 2 ? 0 : th2), sz = q.text.length <= 130 ? 16 : q.text.length <= 190 ? 15 : 13.5;
+      o.push(R(x, y, tw, th2, f), X(x + .35, y + .3, tw - .7, .7, 21, hcl[f], { s: q.title, f: 'h', b: 1, va: 'top', lh: 1.1 }), X(x + .35, y + 1.05, tw - .7, th2 - 1.3, sz, tcl[f], { s: q.text, lh: 1.25 })); });
   } else if (L === 'review') {
-    header();
-    b.slice(0, 4).forEach(function (x, j) { var y = 2.6 + j * 1.1; o.push(E(.85, y + .1, .7, .7, 'acc'), X(.85, y + .1, .7, .7, 20, 'onacc', { s: String(j + 1), b: 1, al: 'center', va: 'center' }), X(1.85, y, 10.6, .9, 21, 'ink', { s: x, va: 'center', lh: 1.2 })); });
+    panel(true);
+    b.slice(0, 4).forEach(function (x, j) { var y = .8 + j * 1.55; o.push(X(cx, y, 1.0, 1.2, 40, 'acc', { s: String(j + 1), f: 'h', b: 1, va: 'center' }), X(cx + 1.2, y, cw - 1.2, 1.2, 20, 'ink', { s: x, va: 'center', lh: 1.25 })); });
   } else if (L === 'takeaway') {
-    o.push(X(.8, .6, 11.7, .9, 32, 'w', { s: title, f: 'h', b: 1 }), X(.8, 1.7, 11.7, 1.7, 26, 'lt', { s: lead, f: 'h', b: 1, lh: 1.2 }), { k: 'list', x: .9, y: 3.7, w: 11.5, h: 3.3, pt: 20, c: 'w', hc: 'lt', items: items(b) });
+    o.push(X(.9, .7, 11.5, .9, 32, 'w', { s: title, f: 'h', b: 1 }), X(.9, 1.8, 11.5, 1.7, 26, 'lt', { s: lead, f: 'h', b: 1, lh: 1.2 }));
+    cols(.9, 4.1, 11.5, 2.8, b, 'lt', 'w', o);
   } else {
-    header();
-    if (body) { o.push(X(.8, 2.6, 6.4, 4.4, ptBody(body.length), 'ink', { s: body, lh: 1.3 })); stack(7.55, 2.6, 4.95, 4.4, b, o); }
-    else stack(.8, 2.6, 11.7, 4.4, b, o);
+    panel(true);
+    if (body && !b.length) o.push(X(cx, .8, cw, 6.2, ptBodyW(body.length) + 1, 'ink', { s: body, lh: 1.35 }));
+    else if (body) { o.push(X(cx, .8, cw, 3.5, ptBodyW(body.length), 'ink', { s: body, lh: 1.3 })); cols(cx, 4.6, cw, 2.4, b, 'acc', 'ink', o); }
+    else rows(cx, .8, cw, 6.2, b, 'acc', 'ink', o);
   }
-  return { dark: bgk === 'dk', prims: o, hasHead: hasHead };
+  return { dark: dark, prims: o };
 }
 function colr(c) { return c === 'w' ? '#fff' : c === 'wl' ? '#E8ECF2' : 'var(--' + c + ')'; }
 function htmlPrims(a) {
