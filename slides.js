@@ -584,7 +584,7 @@ async function generate() {
     if (!d.slides || d.slides.length < 3) throw Error('Taqdimot bo’sh qaytdi. Qayta urinib ko’ring.');
     d.slides.forEach(cleanSlide);
     S.deck = { id: 'd' + Date.now(), title: d.title || topic || 'Taqdimot', topic: topic, topicEn: d.topicEn || '', theme: S.theme, sources: d.sources || [], web: !!d.webSearchUsed, slides: d.slides.map(function (s) { s.image = null; return s; }) };
-    S.cur = 0; S.gid++; wait(false); showEditor(); saveDraft();
+    S.cur = 0; S.blob = null; S.gid++; wait(false); showEditor(); saveDraft();
     if (window.confetti) confetti(innerWidth / 2, innerHeight * .3, 30);
     if (S.web && !d.webSearchUsed) status('Internet qidiruvi ishlamadi — taqdimot umumiy bilim asosida tayyorlandi. Faktlarni tekshirib chiqing.');
     loadImages();
@@ -727,7 +727,7 @@ function paintSrcs() {
   var src = S.deck.sources || [], box = $('#sx-srcs');
   box.innerHTML = src.length ? '<details class="sx-srcs"><summary>' + T('Manbalar') + ' (' + src.length + ')</summary>' + src.map(function (x) { return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title || x.url) + '</a>'; }).join('') + '</details>' : '';
 }
-function touch() { S.dirty = true; saveDraft(); }
+function touch() { S.dirty = true; S.blob = null; saveDraft(); }
 function bindEditor() {
   var ed = $('#sx-ed');
   ed.addEventListener('input', function (e) {
@@ -756,7 +756,7 @@ function bindEditor() {
     if (a === 'up' || a === 'down') { var j = S.cur + (a === 'up' ? -1 : 1); if (j < 2 || j >= d.slides.length) return; var tmp = d.slides[j]; d.slides[j] = s; d.slides[S.cur] = tmp; S.cur = j; paintAll(); touch(); return; }
     if (a === 'add') { d.slides.splice(S.cur + 1, 0, { layout: 'concept', title: 'Yangi slayd', lead: '', bullets: ['Birinchi fikr: tushuntirish yozing', 'Ikkinchi fikr: tushuntirish yozing'], groups: [], steps: [], example: '', stat: null, center: '', notes: '', imageQuery: '', imageAlt: '', image: null, sources: [] }); S.cur++; paintAll(); touch(); return; }
     if (a === 'del') { if (S.cur === 0 || d.slides.length <= 4) return; d.slides.splice(S.cur, 1); S.cur = Math.min(S.cur, d.slides.length - 1); paintAll(); touch(); return; }
-    if (a === 'new') { var go = function () { S.deck = null; S.gid++; try { localStorage.removeItem(DKEY); } catch (x) {} $('#sx-ed').hidden = true; $('#sx-ed').innerHTML = ''; $('#sx-form').hidden = false; status(''); drawDraft(); upBtn(); window.scrollTo(0, 0); }; if (B.ask) B.ask('Yangi taqdimot?', 'Joriy taqdimot o’chiriladi. PowerPoint faylini yuklab olganmisiz?', 'Davom etish', go); else go(); return; }
+    if (a === 'new') { var go = function () { S.deck = null; S.blob = null; S.gid++; try { localStorage.removeItem(DKEY); } catch (x) {} $('#sx-ed').hidden = true; $('#sx-ed').innerHTML = ''; $('#sx-form').hidden = false; status(''); drawDraft(); upBtn(); window.scrollTo(0, 0); }; if (B.ask) B.ask('Yangi taqdimot?', 'Joriy taqdimot o’chiriladi. PowerPoint faylini yuklab olganmisiz?', 'Davom etish', go); else go(); return; }
     if (a === 'dl') { exportDeck(false); return; }
     if (a === 'share') { exportDeck(true); return; }
   });
@@ -861,19 +861,46 @@ async function makePptx() {
 }
 function fileName() { return (S.deck.title || 'taqdimot').replace(/[\\/:*?"<>|]/g, '-').slice(0, 80) + '.pptx'; }
 function saveBlob(blob) { var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = fileName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1500); }
+var PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+function shareBlob(blob) {
+  /* Muhim: bu funksiya bosishdan keyin await'siz, darhol chaqirilishi kerak (brauzer "foydalanuvchi bosdi" belgisini tez o'chiradi). */
+  var file = new File([blob], fileName(), { type: PPTX_MIME });
+  if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: S.deck.title });
+  return Promise.reject({ name: 'NoShare' });
+}
+function resetShareBtn() { var b = $('#sx-share'); if (b) { b.innerHTML = '↗ ' + T('Ulashish'); b.classList.remove('cta'); b.disabled = false; } }
 async function exportDeck(share) {
-  var bt = $(share ? '#sx-share' : '#sx-dl'), old = bt.innerHTML; bt.disabled = true; bt.innerHTML = '<i class="axspin" style="display:inline-block;vertical-align:middle;width:16px;height:16px;border-width:2px"></i> ' + T('Tayyorlanmoqda…'); status('');
-  try {
-    var blob = await makePptx();
-    if (share) {
-      var file = new File([blob], fileName(), { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
-      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: S.deck.title }); }
-      else { saveBlob(blob); status('Bu brauzer faylni bevosita ulashmaydi — taqdimot yuklab olindi. Uni kerakli ilovada ulashing.'); }
-    } else { saveBlob(blob); status('Taqdimot yuklab olindi.'); }
-  } catch (e) {
-    if (e && e.name === 'AbortError') status('Ulashish bekor qilindi');
-    else status('PowerPoint yaratib bo’lmadi: ' + ((e && e.message) || 'kutubxona yuklanmadi') + '. Internetni tekshirib, qayta urinib ko’ring.', true);
-  } finally { bt.disabled = false; bt.innerHTML = old; }
+  var bt = $(share ? '#sx-share' : '#sx-dl'), old = bt.innerHTML; status('');
+  /* Fayl allaqachon tayyor bo'lsa — darhol ulashamiz */
+  if (share && S.blob) {
+    try { await shareBlob(S.blob); status('Ulashildi.'); }
+    catch (e) {
+      if (e && e.name === 'AbortError') status('Ulashish bekor qilindi');
+      else if (e && e.name === 'NoShare') { saveBlob(S.blob); status('Bu brauzer faylni bevosita ulashmaydi — taqdimot yuklab olindi. Uni kerakli ilovada ulashing.'); }
+      else { saveBlob(S.blob); status('Ulashib bo’lmadi — taqdimot yuklab olindi. Uni kerakli ilovada ulashing.'); }
+    }
+    resetShareBtn(); return;
+  }
+  bt.disabled = true; bt.innerHTML = '<i class="axspin" style="display:inline-block;vertical-align:middle;width:16px;height:16px;border-width:2px"></i> ' + T('Tayyorlanmoqda…');
+  var blob;
+  try { blob = S.blob || await makePptx(); S.blob = blob; }
+  catch (e) {
+    status('PowerPoint yaratib bo’lmadi: ' + ((e && e.message) || 'kutubxona yuklanmadi') + '. Internetni tekshirib, qayta urinib ko’ring.', true);
+    bt.disabled = false; bt.innerHTML = old; return;
+  }
+  if (!share) { saveBlob(blob); status('Taqdimot yuklab olindi.'); bt.disabled = false; bt.innerHTML = old; return; }
+  /* Ulashish: tayyorlash uzoq davom etgani uchun brauzer ruxsat bermasligi mumkin — shunda ikkinchi bosishni so'raymiz */
+  try { await shareBlob(blob); status('Ulashildi.'); bt.disabled = false; bt.innerHTML = old; }
+  catch (e) {
+    if (e && e.name === 'AbortError') { status('Ulashish bekor qilindi'); bt.disabled = false; bt.innerHTML = old; }
+    else if (e && e.name === 'NotAllowedError') {
+      bt.disabled = false; bt.classList.add('cta'); bt.innerHTML = '↗ ' + T('Tayyor — ulashish uchun bosing');
+      status('Taqdimot tayyor. Ulashish uchun yana bir marta bosing.');
+    } else {
+      saveBlob(blob); status('Bu brauzer faylni bevosita ulashmaydi — taqdimot yuklab olindi. Uni kerakli ilovada ulashing.');
+      bt.disabled = false; bt.innerHTML = old;
+    }
+  }
 }
 
 /* ---------- Tashqi API ---------- */
