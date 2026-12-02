@@ -38,6 +38,8 @@ function str(v) {
 function tidy(v, max) {
   return clean(str(v)
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+    .replace(/【[^】]*】/g, '').replace(/\[\d+(?:\s*[,\-–]\s*\d+)*\]/g, '').replace(/†\s*L?\d+(?:-L?\d+)?/g, '')
+    .replace(/^\s*(savol|xulosa|tezis|bosqich)\s*\d+\s*[:.\-–—]\s*/i, '')
     .replace(/^\s*(slayd|slide)\s*\d+\s*[:.\-–—]\s*/i, '')
     .replace(/^\s*\d+\s*[-‑–.)]?\s*(qadam|bosqich|bosqichi)\s*[:.\-–—]?\s*/i, '')
     .replace(/^[\s•*·▪■●\-–—]+/, ''), max);
@@ -64,7 +66,10 @@ function uniq(list) {
   const seen = new Set();
   return list.filter(x => { const k = x.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
 }
-function normalize(data, count, topic) {
+const LABELS = { review: "O'zingni tekshir", takeaway: 'Asosiy xulosalar', agenda: 'Reja', cover: '' };
+function normalize(data, count, topic, plan, material) {
+  const figStr = JSON.stringify((plan && plan.figures) || []) + ' ' + String(material || '').slice(0, 20000);
+  const placeOk = q => !/(samarkand|registan|tashkent|toshkent|uzbek|bukhara|khiva)/i.test(q) || /(samarqand|registon|toshkent|o.zbek|buxoro|xiva|samarkand|uzbek)/i.test(fold(topic) + ' ' + fold(String(material || '').slice(0, 3000)));
   const raw = data.slides.slice(0, count + 3).map(s => {
     s = s || {};
     const title = tidy(s.title, 110);
@@ -74,17 +79,21 @@ function normalize(data, count, topic) {
     const bullets = uniq((Array.isArray(s.bullets) ? s.bullets : []).map(x => head2(tidy(x, 190))).filter(x => x && x.toLowerCase() !== title.toLowerCase() && x.toLowerCase() !== lead.toLowerCase())).slice(0, 4);
     const groups = (Array.isArray(s.groups) ? s.groups : []).slice(0, 2).map(g => ({ title: tidy(g && g.title, 70), bullets: uniq((Array.isArray(g && g.bullets) ? g.bullets : []).map(x => tidy(x, 160)).filter(Boolean)).slice(0, 3) })).filter(g => g.title && g.bullets.length);
     const steps = (Array.isArray(s.steps) ? s.steps : []).slice(0, 5).map(x => ({ tag: tidy(x && x.tag, 24), title: tidy(x && x.title, 70), text: tidy(x && x.text, 200) })).filter(x => x.title);
-    const stat = s.stat && tidy(String(s.stat.v || ''), 10) && tidy(s.stat.l, 130) ? { v: tidy(String(s.stat.v), 10), l: tidy(s.stat.l, 130) } : null;
+    let stat = s.stat && tidy(String(s.stat.v || ''), 10) && tidy(s.stat.l, 130) ? { v: tidy(String(s.stat.v), 10), l: tidy(s.stat.l, 130) } : null;
+    if (stat) { const dg = stat.v.replace(/\D/g, ''); if (!dg || !figStr.includes(dg)) stat = null; }   // to'qilgan raqamlar o'tmaydi
     let layout = LAYOUTS.includes(s.layout) ? s.layout : 'concept';
     let imageQuery = clean(s.imageQuery, 100);
+    if (imageQuery && !placeOk(imageQuery)) imageQuery = '';
     if (layout === 'comparison' && groups.length < 2) layout = 'concept';
     if ((layout === 'steps' || layout === 'timeline' || layout === 'terms') && steps.length < 3) layout = 'concept';
     if (layout === 'stat' && !stat) layout = 'concept';
     if (layout === 'review' && bullets.length < 2) layout = 'concept';
     if (layout === 'quote' && !(body || lead)) layout = 'concept';
     if (layout === 'image' && !imageQuery) layout = 'concept';
-    if (!['cover', 'image', 'quote'].includes(layout)) imageQuery = '';
-    return { layout, title, lead, body, bullets, groups, steps, stat, notes: /\bslayd\b/i.test(str(s.notes).slice(0, 80)) ? '' : clean(str(s.notes), 900), imageQuery, imageAlt: imageQuery ? clean(s.imageAlt, 60) : '', sources: cleanSources(s.sources) };
+    if (['agenda', 'takeaway', 'review'].includes(layout)) imageQuery = '';
+    const lab = LABELS[String(s.title || '').trim().toLowerCase()];
+    const title2 = lab ? lab : title;
+    return { layout, title: title2, lead, body, bullets, groups, steps, stat, notes: /slayd|slide/i.test(str(s.notes).slice(0, 90)) ? '' : clean(str(s.notes), 900), imageQuery, imageAlt: imageQuery ? clean(s.imageAlt, 60) : '', sources: cleanSources(s.sources) };
   });
   const coverRaw = raw.find(s => s.layout === 'cover') || raw[0];
   const agendaRaw = raw.find(s => s.layout === 'agenda');
@@ -138,30 +147,39 @@ function planPrompt({ topic, request, text, web, aud }) {
 TIL: butun javob FAQAT o'zbek tilida (lotin yozuvi). Inglizcha manbalardan olingan ma'lumotni o'zbekchaga tarjima qilib yoz; ilmiy atamani o'zbekcha ayt, kerak bo'lsa inglizcha asl nomini qavsda bir marta ko'rsat. Inglizcha gap yozma. MAVZU: faqat berilgan mavzu haqida yoz, boshqa mavzuga chiqma.
 Vazifa: shu mavzu bo'yicha taqdimot uchun ILMIY ASOS tayyorla (slaydlar keyingi bosqichda yoziladi).
 ${web ? "Avval browser_search bilan mavzuni qidir va kamida ikki ishonchli sahifada asosiy faktlar, sana va nomlarni tekshir; sources'ga faqat ochgan sahifalaringni qo'y." : "Faqat berilgan material va ishonchli umumiy bilimdan foydalan; tekshirilmagan sana, son yoki manbani to'qima."}
-Talablar: 3-4 ta mantiqiy bo'lim (oddiydan murakkabga). Har bo'limga 4-6 ta aniq fakt: atama va uning ma'nosi, olim yoki maktab nomi, nazariya, tadqiqot yoki tajriba (kim, qachon, nima topdi), son, sabab-oqibat bog'lanishi. Har bo'limga bitta hayotiy, klinik yoki amaliy misol. Har bo'lim uchun eng mos ko'rinish (visual): timeline, stat, terms, quote, comparison, steps yoki none. Umumiy 4-6 ta kalit atama (term + 1-2 jumlalik aniq ta'rif). Faqat haqiqiy raqamlar (figures: v qisqa qiymat, l nimani bildirishi).
+Faktlar to'liq va tushunarli o'zbekcha jumlalar bo'lsin; manba belgilari (【】, [1], L4-L9) yozma; sanani faqat tekshirib aniq topgan bo'lsang yoz. Talablar: 3-4 ta mantiqiy bo'lim (oddiydan murakkabga). Har bo'limga 4-6 ta aniq fakt: atama va uning ma'nosi, olim yoki maktab nomi, nazariya, tadqiqot yoki tajriba (kim, qachon, nima topdi), son, sabab-oqibat bog'lanishi. Har bo'limga bitta hayotiy, klinik yoki amaliy misol. Har bo'lim uchun eng mos ko'rinish (visual): timeline, stat, terms, quote, comparison, steps yoki none. Umumiy 4-6 ta kalit atama (term + 1-2 jumlalik aniq ta'rif). Faqat haqiqiy raqamlar (figures: v qisqa qiymat, l nimani bildirishi).
 Faqat JSON: {"title":"...","topicEn":"inglizcha qisqa nom","outline":["...","...","..."],"sections":[{"name":"...","facts":["..."],"example":"...","visual":"..."}],"terms":[{"term":"...","def":"..."}],"figures":[{"v":"...","l":"..."}],"sources":[{"title":"...","url":"https://..."}]}
 
 MATERIAL (bo'sh bo'lishi mumkin):
 ${(text || '').slice(0, 40000) || '(mavzu asosida)'}`;
 }
+/* Majburiy maket ketma-ketligi: slaydlar bir xil bo'lib qolmasligi uchun server belgilaydi */
+function layoutPlan(count, aud) {
+  const review = aud === 'darslik' && count >= 8;
+  const pool = ['concept', 'quote', 'timeline', 'image', 'terms', 'comparison', 'steps', 'stat', 'concept', 'concept'];
+  const n = Math.max(1, count - 3 - (review ? 1 : 0));
+  const mid = []; for (let i = 0; i < n; i++) mid.push(pool[i] || 'concept');
+  return ['cover', 'agenda'].concat(mid, review ? ['review'] : [], ['takeaway']);
+}
 function slidesPrompt({ count, topic, request, text, aud, plan, retry }) {
   const darslik = aud === 'darslik';
   const bodyRule = darslik ? "70–100 so'z" : "40–60 so'z";
-  const planTxt = plan ? JSON.stringify({ outline: plan.outline, sections: plan.sections, terms: plan.terms, figures: plan.figures }).slice(0, 12000) : '(reja yo\'q: mavzu bo\'yicha o\'zing ishonchli ilmiy asos tuz)';
+  const planTxt = plan ? JSON.stringify({ outline: plan.outline, sections: plan.sections, terms: plan.terms, figures: plan.figures }).replace(/【[^】]*】/g, '').replace(/\[\d+\]/g, '').slice(0, 12000) : '(reja yo\'q: mavzu bo\'yicha o\'zing ishonchli ilmiy asos tuz)';
   return `Sen darslik muallifi va taqdimot dizaynerisan. O'zbek lotinida yoz. Mavzu: ${topic || (plan && plan.title) || 'biriktirilgan materialdan aniqlang'}. Auditoriya: ${AUD[aud] || AUD.darslik}. Qo'shimcha istak: ${request || "yo'q"}. Aynan ${count} ta slayd tuz. Quyidagi ILMIY ASOSdan foydalan: faktlarni o'zgartirma, yangi sana yoki ism to'qima.${retry ? ' DIQQAT: oldingi javob ' + (retry === 'til' ? 'inglizcha edi — endi faqat o\'zbekcha yoz.' : 'mavzudan chetga chiqqan edi — faqat "' + topic + '" haqida yoz.') : ''}
 
 TIL: butun javob FAQAT o'zbek tilida (lotin yozuvi). Inglizcha manbalardan olingan ma'lumotni o'zbekchaga tarjima qilib yoz; ilmiy atamani o'zbekcha ayt, kerak bo'lsa inglizcha asl nomini qavsda bir marta ko'rsat. Inglizcha gap yozma. MAVZU: faqat berilgan mavzu haqida yoz, boshqa mavzuga chiqma.
 
+MAJBURIY MAKET TARTIBI: ${layoutPlan(count, aud).map((l, i) => (i + 1) + ') ' + l).join('  ')}. Slaydlar shu tartibda va aynan shu layout bilan bo'lsin (agar stat uchun ASOSda haqiqiy raqam bo'lmasa, o'sha slaydni concept qil).
 TUZILMA: 1) cover. 2) agenda ("Reja", bullets — 3–4 bo'lim nomi, outline bilan bir xil). 3) O'rtada bo'limlarni ochuvchi slaydlar${darslik ? " (oddiydan murakkabga; kirish → nazariya → misol)" : ''}. ${darslik && count >= 8 ? "Oxirdan oldingi slayd — review (3–4 ta o'zini tekshirish savoli). " : ''}Oxirgi slayd — takeaway (2–3 ta xulosa).
 
 MATN QOIDALARI (juda muhim):
 - Har slaydda BITTA asosiy g'oya. title 2–7 so'z. lead — shu g'oyaning mohiyatini ochuvchi bitta to'liq jumla (12–22 so'z).
-- body — ${bodyRule}lik izchil tushuntirish matni (2–4 jumla emas, to'liq abzas): tushuncha nima, qanday ishlaydi, nega shunday (sabab-oqibat), kim va qachon o'rgangan, hayotiy misol. "X – bu Y" qolipida boshlama; ro'yxat emas, bog'langan matn bo'lsin. Har slaydda kamida bitta konkret narsa: olim, nazariya, tadqiqot, sana yoki son.
+- body — ${bodyRule}lik DARSLIK BOBIDEK tushuntirish abzasi: (1) tushunchaning aniq ta'rifi sodda tilda; (2) uning mohiyati va nega shunday ekani; (3) ish mexanizmi yoki sabab-oqibat zanjiri "chunki", "shuning uchun", "natijada" kabi bog'lovchilar bilan; (4) bitta konkret misol (olim, tadqiqot, tarixiy voqea yoki hayotiy holat); (5) bir jumlalik xulosa. Gaplar to'liq va tushunarli bo'lsin, qisqartma va tushunarsiz so'z qoldirma. QAVS ichida manba, sahifa yoki raqam belgisi ([1], 【】, L4-L9 kabi) yozma; qavsni faqat atamaning inglizcha asl nomi uchun ishlat. Sana, son yoki ismni faqat ILMIY ASOSda aniq berilgan bo'lsa yoz, o'zingdan to'qima. "X – bu Y" qolipida boshlama.
 - bullets: har concept, stat va takeaway slaydida 2–3 ta tezis BO'LISHI SHART, har biri satr (obyekt emas), har biri "Qisqa sarlavha: 10–22 so'zli izoh" shaklida (ikki nuqta bilan). Sarlavha 1–4 so'z. Tire (–) bilan "Termin – izoh" yozma.
 - QAT'IY TAQIQ: emoji, slayd raqami, "1-qadam" kabi raqamli prefiks, "bu slaydda", "muhim", AI haqida izoh, takroriy gap yoki sarlavha, so'zni defis bilan bo'lish, bolalarcha o'xshatish.
-- layout turlari (har birida kerakli maydonlar): concept (title, lead, body, bullets); image (title, lead, body, imageQuery — aniq shaxs/joy/buyum uchun, katta rasm); quote (title = olim yoki nazariya nomi, lead = uning asosiy g'oyasi, body, imageQuery = "Ism Familiya portrait"); stat (title, lead, body, stat:{"v":"qisqa raqam, masalan 70%","l":"nimani bildirishi"} — faqat ASOSdagi haqiqiy raqam); timeline (title, lead, steps 3–5 ta: tag = yil yoki bosqich, title, text); terms (title, lead, steps 3–4 ta: title = termin, text = 20–35 so'zli aniq ta'rif); comparison (title, lead, groups 2 ta, har birida 2–3 bullet); steps (title, lead, steps 3–4 ta sabab-oqibat zanjiri: title, text); review (title, lead, bullets = savollar); takeaway (title, lead, bullets).
+- layout turlari (har birida kerakli maydonlar): concept (title, lead, body, bullets); image (title, lead, body, imageQuery — aniq shaxs/joy/buyum uchun, katta rasm); quote (title = olim yoki nazariya nomi, lead = uning asosiy g'oyasi, body, imageQuery = "Ism Familiya portrait"); stat (title, lead, body, stat:{"v":"qisqa raqam, masalan 70%","l":"nimani bildirishi"} — faqat ASOSdagi haqiqiy raqam); timeline (title, lead, steps 3–5 ta: tag = yil yoki bosqich, title, text = 15–30 so'zli to'liq tushuntirish); terms (title, lead, steps 3–4 ta: title = termin, text = 20–35 so'zli aniq ta'rif); comparison (title, lead, groups 2 ta, har birida 2–3 bullet); steps (title, lead, steps 3–4 ta sabab-oqibat zanjiri: title, text); review (title, lead, bullets = savollar); takeaway (title, lead, bullets).
 - Turli ko'rinishlardan foydalan: ketma-ket ikki slaydda bir xil layout bo'lmasin; kamida bitta timeline yoki terms, kamida IKKITA rasmli slayd (image yoki quote) bo'lsin${darslik ? ", takeaway va review bundan mustasno" : ''}. Qolgan maydonlarni bo'sh qoldir ([] yoki "").
-- imageQuery faqat cover, image va quote uchun: inglizcha 2–5 so'z, REAL va aniq narsa (masalan "Sigmund Freud portrait", "Registan Samarkand"). Mavhum so'z, MRT, molekula chizmasi, muqova, guruh fotosi bo'lmasin.
+- imageQuery cover, image, quote va imkon bo'lsa boshqa slaydlar uchun (agenda, review, takeaway'dan tashqari): inglizcha 2–5 so'z, shu slaydning o'z mavzusiga BEVOSITA bog'liq REAL va aniq narsa (olim portreti, tarixiy bino, asbob, hodisa). Mavzuga aloqasiz joy yoki shahar rasmini (masalan Samarqand, Toshkent) YOZMA, agar mavzu shu joy haqida bo'lmasa. Abstrakt mavzuda eng mashhur olim portretini yoki ramziy buyumni tanla (masalan shaxs uchun "Adam Smith portrait", bino uchun "Bank of England building"). Mavhum so'z, MRT, molekula chizmasi, muqova, guruh fotosi bo'lmasin.
 - notes: ma'ruzachiga mazmuniy qo'shimcha (2–3 jumla); "bu slayd ..." kabi slayd haqida izoh yozma. sources: faqat haqiqiy https URL.
 
 ILMIY ASOS:
@@ -174,7 +192,7 @@ ${(text || '').slice(0, 8000) || '(yo\'q)'}`;
 }
 
 async function groq(prompt, key, web, ms, big) {
-  const body = { model: web ? (process.env.GROQ_SLIDES_SEARCH_MODEL || 'openai/gpt-oss-120b') : (process.env.GROQ_SLIDES_MODEL || 'openai/gpt-oss-20b'), messages: [{ role: 'user', content: prompt }], temperature: web ? 0.2 : 0.5 };
+  const body = { model: web ? (process.env.GROQ_SLIDES_SEARCH_MODEL || 'openai/gpt-oss-120b') : (process.env.GROQ_SLIDES_MODEL || (big ? 'openai/gpt-oss-120b' : 'openai/gpt-oss-20b')), messages: [{ role: 'user', content: prompt }], temperature: web ? 0.2 : 0.5 };
   if (web) Object.assign(body, { max_completion_tokens: 7000, reasoning_effort: 'low', tool_choice: 'required', tools: [{ type: 'browser_search' }] });
   else Object.assign(body, { max_tokens: big ? 14000 : 7000, response_format: { type: 'json_object' } }, /gpt-oss/.test(body.model) ? { reasoning_effort: 'low' } : {});
   return fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -243,7 +261,7 @@ module.exports = async function handler(req, res) {
       if (GK) { data = await attempt('groq', ms => groq(sPrompt, GK, false, ms, true), parseSlides, 30000, BUDGET); if (data) provider = 'groq'; }
       if (!data && MK) { data = await attempt('gemini', ms => gemini(sPrompt, MK, false, ms, true), parseSlides, 30000, BUDGET); if (data) provider = 'gemini'; }
       if (!data) break;
-      try { const sl = normalize(data, count, topic); bad = badSlides(sl, topic || (plan && plan.title) || ''); if (!bad) slides = sl; else { retry = bad; console.error('generate-slides: rad etildi:', bad); } } catch (e) { retry = ''; }
+      try { const sl = normalize(data, count, topic, plan, text); bad = badSlides(sl, topic || (plan && plan.title) || ''); if (!bad) slides = sl; else { retry = bad; console.error('generate-slides: rad etildi:', bad); } } catch (e) { retry = ''; }
     }
     if (data && !slides && bad) { lastCall.delete(user.id); return send(res, 502, { error: bad === 'til' ? "AI taqdimotni inglizcha yozdi. Qayta urinib ko'ring." : "AI mavzudan chetga chiqdi. Mavzuni aniqroq yozib, qayta urinib ko'ring.", retryAfter: 5 }); }
     if (!data) {
@@ -252,7 +270,7 @@ module.exports = async function handler(req, res) {
       return send(res, 502, { error: 'Taqdimot yaratilmay qoldi.' + why + " Internetdan izlashni o'chirib, qayta urinib ko'ring.", retryAfter: 5 });
     }
     if (plan) { data.title = data.title || plan.title; data.topicEn = data.topicEn || plan.topicEn; data.outline = (data.outline && data.outline.length ? data.outline : plan.outline); }
-    if (!slides) slides = normalize(data, count, topic);
+    if (!slides) slides = normalize(data, count, topic, plan, text);
     const seen = new Set(), sources = [];
     cleanSources(plan && plan.sources).concat(...slides.map(s => s.sources || [])).forEach(x => { if (!seen.has(x.url)) { seen.add(x.url); sources.push(x); } });
     console.log('generate-slides: ok', provider, aud, slides.length, 'slides', plan ? 'plan' : 'noplan', elapsed(), 'ms');
