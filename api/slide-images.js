@@ -1,15 +1,17 @@
-/* InterDars — taqdimot uchun rasm nomzodlari (Wikipedia/Wikimedia Commons, bepul litsenziyali).
-   POST /api/slide-images  { queries: ["inglizcha so'rov", ...] }   Header: Authorization: Bearer <Supabase token>
-   Javob: { images: [{ url, title, page, artist, license }] }  — rasm baytlari qaytarilmaydi, faqat havolalar. */
+/* InterDars — taqdimot uchun rasm nomzodlari. Manbalar: Pixabay, Pexels (kalit bo'lsa), Wikimedia Commons / Wikipedia. Hammasi bepul litsenziyali.
+   POST /api/slide-images  { queries: ["inglizcha so'rov", ...], loose? }   Header: Authorization: Bearer <Supabase token>
+   Javob: { images: [{ url, title, page, artist, license, src }] }  — faqat havolalar.
+   POST /api/slide-images  { proxy: "https://..." }  — PowerPoint'ga yuklash uchun rasm baytlarini qaytaradi (CORS muammosi bo'lsa zaxira yo'l).
+   Muhit o'zgaruvchilari: PIXABAY_API_KEY, PEXELS_API_KEY (ikkalasi ixtiyoriy, bo'lmasa faqat Commons ishlaydi). */
 const UA = { 'User-Agent': 'InterDarsSlides/2.0 (educational presentation builder)' };
-const BAD = /(cover|barcode|isbn|logo|icon|signature|stamp|scan|manuscript|\bmap\b|flag of|coat of arms|diagram|chart|screenshot|poster|\bpage\b|\bmri\b|flair|\bct\b|x-ray|xray|radiograph|ultrasound|histolog|micrograph|molecul|compound|structure|formula|spectrum|\bplot\b|\bfig\b|figure|schematic|infographic|\bsign\b|axial|sagittal|coronal|album|single|band\b|\bcd\b|\bdvd\b|texture|pattern|wallpaper|stub)/i;
+const BAD = /(cover|barcode|isbn|logo|icon|signature|stamp|scan|manuscript|flag of|coat of arms|screenshot|poster|\bpage\b|flair|album|single|band\b|\bcd\b|\bdvd\b|wallpaper|stub)/i;
 const STOP = new Set(['portrait', 'photo', 'photograph', 'image', 'picture', 'historical', 'modern', 'people', 'the', 'and', 'of', 'in', 'a', 'an', 'for', 'with', 'scene', 'view']);
 const toks = q => (String(q || '').toLowerCase().match(/[a-z0-9\u00C0-\u024F]+/g) || []).filter(w => w.length > 2 && !STOP.has(w));
 const same = (a, b) => a === b || (a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5));
 function relevant(q, title) {
   const need = toks(q); if (!need.length) return true;
   const have = toks(title), hit = need.filter(w => have.some(h => same(w, h))).length;
-  return hit >= Math.max(1, Math.ceil(need.length * 0.6));
+  return hit >= Math.max(1, Math.ceil(need.length * 0.5));
 }
 const calls = new Map();
 
@@ -64,6 +66,67 @@ async function commons(term) {
   }).filter(Boolean);
 }
 
+const cache = new Map();   // so'rov -> { t, list } (API limitlarini tejash uchun)
+const CACHE_MS = 30 * 60 * 1000;
+const proxyCalls = new Map();
+const okProxy = u => /^https:\/\/(images\.pexels\.com|cdn\.pixabay\.com|pixabay\.com|upload\.wikimedia\.org)\//i.test(u || '');
+
+async function pixabay(term) {
+  const key = process.env.PIXABAY_API_KEY; if (!key) return [];
+  const api = new URL('https://pixabay.com/api/');
+  api.search = new URLSearchParams({ key, q: term.slice(0, 100), image_type: 'all', orientation: 'horizontal', safesearch: 'true', min_width: '800', per_page: '10', order: 'popular' }).toString();
+  const r = await fetch(api, { signal: AbortSignal.timeout(7000) });
+  if (!r.ok) return [];
+  const j = await r.json();
+  return (j.hits || []).map(h => {
+    const url = h.largeImageURL || h.webformatURL;
+    if (!url || !/^https:\/\//i.test(url)) return null;
+    const title = plain(String(h.tags || term).split(',').slice(0, 3).join(', '), 140);
+    return { url, title, page: plain(h.pageURL, 400), artist: plain(h.user, 120) || 'Pixabay', license: 'Pixabay License', src: 'pixabay' };
+  }).filter(Boolean);
+}
+async function pexels(term) {
+  const key = process.env.PEXELS_API_KEY; if (!key) return [];
+  const api = new URL('https://api.pexels.com/v1/search');
+  api.search = new URLSearchParams({ query: term.slice(0, 100), per_page: '10', orientation: 'landscape' }).toString();
+  const r = await fetch(api, { headers: { Authorization: key }, signal: AbortSignal.timeout(7000) });
+  if (!r.ok) return [];
+  const j = await r.json();
+  return (j.photos || []).map(p => {
+    const url = p.src && (p.src.large || p.src.large2x || p.src.original);
+    if (!url || !/^https:\/\//i.test(url)) return null;
+    return { url, title: plain(p.alt || term, 140), page: plain(p.url, 400), artist: plain(p.photographer, 120) || 'Pexels', license: 'Pexels License', src: 'pexels' };
+  }).filter(Boolean);
+}
+async function searchOne(q, loose) {
+  const ck = (loose ? 'L|' : 'S|') + q.toLowerCase(), hit = cache.get(ck);
+  if (hit && Date.now() - hit.t < CACHE_MS) return hit.list;
+  const [px, pe, wk, cm] = await Promise.all([pixabay(q).catch(() => []), pexels(q).catch(() => []), wiki(q).catch(() => []), commons(q).catch(() => [])]);
+  const stock = [];
+  for (let k = 0; k < Math.max(px.length, pe.length); k++) { if (px[k]) stock.push(px[k]); if (pe[k]) stock.push(pe[k]); }
+  // Stok rasmlar qidiruv bo'yicha saralangan; Commons/Wikipedia esa nomi bo'yicha filtrlanadi
+  const wm = wk.concat(cm).filter(x => loose || relevant(q, x._m || x.title)).map(x => Object.assign(x, { src: 'wikimedia' }));
+  const list = stock.concat(wm);
+  cache.set(ck, { t: Date.now(), list });
+  if (cache.size > 400) for (const [k, v] of cache) if (Date.now() - v.t > CACHE_MS) cache.delete(k);
+  return list;
+}
+async function proxyImage(res, url, userId) {
+  if (!okProxy(url)) return send(res, 400, { error: 'Bu manzildan rasm olib bo‘lmaydi.' });
+  const now = Date.now(), arr = (proxyCalls.get(userId) || []).filter(t => now - t < 60000);
+  if (arr.length >= 60) return send(res, 429, { error: 'Juda tez-tez. Biroz kuting.', retryAfter: 10 });
+  arr.push(now); proxyCalls.set(userId, arr);
+  try {
+    const r = await fetch(url, { headers: UA, redirect: 'error', signal: AbortSignal.timeout(9000) });
+    const ct = String(r.headers.get('content-type') || '');
+    if (!r.ok || !/^image\/(jpeg|png|webp)/i.test(ct)) return send(res, 502, { error: 'Rasm olinmadi.' });
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > 4000000) return send(res, 413, { error: 'Rasm juda katta.' });
+    res.statusCode = 200; res.setHeader('Content-Type', ct.split(';')[0]); res.setHeader('Cache-Control', 'private, max-age=3600');
+    return res.end(buf);
+  } catch (e) { return send(res, 502, { error: 'Rasm olinmadi.' }); }
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(res, 405, { error: 'POST talab qilinadi.' }); }
   const auth = String(req.headers.authorization || ''), token = auth.replace(/^Bearer\s+/i, '').trim();
@@ -72,20 +135,19 @@ module.exports = async function handler(req, res) {
   try { user = await userFromToken(token); } catch (_) { user = null; }
   if (!user) return send(res, 401, { error: 'Hisobingizga qayta kiring.' });
 
+  const body = await readBody(req);
+  if (typeof body.proxy === 'string') return proxyImage(res, body.proxy, user.id);
+
   const now = Date.now(), arr = (calls.get(user.id) || []).filter(t => now - t < 60000);
   if (arr.length >= 40) return send(res, 429, { error: 'Rasm qidiruvi juda tez-tez. Biroz kuting.', retryAfter: 15 });
   arr.push(now); calls.set(user.id, arr);
   if (calls.size > 2000) for (const [k, v] of calls) if (!v.length || now - v[v.length - 1] > 60000) calls.delete(k);
 
-  const body = await readBody(req);
   const loose = body.loose === true;
   const queries = (Array.isArray(body.queries) ? body.queries : []).map(q => plain(q, 100)).filter((q, i, a) => q && a.indexOf(q) === i).slice(0, 3);
   if (!queries.length) return send(res, 400, { error: "Qidiruv so'zi yo'q." });
   try {
-    const lists = await Promise.all(queries.map(async q => {
-      const [a, b] = await Promise.all([wiki(q).catch(() => []), commons(q).catch(() => [])]);
-      return a.concat(b).filter(x => loose || relevant(q, x._m || x.title));
-    }));
+    const lists = await Promise.all(queries.map(q => searchOne(q, loose)));
     const seen = new Set(), images = [];
     for (let k = 0; images.length < 12 && lists.some(l => k < l.length); k++) {
       for (const l of lists) { const x = l[k]; if (x && !seen.has(x.url)) { seen.add(x.url); images.push(x); } }
