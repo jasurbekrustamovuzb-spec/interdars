@@ -360,28 +360,72 @@ var CSS = [
 '.sx-th i{display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;position:relative}.sx-th .sl{pointer-events:none}',
 '.sx-hint2{font-size:12.5px;color:var(--muted);margin-top:2px}',
 'select.inp{font-weight:800}',
+'.sx-hero{margin-top:16px;border-radius:30px;padding:22px 16px 16px;color:#fff;background:linear-gradient(135deg,#FF7A59 0%,#FF5C8A 55%,#8A63F5 100%);box-shadow:0 8px 0 #C8456B,0 18px 34px rgba(255,92,138,.28);position:relative}',
+'.sx-hero h2{font:800 22px "Baloo 2";margin:0 4px 14px;text-shadow:0 2px 0 rgba(0,0,0,.12)}',
+'.sx-box{position:relative;background:#fff;color:#1B2150;border-radius:24px;padding:14px 14px 10px;box-shadow:0 5px 0 rgba(0,0,0,.14)}',
+'.sx-box .ax-files{margin-bottom:8px}',
+'#sx-topic{width:100%;border:0;outline:0;resize:none;background:transparent;font:700 18px/1.4 inherit;color:#1B2150;padding:4px 2px;min-height:56px;display:block}#sx-topic::placeholder{color:#8D93B8;font-weight:700}',
+'#sx-reqrow{margin-top:6px}#sx-reqrow textarea{width:100%;min-height:56px;resize:vertical;font-weight:600}',
+'.sx-bar2{display:flex;align-items:flex-end;gap:10px;margin-top:10px}.sx-tools{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}',
+'.sx-ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#5A6190;background:#F0F2FC;flex:none}.sx-ic:active{transform:scale(.94)}',
+'.sx-chipb{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:99px;background:#F0F2FC;color:#3A4170;font-weight:800;font-size:13.5px;white-space:nowrap}.sx-chipb:active{transform:scale(.96)}',
+'.sx-chipb .cv{font-size:10px;opacity:.6}.sx-chipb[aria-expanded=true]{background:#E1E6FF;color:#3346D6}',
+'.sx-chipb .dotc{width:16px;height:16px;border-radius:50%;position:relative;overflow:hidden;display:inline-block;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50% 100%)}',
+'.sx-tg{opacity:.55}.sx-tg[aria-checked=true]{opacity:1;background:#E3F6EE;color:#13805A}',
+'.sx-send{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#FF7A59,#FF5C8A 55%,#8A63F5);box-shadow:0 4px 0 #B73B66;transition:transform .12s}.sx-send:active{transform:translateY(3px);box-shadow:0 1px 0 #B73B66}.sx-send[disabled]{background:#D9DCEE;color:#fff;box-shadow:0 4px 0 #BFC3DC;pointer-events:none}',
+'.sx-menu{position:absolute;z-index:60;background:#fff;color:#1B2150;border-radius:20px;padding:8px;box-shadow:0 14px 40px rgba(20,25,70,.28),0 0 0 2px #E6E9FA;display:grid;gap:2px}.sx-menu[hidden]{display:none}',
+'.sx-opt{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:14px;color:inherit}.sx-opt:hover,.sx-opt[aria-checked=true]{background:#F0F2FC}',
+'.sx-opt .e{font-size:22px;width:30px;text-align:center}.sx-opt .e.n{font:800 18px "Baloo 2";color:#3346D6}.sx-opt .t{flex:1;display:grid;gap:1px}.sx-opt b{font-size:15px}.sx-opt small{color:#6B7299;font-size:12.5px;line-height:1.3}.sx-opt .ck{font-style:normal;color:#3346D6;font-weight:800;visibility:hidden}.sx-opt[aria-checked=true] .ck{visibility:visible}',
+'.sx-thg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sx-thg .sx-th{padding:5px}',
+'@media(max-width:520px){.sx-thg{grid-template-columns:repeat(2,1fr)}.sx-hero h2{font-size:19px}}',
 '@media(max-width:560px){.sx-src{grid-template-columns:1fr}}'
 ].join('\n');
 
+var AUDS = [['darslik', '📘', 'Darslik', 'Ta’rif, nazariya va muallif, mexanizm, misol — darslik darajasida batafsil'], ['talaba', '🎓', 'Talabalar', 'Aniq atamalar, sabab-oqibat va qisqa tahlil'], ['umumiy', '👥', 'Oddiy auditoriya', 'Tushunarli va qiziqarli, atamalar sodda izohlanadi']];
+var CNTS = [[6, 'Qisqa'], [8, 'Standart'], [10, 'Batafsil'], [12, 'To’liq']];
+var ICON_CLIP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>';
+var ICON_SEND = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+function chipLabels() {
+  var a = AUDS.filter(function (x) { return x[0] === S.aud; })[0] || AUDS[0], t = THEMES[S.theme] || THEMES.akademik;
+  var ca = $('#sx-m-aud'), cc = $('#sx-m-cnt'), ct = $('#sx-m-th');
+  if (ca) ca.innerHTML = '<span>' + a[1] + '</span>' + esc(T(a[2])) + '<b class="cv">▾</b>';
+  if (cc) cc.innerHTML = S.count + ' ' + T('slayd') + '<b class="cv">▾</b>';
+  if (ct) ct.innerHTML = '<i class="dotc" style="--a:#' + t.dk + ';--b:#' + t.acc + '"></i>' + esc(T(t.n)) + '<b class="cv">▾</b>';
+}
 function formHTML() {
-  var MINI = { layout: 'cover', title: 'Mavzu nomi', lead: 'Kirish jumlasi', bullets: [], groups: [], steps: [], image: null };
-  var th2 = Object.keys(THEMES).map(function (k) {
-    return '<button type="button" class="sx-th" data-t="' + k + '" aria-pressed="' + (S.theme === k) + '"><i>' + slideHTML(MINI, THEMES[k], 0) + '</i>' + T(THEMES[k].n) + '</button>';
-  }).join('');
   return '<div id="sx-form">' +
-    '<section class="sx-hero"><label for="sx-topic">' + T('Taqdimot mavzusi') + '</label><div class="sx-topic">' + orb() + '<input id="sx-topic" maxlength="180" autocomplete="off" placeholder="' + T('Masalan: O’zbekistonning qadimiy shaharlari') + '"></div><div class="sx-ex" id="sx-ex">' + EX.map(function (x) { return '<button type="button">' + esc(T(x)) + '</button>'; }).join('') + '</div></section>' +
-    '<section class="sx-card"><h3>' + T('Manba') + '</h3><div class="sx-src"><button type="button" class="sx-tile" id="sx-web" role="switch" aria-checked="true"><span class="em">🌐</span><b>' + T('Internetdan izlash') + '</b><small>' + T('Dolzarb ma’lumot va manbalarni tekshiradi') + '</small><i class="sx-sw"></i></button><button type="button" class="sx-tile" id="sx-attach"><span class="em">📎</span><b>' + T('Fayl biriktirish') + '</b><small>' + T('PDF, Word yoki PowerPoint asosida') + '</small></button></div><div class="ax-files" id="sx-files"></div><input id="sx-file" type="file" multiple hidden accept=".pdf,.doc,.docx,.ppt,.pptx"></section>' +
-    '<section class="sx-card"><h3>' + T('Sozlamalar') + '</h3>' +
-    '<div class="sx-row"><span class="lab">' + T('Slaydlar soni') + '</span><div class="sx-pills" id="sx-cnt">' + [6, 8, 10, 12].map(function (n) { return '<button type="button" class="pill" data-n="' + n + '" aria-pressed="' + (S.count === n) + '">' + n + '</button>'; }).join('') + '</div></div>' +
-    '<div class="sx-row"><span class="lab">' + T('Kim uchun') + '</span><div class="sx-pills" id="sx-aud">' + [['darslik', '📘 Darslik'], ['talaba', '🎓 Talabalar'], ['umumiy', '👥 Oddiy auditoriya']].map(function (a) { return '<button type="button" class="pill" data-a="' + a[0] + '" aria-pressed="' + (S.aud === a[0]) + '">' + T(a[1]) + '</button>'; }).join('') + '</div><small class="sx-hint2" id="sx-audh"></small></div>' +
-    '<div class="sx-row"><span class="lab">' + T('Dizayn uslubi') + '</span><div class="sx-themes" id="sx-themes">' + th2 + '</div></div>' +
-    '<div class="sx-row"><button type="button" class="sx-switch" id="sx-img" role="switch" aria-checked="true"><span class="em" style="font-size:24px">🖼️</span><span><b>' + T('Mavzuga mos rasmlar') + '</b><small>' + T('Slaydlarga internetdan rasm topib qo’yadi') + '</small></span><i class="sx-sw"></i></button></div>' +
-    '<div class="sx-row"><details class="sx-more"><summary><span>+</span>' + T('Qo’shimcha istak') + '</summary><textarea class="inp" id="sx-req" maxlength="600" placeholder="' + T('Masalan: ko’proq sanalar va misollar keltiring') + '"></textarea></details></div></section>' +
-    '<button type="button" class="cta axb sx-go" id="sx-go" disabled>' + orb() + '<span class="lb">' + T('Taqdimot yaratish') + '</span></button>' +
+    '<section class="sx-hero"><h2>' + T('Qanday taqdimot yaratamiz?') + '</h2>' +
+    '<div class="sx-box" id="sx-box"><div class="ax-files" id="sx-files"></div>' +
+    '<textarea id="sx-topic" rows="2" maxlength="180" autocomplete="off" placeholder="' + esc(T('Masalan: ' + EX[Math.floor(Math.random() * EX.length)])) + '"></textarea>' +
+    '<div id="sx-reqrow" hidden><textarea class="inp" id="sx-req" rows="2" maxlength="600" placeholder="' + esc(T('Qo’shimcha istak: masalan, ko’proq sanalar va misollar keltiring')) + '"></textarea></div>' +
+    '<div class="sx-bar2"><div class="sx-tools">' +
+    '<button type="button" class="sx-ic" id="sx-attach" aria-label="' + T('Fayl biriktirish') + '" title="' + T('PDF, Word yoki PowerPoint') + '">' + ICON_CLIP + '</button>' +
+    '<button type="button" class="sx-chipb" id="sx-m-aud" data-m="aud"></button><button type="button" class="sx-chipb" id="sx-m-cnt" data-m="cnt"></button><button type="button" class="sx-chipb" id="sx-m-th" data-m="th"></button>' +
+    '<button type="button" class="sx-chipb sx-tg" id="sx-web" role="switch" aria-checked="true"><span>🌐</span>' + T('Internet') + '</button>' +
+    '<button type="button" class="sx-chipb sx-tg" id="sx-img" role="switch" aria-checked="true"><span>🖼️</span>' + T('Rasm') + '</button>' +
+    '<button type="button" class="sx-chipb" id="sx-more" aria-expanded="false"><span>＋</span>' + T('Istak') + '</button></div>' +
+    '<button type="button" class="sx-send" id="sx-go" disabled aria-label="' + T('Taqdimot yaratish') + '">' + ICON_SEND + '<span class="lb" hidden>' + T('Taqdimot yaratish') + '</span></button></div>' +
+    '<div class="sx-menu" id="sx-menu" hidden></div></div>' +
+    '<input id="sx-file" type="file" multiple hidden accept=".pdf,.doc,.docx,.ppt,.pptx"></section>' +
     '<div class="sx-draft" id="sx-draft"></div></div>' +
     '<div class="axw" id="sx-wait" hidden>' + orb('xl') + '<b id="sx-wm"></b><div class="axsteps" id="sx-wd"><i></i><i></i><i></i><i></i></div><button class="go alt" id="sx-cancel" type="button">' + T('Bekor qilish') + '</button></div>' +
     '<div id="sx-ed" hidden></div>';
 }
+var MINI = { layout: 'cover', title: 'Mavzu nomi', lead: 'Kirish jumlasi', bullets: [], groups: [], steps: [], image: null };
+function closeMenu() { var m = $('#sx-menu'); if (m) { m.hidden = true; m.innerHTML = ''; } $$('.sx-chipb[data-m]').forEach(function (b) { b.removeAttribute('aria-expanded'); }); S.menu = ''; }
+function openMenu(kind, btn) {
+  var m = $('#sx-menu'), box = $('#sx-box'); if (!m) return;
+  if (S.menu === kind) { closeMenu(); return; }
+  closeMenu(); S.menu = kind; var h = '';
+  if (kind === 'aud') h = AUDS.map(function (a) { return '<button type="button" class="sx-opt" data-v="' + a[0] + '" aria-checked="' + (S.aud === a[0]) + '"><span class="e">' + a[1] + '</span><span class="t"><b>' + T(a[2]) + '</b><small>' + T(a[3]) + '</small></span><i class="ck">✓</i></button>'; }).join('');
+  else if (kind === 'cnt') h = CNTS.map(function (c) { return '<button type="button" class="sx-opt" data-v="' + c[0] + '" aria-checked="' + (S.count === c[0]) + '"><span class="e n">' + c[0] + '</span><span class="t"><b>' + c[0] + ' ' + T('slayd') + '</b><small>' + T(c[1]) + '</small></span><i class="ck">✓</i></button>'; }).join('');
+  else h = '<div class="sx-thg">' + Object.keys(THEMES).map(function (k) { return '<button type="button" class="sx-th" data-v="' + k + '" aria-pressed="' + (S.theme === k) + '"><i>' + slideHTML(MINI, THEMES[k], 0) + '</i>' + T(THEMES[k].n) + '</button>'; }).join('') + '</div>';
+  m.innerHTML = h; m.hidden = false; m.dataset.k = kind; btn.setAttribute('aria-expanded', 'true');
+  var br = btn.getBoundingClientRect(), bx = box.getBoundingClientRect(), w = Math.min(kind === 'th' ? 440 : 340, bx.width - 16);
+  m.style.width = w + 'px'; m.style.left = Math.max(8, Math.min(br.left - bx.left, bx.width - w - 8)) + 'px';
+  m.style.top = ($('.sx-bar2', box).offsetTop + $('.sx-bar2', box).offsetHeight + 8) + 'px';
+}
+function growTopic() { var t = $('#sx-topic'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(220, Math.max(56, t.scrollHeight)) + 'px'; }
 
 function mount() {
   if (S.mounted) return; S.mounted = true;
@@ -399,7 +443,7 @@ function upBtn() {
 }
 function setCool(sec) {
   S.cool = Date.now() + sec * 1000; clearTimeout(S.coolT);
-  (function tick() { var left = Math.ceil((S.cool - Date.now()) / 1000), b = $('#sx-go .lb'); if (!b) return; if (left > 0) { b.textContent = T('Qayta urinish') + ' ' + left + ' ' + T('soniya'); $('#sx-go').disabled = true; S.coolT = setTimeout(tick, 1000); } else { b.textContent = T('Taqdimot yaratish'); upBtn(); } })();
+  (function tick() { var left = Math.ceil((S.cool - Date.now()) / 1000), g = $('#sx-go'); if (!g) return; if (left > 0) { status(T('Qayta urinish') + ' ' + left + ' ' + T('soniya')); g.disabled = true; S.coolT = setTimeout(tick, 1000); } else { status(''); upBtn(); } })();
 }
 function renderFiles() {
   $('#sx-files').innerHTML = S.files.map(function (f, i) {
@@ -428,25 +472,29 @@ async function addFiles(list) {
   }
   renderFiles();
 }
-var AH = { darslik: 'Ta’rif, nazariya va muallif, mexanizm, misol — darslik darajasida batafsil', talaba: 'Aniq atamalar, sabab-oqibat va tahlil', umumiy: 'Tushunarli va qiziqarli, atamalar sodda izohlanadi' };
-function audHint() { var e = $('#sx-audh'); if (e) e.textContent = T(AH[S.aud] || ''); }
 function bindForm() {
-  audHint();
+  chipLabels();
   $('#sx-back').onclick = function () { (B.back || B.go || function () {})('yaratish'); };
-  $('#sx-topic').addEventListener('input', upBtn);
-  $('#sx-topic').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); generate(); } });
-  $('#sx-ex').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; $('#sx-topic').value = b.textContent; upBtn(); $('#sx-topic').focus(); });
+  var tp = $('#sx-topic');
+  tp.addEventListener('input', function () { growTopic(); upBtn(); });
+  tp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); generate(); } });
   $('#sx-web').onclick = function () { S.web = !S.web; this.setAttribute('aria-checked', String(S.web)); };
   $('#sx-img').onclick = function () { S.imgs = !S.imgs; this.setAttribute('aria-checked', String(S.imgs)); };
+  $('#sx-more').onclick = function () { var r = $('#sx-reqrow'); r.hidden = !r.hidden; this.setAttribute('aria-expanded', String(!r.hidden)); if (!r.hidden) $('#sx-req').focus(); };
   $('#sx-attach').onclick = function () { $('#sx-file').click(); };
   $('#sx-file').addEventListener('change', function () { addFiles(this.files); this.value = ''; });
   $('#sx-files').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; S.files.splice(+b.dataset.rm, 1); renderFiles(); });
-  $('#sx-cnt').addEventListener('click', function (e) { var b = e.target.closest('[data-n]'); if (!b) return; S.count = +b.dataset.n; $$('#sx-cnt .pill').forEach(function (p) { p.setAttribute('aria-pressed', p === b); }); });
-  $('#sx-aud').addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; S.aud = b.dataset.a; $$('#sx-aud .pill').forEach(function (p) { p.setAttribute('aria-pressed', p === b); }); audHint(); });
-  $('#sx-themes').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (!b) return; S.theme = b.dataset.t; $$('#sx-themes .sx-th').forEach(function (p) { p.setAttribute('aria-pressed', p === b); }); });
+  $$('.sx-chipb[data-m]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); openMenu(b.dataset.m, b); }; });
+  $('#sx-menu').addEventListener('click', function (e) {
+    e.stopPropagation(); var b = e.target.closest('[data-v]'); if (!b) return; var k = $('#sx-menu').dataset.k, v = b.dataset.v;
+    if (k === 'aud') S.aud = v; else if (k === 'cnt') S.count = +v; else S.theme = v;
+    chipLabels(); closeMenu();
+  });
+  document.addEventListener('click', function (e) { if (S.menu && !e.target.closest('#sx-menu')) closeMenu(); });
   $('#sx-go').onclick = generate;
   $('#sx-cancel').onclick = function () { if (S.ctl) S.ctl.abort(); };
 }
+
 
 /* ---------- Qoralama ---------- */
 function saveDraft() {
