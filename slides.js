@@ -465,7 +465,7 @@ function drawDraft() {
   var d = readDraft();
   if (!d) { box.innerHTML = ''; return; }
   box.innerHTML = '<div class="sx-dr">' + orb('sm') + '<div><b>' + esc(d.deck.title || 'Taqdimot') + '</b><small>' + d.deck.slides.length + ' ' + T('ta slayd') + ' · ' + T('oxirgi taqdimot') + '</small></div><button class="go" id="sx-resume" type="button">' + T('Ochish') + '</button></div>';
-  $('#sx-resume').onclick = function () { S.deck = d.deck; S.theme = S.deck.theme || S.theme; S.cur = 0; showEditor(); };
+  $('#sx-resume').onclick = function () { d.deck.slides.forEach(cleanSlide); S.deck = d.deck; S.theme = S.deck.theme || S.theme; S.cur = 0; showEditor(); };
 }
 
 /* ---------- Yaratish ---------- */
@@ -485,6 +485,7 @@ async function generate() {
   try {
     var d = await api('/api/generate-slides', { topic: topic, text: text, request: $('#sx-req').value.trim(), count: S.count, aud: S.aud, web: S.web }, S.ctl && S.ctl.signal);
     if (!d.slides || d.slides.length < 3) throw Error('Taqdimot bo’sh qaytdi. Qayta urinib ko’ring.');
+    d.slides.forEach(cleanSlide);
     S.deck = { id: 'd' + Date.now(), title: d.title || topic || 'Taqdimot', topic: topic, topicEn: d.topicEn || '', theme: S.theme, sources: d.sources || [], web: !!d.webSearchUsed, slides: d.slides.map(function (s) { s.image = null; return s; }) };
     S.cur = 0; S.gid++; wait(false); showEditor(); saveDraft();
     if (window.confetti) confetti(innerWidth / 2, innerHeight * .3, 30);
@@ -497,6 +498,26 @@ async function generate() {
   } finally { S.busy = false; S.ctl = null; upBtn(); }
 }
 
+function txt1(x) {
+  if (typeof x === 'string') return x;
+  if (x && typeof x === 'object') { var a = x.title || x.term || x.h || x.name || '', b = x.text || x.description || x.t || x.explanation || ''; return [a, b].filter(function (v) { return typeof v === 'string' && v; }).join(': '); }
+  return x == null ? '' : String(x);
+}
+function cleanSlide(s) {
+  s.lead = txt1(s.lead); s.example = txt1(s.example);
+  s.bullets = (s.bullets || []).map(txt1).filter(Boolean);
+  s.groups = (s.groups || []).map(function (g) { return { title: txt1(g.title), bullets: (g.bullets || []).map(txt1).filter(Boolean) }; });
+  s.steps = (s.steps || []).map(function (q) { return { title: txt1(q.title), text: txt1(q.text) }; });
+  if (s.stat && typeof s.stat === 'object') s.stat = { value: txt1(s.stat.value), label: txt1(s.stat.label) };
+}
+function slideText(s, deck) { return (deck.topic + ' ' + (s.title || '') + ' ' + (s.lead || '') + ' ' + pts(s).join(' ')).toLowerCase().replace(/[’'ʻʼ`‘]/g, ''); }
+function queryInText(q, text) {
+  var w = String(q || '').toLowerCase().match(/[a-z]{4,}/g) || [];
+  var STOP = { portrait: 1, photo: 1, image: 1, historical: 1, modern: 1, building: 1, headquarters: 1 };
+  w = w.filter(function (x) { return !STOP[x]; });
+  if (!w.length) return false;
+  return w.some(function (x) { return text.indexOf(x.slice(0, 5)) >= 0; });
+}
 /* ---------- Rasmlar ---------- */
 async function fetchImages(queries, loose) {
   var d = await api('/api/slide-images', { queries: queries, loose: !!loose });
@@ -504,7 +525,7 @@ async function fetchImages(queries, loose) {
 }
 async function loadImages() {
   var deck = S.deck, gid = S.gid; if (!S.imgs || !deck) return;
-  var idx = []; deck.slides.forEach(function (s, i) { if ((s.layout === 'cover' || s.layout === 'concept' || s.layout === 'image') && (s.imageQuery || s.imageAlt)) idx.push(i); });
+  var idx = []; deck.slides.forEach(function (s, i) { if ((s.layout === 'cover' || s.layout === 'concept' || s.layout === 'image') && s.imageQuery && queryInText(s.imageQuery, slideText(s, deck))) idx.push(i); });
   if (idx.length > 6) { var pick = []; for (var k = 0; k < 6; k++) pick.push(idx[Math.round(k * (idx.length - 1) / 5)]); idx = pick; }
   var used = {}, q = idx.slice(), fails = 0, found = 0;
   S.imgBusy++; chip();
