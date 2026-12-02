@@ -29,7 +29,7 @@ var BFS = "Calibri,'Segoe UI',Arial,sans-serif";
 var LNAMES = { term: 'Atama', concept: 'Tushuntirish', stat: 'Raqam', timeline: 'Xronologiya', steps: 'Jarayon', map: 'Tushunchalar xaritasi', comparison: 'Taqqoslash', matrix: 'Matritsa 2×2', image: 'Katta rasm', takeaway: 'Xulosa' };
 
 /* ---------- Holat ---------- */
-var S = { mounted: false, count: 10, theme: 'akademik', aud: 'darslik', web: true, imgs: true, files: [], busy: false, ctl: null, deck: null, cur: 0, cool: 0, coolT: null, gid: 0, imgBusy: 0, wt: null, saveT: null, pickIdx: -1 };
+var S = { mounted: false, count: 10, theme: 'akademik', aud: 'darslik', web: false, imgs: true, files: [], busy: false, ctl: null, deck: null, cur: 0, cool: 0, coolT: null, gid: 0, imgBusy: 0, wt: null, saveT: null, pickIdx: -1 };
 var root;
 var EX = ['Amir Temur va uning davri', 'Fotosintez jarayoni', 'Sun’iy intellekt asoslari', 'Psixologiya nima o’rganadi'];
 var WM = ['Mavzu o’rganilmoqda…', 'Reja tuzilmoqda…', 'Slaydlar yozilmoqda…', 'Matnlar silliqlanmoqda…'];
@@ -376,7 +376,7 @@ var CSS = [
 '@media(max-width:560px){.sx-src{grid-template-columns:1fr}}'
 ].join('\n');
 
-var AUDS = [['darslik', '📘', 'Darslik', 'Ta’rif, nazariya va muallif, mexanizm, misol — darslik darajasida batafsil'], ['talaba', '🎓', 'Talabalar', 'Aniq atamalar, sabab-oqibat va qisqa tahlil'], ['umumiy', '👥', 'Oddiy auditoriya', 'Tushunarli va qiziqarli, atamalar sodda izohlanadi']];
+var AUDS = [['darslik', '📘', 'O’quv (standart)', 'Sodda til: mavzu nima, turlari, vazifasi, misollar bosqichma-bosqich'], ['talaba', '🎓', 'Talabalar', 'Aniqroq atamalar, sabab-oqibat va qisqa tahlil'], ['umumiy', '👥', 'Oddiy auditoriya', 'Eng oddiy til, hayotiy misollar']];
 var CNTS = [[6, 'Qisqa'], [8, 'Standart'], [10, 'Batafsil'], [12, 'To’liq']];
 var ICON_CLIP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>';
 var ICON_SEND = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
@@ -396,7 +396,7 @@ function formHTML() {
     '<div class="sx-bar2"><div class="sx-tools"><button type="button" class="sx-chipb" id="sx-m-aud" data-m="aud"></button><button type="button" class="sx-chipb" id="sx-m-cnt" data-m="cnt"></button></div>' +
     '<button type="button" class="sx-send" id="sx-go" disabled aria-label="' + T('Taqdimot yaratish') + '">' + ICON_SEND + '<span class="lb" hidden></span></button></div>' +
     '<div class="sx-menu" id="sx-menu" hidden></div></div></section>' +
-    '<section class="sx-card"><h3>' + T('Manba') + '</h3><div class="sx-src"><button type="button" class="sx-tile" id="sx-web" role="switch" aria-checked="true"><span class="em">🌐</span><b>' + T('Internetdan izlash') + '</b><small>' + T('Dolzarb ma’lumot va manbalarni tekshiradi') + '</small><i class="sx-sw"></i></button><button type="button" class="sx-tile" id="sx-attach"><span class="em">📎</span><b>' + T('Fayl biriktirish') + '</b><small>' + T('PDF, Word yoki PowerPoint asosida') + '</small></button></div><div class="ax-files" id="sx-files"></div><input id="sx-file" type="file" multiple hidden accept=".pdf,.doc,.docx,.ppt,.pptx"></section>' +
+    '<section class="sx-card"><h3>' + T('Manba') + '</h3><div class="sx-src"><button type="button" class="sx-tile" id="sx-web" role="switch" aria-checked="' + S.web + '"><span class="em">🌐</span><b>' + T('Internetdan izlash') + '</b><small>' + T('Dolzarb ma’lumot va manbalarni tekshiradi') + '</small><i class="sx-sw"></i></button><button type="button" class="sx-tile" id="sx-attach"><span class="em">📎</span><b>' + T('Fayl biriktirish') + '</b><small>' + T('PDF, Word yoki PowerPoint asosida') + '</small></button></div><div class="ax-files" id="sx-files"></div><input id="sx-file" type="file" multiple hidden accept=".pdf,.doc,.docx,.ppt,.pptx"></section>' +
     '<section class="sx-card"><h3>' + T('Sozlamalar') + '</h3>' +
     '<div class="sx-row"><span class="lab">' + T('Dizayn uslubi') + '</span><div class="sx-themes" id="sx-themes">' + th2 + '</div></div>' +
     '<div class="sx-row"><button type="button" class="sx-switch" id="sx-img" role="switch" aria-checked="true"><span class="em" style="font-size:24px">🖼️</span><span><b>' + T('Mavzuga mos rasmlar') + '</b><small>' + T('Slaydlarga internetdan rasm topib qo’yadi') + '</small></span><i class="sx-sw"></i></button></div>' +
@@ -566,7 +566,7 @@ async function fetchImages(queries, loose) {
 }
 async function loadImages() {
   var deck = S.deck, gid = S.gid; if (!S.imgs || !deck) return;
-  var idx = []; deck.slides.forEach(function (s, i) { if ((s.layout === 'cover' || s.layout === 'concept' || s.layout === 'image') && s.imageQuery && queryInText(s.imageQuery, slideText(s, deck))) idx.push(i); });
+  var idx = []; deck.slides.forEach(function (s, i) { if (s.layout === 'cover' && !s.imageQuery && deck.topicEn) s.imageQuery = deck.topicEn; if ((s.layout === 'cover' || s.layout === 'concept' || s.layout === 'image') && s.imageQuery) idx.push(i); });
   if (idx.length > 6) { var pick = []; for (var k = 0; k < 6; k++) pick.push(idx[Math.round(k * (idx.length - 1) / 5)]); idx = pick; }
   var used = {}, q = idx.slice(), fails = 0, found = 0;
   S.imgBusy++; chip();
@@ -684,7 +684,7 @@ function bindEditor() {
 function openPick(i) {
   var s = S.deck.slides[i], deck = S.deck; S.pickIdx = i;
   var ov = document.createElement('div'); ov.className = 'sx-pick'; ov.id = 'sx-pick';
-  ov.innerHTML = '<div class="sx-pk" role="dialog" aria-label="' + T('Rasm tanlash') + '"><div class="sx-pq"><input class="inp" id="sx-pqi" maxlength="100" placeholder="' + T('Inglizcha qidiring: masalan, Registan Samarkand') + '" value="' + esc(s.imageQuery || deck.topicEn || '') + '"><button class="go" id="sx-pqb" type="button">' + T('Qidirish') + '</button></div><p class="sx-hint">' + T('Rasmlar Wikimedia Commons’dan (bepul litsenziya). Inglizcha so’rov aniqroq natija beradi.') + '</p><div class="sx-pg" id="sx-pg"></div><button class="go alt" id="sx-pqc" type="button">' + T('Yopish') + '</button></div>';
+  ov.innerHTML = '<div class="sx-pk" role="dialog" aria-label="' + T('Rasm tanlash') + '"><div class="sx-pq"><input class="inp" id="sx-pqi" maxlength="100" placeholder="' + T('Inglizcha qidiring: masalan, plant cell diagram') + '" value="' + esc(s.imageQuery || deck.topicEn || '') + '"><button class="go" id="sx-pqb" type="button">' + T('Qidirish') + '</button></div><p class="sx-hint">' + T('Rasmlar Pexels, Pixabay va Wikimedia Commons’dan (bepul litsenziya). Inglizcha so’rov aniqroq natija beradi.') + '</p><div class="sx-pg" id="sx-pg"></div><button class="go alt" id="sx-pqc" type="button">' + T('Yopish') + '</button></div>';
   document.body.appendChild(ov);
   function grid(list) {
     var g = $('#sx-pg', ov); g.innerHTML = list.length ? list.map(function (x, k) { return '<button type="button" data-k="' + k + '" class="' + (s.image && s.image.url === x.url ? 'on' : '') + '" title="' + esc(x.title) + '"><img src="' + esc(x.url) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></button>'; }).join('') : '<p class="sx-hint">' + T('Rasm topilmadi. Boshqa so’z bilan qidiring.') + '</p>';
@@ -714,8 +714,12 @@ function openPick(i) {
 var imgCache = {};
 async function cropData(url, w, h) {
   var key = url + '|' + w + 'x' + h; if (imgCache[key]) return imgCache[key];
-  var r = await fetch(url, { mode: 'cors', referrerPolicy: 'no-referrer' }); if (!r.ok) throw Error('img');
-  var blob = await r.blob(), bmp;
+  var blob;
+  try { var r = await fetch(url, { mode: 'cors', referrerPolicy: 'no-referrer' }); if (!r.ok) throw Error('img'); blob = await r.blob(); }
+  catch (e0) { /* CORS yoki tarmoq xatosi: server orqali olamiz */
+    var pr = await fetch('/api/slide-images', { method: 'POST', headers: await authH(), body: JSON.stringify({ proxy: url }) }); if (!pr.ok) throw Error('img'); blob = await pr.blob();
+  }
+  var bmp;
   if (window.createImageBitmap) bmp = await createImageBitmap(blob);
   else bmp = await new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = URL.createObjectURL(blob); });
   var sw = bmp.width || bmp.naturalWidth, sh = bmp.height || bmp.naturalHeight, tw = Math.round(Math.min(1400, w * 110)), thh = Math.round(tw * h / w), sr = sw / sh, tr = tw / thh, cx, cy, cw, ch;
