@@ -101,9 +101,10 @@ function build(s, d, idx) {
   var dark = (L === 'cover' && !ph) || L === 'takeaway' || L === 'cover' || photoL, o = [], n;
   /* yon panel: tomoni va rangi slaydlar bo'yicha almashadi */
   var side = idx % 2, PW = 4.4, px = side ? SW - PW : 0, cx = side ? .8 : PW + .8, cw = SW - PW - 1.6;
-  var pf = idx % 3 === 1 ? 'acc' : 'dk', tc = pf === 'acc' ? 'onacc' : 'w', lc = pf === 'acc' ? 'onacc' : 'lt';
+  var pf = idx % 3 === 1 && !ph ? 'acc' : 'dk', tc = pf === 'acc' ? 'onacc' : 'w', lc = pf === 'acc' ? 'onacc' : 'lt';
   function panel(withLead) {
-    o.push(R(px, 0, PW, SH, pf));
+    if (ph) o.push({ k: 'img', x: px, y: 0, w: PW, h: SH, u: ph }, R(px, 0, PW, SH, 'dk', 22));
+    else o.push(R(px, 0, PW, SH, pf));
     o.push(X(px + .55, .9, PW - 1.1, 3.4, ptPanel(title), tc, { s: title, f: 'h', b: 1, lh: 1.1 }));
     if (withLead && lead) o.push(X(px + .55, 4.4, PW - 1.1, 2.4, 16, lc, { s: lead, lh: 1.3, va: 'bottom' }));
   }
@@ -379,7 +380,7 @@ async function fetchImages(queries) {
 }
 async function loadImages() {
   var deck = S.deck, gid = S.gid; if (!S.imgs || !deck) return;
-  var idx = []; deck.slides.forEach(function (s, i) { if ((s.layout === 'cover' || s.layout === 'image' || s.layout === 'quote') && (s.imageQuery || s.imageAlt)) idx.push(i); });
+  var idx = []; deck.slides.forEach(function (s, i) { if (s.layout !== 'agenda' && s.layout !== 'takeaway' && s.layout !== 'review' && (s.imageQuery || s.imageAlt)) idx.push(i); });
   if (idx.length > 7) { var pick = []; for (var k = 0; k < 7; k++) pick.push(idx[Math.round(k * (idx.length - 1) / 6)]); idx = pick; }
   var used = {}, q = idx.slice(), fails = 0, found = 0;
   S.imgBusy++; chip();
@@ -446,7 +447,7 @@ function paintPanel() {
   else if (stepsL) h += '<div class="sx-2">' + (s.steps || []).map(function (q, j) { return '<div>' + fld((L === 'terms' ? 'Termin ' : L === 'timeline' ? 'Bosqich ' : 'Qadam ') + (j + 1), '<input class="inp" data-st="' + j + '" data-k="title" value="' + esc(q.title) + '">') + (L === 'timeline' ? '<input class="inp" data-st="' + j + '" data-k="tag" aria-label="' + T('Yil yoki davr') + '" placeholder="' + T('Yil yoki davr') + '" value="' + esc(q.tag || '') + '">' : '') + '<textarea class="inp" data-st="' + j + '" data-k="text" aria-label="' + T('Izoh') + '" style="min-height:60px">' + esc(q.text) + '</textarea></div>'; }).join('') + '</div>';
   else if (L !== 'cover') h += fld(L === 'review' ? 'Savollar (har qator — bitta savol)' : 'Tezislar (har qator: Sarlavha: izoh)', '<textarea class="inp" data-bl>' + esc((s.bullets || []).join('\n')) + '</textarea>');
   if (['concept', 'image', 'quote', 'stat', 'comparison', 'steps', 'timeline', 'terms', 'review'].indexOf(L) >= 0) h += '<label class="sx-f"><span>' + T('Ko’rinish') + '</span><select class="inp" data-a="laysel">' + LAYS.map(function (x) { return '<option value="' + x[0] + '"' + (L === x[0] ? ' selected' : '') + '>' + T(x[1]) + '</option>'; }).join('') + '</select></label>';
-  if (L === 'cover' || L === 'image' || L === 'quote') {
+  if (L !== 'agenda' && L !== 'takeaway' && L !== 'review') {
     var im = s.image && s.image.url;
     h += '<div class="sx-f"><span>' + T('Rasm') + '</span><div class="sx-img">' + (im ? '<img src="' + esc(im) + '" alt="" referrerpolicy="no-referrer">' : '<div class="sx-noimg">🖼️</div>') + '<div class="sx-acts"><button type="button" class="sx-mini" data-a="pick">' + T(im ? 'Almashtirish' : '+ Rasm qo’shish') + '</button>' + (im ? '<button type="button" class="sx-mini red" data-a="noimg">' + T('Olib tashlash') + '</button>' : '') + '</div>' + (im ? '<small>' + esc((s.image.title || '') + (s.image.license ? ' · ' + s.image.license : '')) + '</small>' : '') + '</div></div>';
   }
