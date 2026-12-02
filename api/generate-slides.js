@@ -3,7 +3,7 @@
 const MAX_TEXT = 100000;
 const BUDGET = 56000;            // vercel.json: maxDuration 60
 const lastCall = new Map();
-const LAYOUTS = ['cover', 'agenda', 'term', 'concept', 'stat', 'timeline', 'steps', 'map', 'comparison', 'matrix', 'image', 'takeaway'];
+const LAYOUTS = ['cover', 'agenda', 'term', 'concept', 'stat', 'timeline', 'steps', 'map', 'comparison', 'matrix', 'image', 'table', 'chart', 'takeaway'];
 
 function send(res, code, body) {
   res.statusCode = code;
@@ -65,6 +65,27 @@ function toBullets(s) {
   s.groups.forEach(g => out.push(g.title + ': ' + g.bullets.join(' ')));
   return out.filter(Boolean).slice(0, 4);
 }
+
+function cleanTable(t) {
+  if (!t || typeof t !== 'object') return null;
+  const head = (Array.isArray(t.head) ? t.head : []).map(x => tidy(str(x), 40)).slice(0, 4);
+  if (head.length < 2) return null;
+  const rows = (Array.isArray(t.rows) ? t.rows : []).map(r => (Array.isArray(r) ? r : []).slice(0, head.length).map(x => tidy(str(x), 70)))
+    .filter(r => r.some(Boolean)).map(r => { while (r.length < head.length) r.push(''); return r; }).slice(0, 5);
+  return rows.length >= 2 ? { head, rows } : null;
+}
+function cleanChart(c) {
+  if (!c || typeof c !== 'object') return null;
+  const labels = (Array.isArray(c.labels) ? c.labels : []).map(x => tidy(str(x), 22)).slice(0, 7);
+  if (labels.length < 3) return null;
+  const series = (Array.isArray(c.series) ? c.series : []).slice(0, 3).map(sr => {
+    const v = (Array.isArray(sr && sr.values) ? sr.values : []).slice(0, labels.length).map(x => Number(String(x).replace(',', '.')));
+    return { name: tidy(sr && sr.name, 30), values: v };
+  }).filter(sr => sr.values.length === labels.length && sr.values.every(n => isFinite(n)));
+  if (!series.length) return null;
+  const kind = c.kind === 'line' ? 'line' : 'bar';
+  return { kind, labels, series, unit: tidy(c.unit, 30), note: tidy(c.note, 80) };
+}
 function normalize(data, count, topic) {
   const raw = data.slides.slice(0, count + 2).map(s => {
     s = s || {};
@@ -79,7 +100,10 @@ function normalize(data, count, topic) {
     const steps = (Array.isArray(s.steps) ? s.steps : []).slice(0, maxS).map(x => ({ title: layout === 'timeline' ? clean(x && x.title, 40) : tidy(x && x.title, 70), text: tidy(str(x && x.text), 180) })).filter(x => x.title);
     const st = s.stat && typeof s.stat === 'object' ? { value: clean(String(s.stat.value || ''), 24), label: tidy(str(s.stat.label), 90) } : null;
     const example = tidy(str(s.example), 300), center = tidy(s.center, 50);
-    const o = { layout, title, lead, bullets, groups, steps, example, center, stat: st && st.value ? st : null, notes: clean(s.notes, 1200), imageQuery: clean(s.imageQuery, 100), imageAlt: clean(s.imageAlt, 60), sources: cleanSources(s.sources) };
+    const table = cleanTable(s.table), chart = cleanChart(s.chart);
+    const o = { layout, title, lead, bullets, groups, steps, example, center, table, chart, stat: st && st.value ? st : null, notes: clean(s.notes, 1200), imageQuery: clean(s.imageQuery, 100), imageAlt: clean(s.imageAlt, 60), sources: cleanSources(s.sources) };
+    if (layout === 'table' && !table) layout = groups.length >= 2 ? 'comparison' : 'concept';
+    if (layout === 'chart' && !chart) layout = 'concept';
     if (layout === 'comparison' && groups.length < 2) layout = 'concept';
     if (layout === 'matrix' && groups.length < 4) layout = groups.length >= 2 ? 'comparison' : 'concept';
     if ((layout === 'steps' || layout === 'timeline') && steps.length < 3) layout = 'concept';
@@ -95,7 +119,7 @@ function normalize(data, count, topic) {
   const content = raw.filter(s => s !== coverRaw && s !== agendaRaw && s.title);
   const outline = (Array.isArray(data.outline) ? data.outline : []).map(x => tidy(str(x), 90)).filter(Boolean).slice(0, 4);
   for (let i = 0; outline.length < 3 && i < content.length; i++) if (content[i].layout !== 'takeaway') outline.push(content[i].title);
-  const blank = { bullets: [], groups: [], steps: [], example: '', center: '', stat: null };
+  const blank = { bullets: [], groups: [], steps: [], example: '', center: '', stat: null, table: null, chart: null };
   const cover = Object.assign({}, coverRaw, blank, { layout: 'cover', title: tidy(data.title, 120) || coverRaw.title || topic || 'Taqdimot', imageQuery: coverRaw.imageQuery || clean(data.imageQuery, 100) || clean(data.topicEn, 100) });
   const agenda = Object.assign({}, blank, { layout: 'agenda', title: 'Reja', lead: '', bullets: outline.slice(0, 4), notes: '', imageQuery: '', imageAlt: '', sources: [] });
   const slides = [cover, agenda].concat(content).slice(0, count);
@@ -115,11 +139,7 @@ async function userFromToken(token) {
   const u = await r.json(); return u && u.id ? u : null;
 }
 
-const AUD = {
-  darslik: "o'quv (standart): 8–11-sinf o'quvchisi ham, talaba ham tushunadigan sodda, aniq, bosqichma-bosqich tushuntirish",
-  talaba: "talabalar: sodda, lekin aniq atamalar, sabab-oqibat va qisqa tahlil bilan",
-  umumiy: "keng auditoriya: eng oddiy til, hayotiy misollar, atamalar sodda izohlanadi"
-};
+const STYLE = "aniq, sodda va professional: oliy ta'lim va keng auditoriya uchun mos, bolalarcha emas, lekin murakkab ham emas";
 const nz = v => String(v || '').toLowerCase().replace(/[’'ʻʼ`‘]/g, '').replace(/[^\p{L}\p{N} ]/gu, ' ');
 const GENERIC = new Set(['turla', 'shakl', 'vazif', 'maqsa', 'haqid', 'tushu', 'asosl', 'mohiy', 'ahami', 'xusus', 'tavsi', 'tarif', 'taqdi', 'mavzu', 'dolza', 'tahli', 'rivoj', 'tuzil', 'mazmu']);
 function stems(v) { return [...new Set(nz(v).split(/\s+/).filter(w => w.length >= 4).map(w => w.slice(0, 5)))]; }
@@ -134,35 +154,36 @@ function onTopic(data, topic) {
 }
 function promptFor({ count, topic, request, text, web, aud }) {
   const T = topic || 'biriktirilgan materialdan aniqlang';
-  return `Sen tajribali o'zbek o'qituvchisan. Maktab o'quvchilari va talabalar o'qib o'rganadigan taqdimot tuzasan. O'zbek lotinida yoz.
+  return `Sen mavzu bo'yicha tajribali mutaxassis va ma'ruzachisan. Tinglovchilar o'qib mavzuni to'liq tushunib oladigan taqdimot tuzasan. O'zbek lotinida yoz.
 MAVZU: "${T}"
-Auditoriya: ${AUD[aud] || AUD.darslik}.
+Uslub: ${STYLE}.
 Foydalanuvchining qo'shimcha istagi (albatta bajar): ${request || "yo'q"}.
 Aynan ${count} ta slayd tuz.
 
 1) ASOSIY QOIDA — FAQAT SHU MAVZU:
 - Taqdimot aynan "${T}" haqida. Unga o'xshash, yaqin yoki kengroq mavzuni yozma. Har bir slayd shu mavzuning o'zini tushuntirsin.
-- Avval mavzu nomidagi har bir so'zni o'zing tahlil qil: nima haqida, qaysi soha, o'quvchi nimani bilishi kerak. Mavzuning o'z so'zlaridan chiqib tushuntir (masalan, mavzuda "turlari" yoki "shakllari" bo'lsa, aynan shularni ochib ber).
+- Avval mavzu nomidagi har bir so'zni o'zing tahlil qil: nima haqida, qaysi soha, tinglovchi nimani bilib olishi kerak. Mavzuning o'z so'zlaridan chiqib tushuntir (masalan, mavzuda "turlari" yoki "shakllari" bo'lsa, aynan shularni ochib ber).
 - Mavzuga bevosita tegishli bo'lmagan olim, nazariya, tadqiqot, kitob, maqola, rassom va ularning tarjimai holini yozma. Olim yoki shaxsni faqat mavzu aynan uning ishi bo'lsa va tushuntirish uchun shart bo'lsa ayt.
 - Faqat ishonchli, tekshirilgan ma'lumot yoz. Aniq bilmagan yil, raqam, ism va nomni YOZMA. Hech narsani to'qima.
 
 2) TIL VA USLUB:
 - Sodda, ravon o'zbek tili. Qisqa gaplar (har bir gap 15 so'zgacha). Murakkab atamani birinchi uchratganda oddiy so'z bilan izohla.
+- MAKTAB MAVZUSI YO'Q: maktab, sinf, o'quvchi, dars, ta'lim, o'qish-o'rganish jarayoni haqida gapirma; bolalarcha yoki o'quv-uslubiy ohang ishlatma. Faqat mavzuning o'zi haqida yoz.
 - Inglizcha so'z, jumla, ism va nomlarni yozma (atamaning xalqaro nomi kerak bo'lsa, faqat bir marta qavs ichida). Bu qoida "topicEn" va "imageQuery" maydonlariga tegmaydi.
-- Misollar iloji boricha O'zbekiston hayotidan bo'lsin: maktab, oila, bozor, shahar, qishloq, o'zbek adabiyoti va tarixi.
+- Misollar mavzuga mos real, aniq va iloji boricha O'zbekistonga yaqin bo'lsin (iqtisodiyot, bozor, tabiat, ishlab chiqarish, madaniyat va hokazo mavzuga qarab).
 - Har slayd boshqasini takrorlamasin. "Bu slaydda", "muhim", AI haqida izoh, emoji, slayd raqami, "1-qadam" kabi prefikslar yozma. Matnda so'zni defis bilan bo'lib yozma.
 - bullets, groups.bullets, steps.text faqat oddiy satr (string).
 
 3) TUZILMA (mavzu turiga moslab, ketma-ket; mavzuda bo'lmagan qismni tashlab ket, to'qima):
 - cover — mavzu nomi va bir jumlalik mohiyati.
-- DOLZARBLIK slaydi (layout "concept", title "Mavzuning dolzarbligi" yoki unga o'xshash): nega bu mavzuni o'rganish kerak, hayotda va o'qishda nimaga kerak, 2–3 qisqa fikr.
+- DOLZARBLIK slaydi (layout "concept", title "Mavzuning dolzarbligi" yoki unga o'xshash): nega bu mavzu muhim, hayotda, amaliyotda va kasbda qanday ahamiyati bor, 2–3 qisqa fikr.
 - agenda ("Reja") — 3–4 sodda bo'lim nomi, outline bilan bir xil. Reja bo'limlari oddiy savol yoki qisqa ibora bo'lsin ("Bu nima?", "Turlari", "Vazifasi").
 - Keyin mavzuni o'rgatuvchi slaydlar shu tartibda: NIMA (ta'rif va mohiyati, so'zma-so'z ma'nosi bo'lsa ayt) → tarkibi yoki asosiy belgilari → TURLARI → SHAKLLARI → VAZIFASI VA MAQSADI → QANDAY ISHLAYDI yoki QO'LLANILISHI → MISOLLAR.
   Mavzu jarayon bo'lsa — bosqichlarini; shaxs yoki voqea bo'lsa — kim/nima, qachon, nima uchun muhim, natijasi; qoida yoki qonun bo'lsa — mazmuni, qo'llanishi, misoli.
 - Oxirgi — takeaway: aynan shu mavzu bo'yicha xulosa.
 Slaydlar soni ${count} ta bo'lsa, shu qismlarni siqib yoki kengaytirib moslashtir.
 
-4) LAYOUTLAR va maydonlar (har slaydda faqat o'ziga tegishlisini to'ldir, qolganini bo'sh qoldir). Slaydda matn kam bo'lsin: o'quvchi o'qib charchamasin.
+4) LAYOUTLAR va maydonlar (har slaydda faqat o'ziga tegishlisini to'ldir, qolganini bo'sh qoldir). Slaydda matn kam bo'lsin: tinglovchi o'qib charchamasin.
 - cover: title (mavzu nomi), lead (15–25 so'z: mohiyati va ahamiyati).
 - agenda: bullets — 3–4 bo'lim nomi.
 - term (asosiy atama/ta'rif): title = atama, lead = 20–30 so'zli sodda ta'rif, bullets = 2–3 ta "Sarlavha: 10–16 so'zli izoh", example = 15–25 so'zli oddiy misol.
@@ -173,9 +194,11 @@ Slaydlar soni ${count} ta bo'lsa, shu qismlarni siqib yoki kengaytirib moslashti
 - matrix (4 tur/yo'nalish): title, lead (bir jumla), groups = aynan 4 ta {"title":"...","bullets":["12–20 so'zli matn"]}.
 - stat: faqat mavzuda haqiqiy, aniq raqam yoki sana bo'lsa. stat = {"value":"...","label":"3–7 so'z"}, title, lead (20 so'z), bullets = 2 ta "Sarlavha: 10–16 so'z".
 - timeline: faqat mavzuda haqiqiy tarixiy bosqichlar bo'lsa. title, steps = 4–5 ta {"title":"yil yoki davr","text":"10–18 so'z"}.
+- table (taqqoslash jadvali yoki turlar/belgilar jadvali): title, lead (bir jumla), table = {"head":["Ustun 1","Ustun 2","Ustun 3"],"rows":[["...","...","..."],["...","...","..."]]} — 2–4 ustun, 2–5 qator, har katak 1–8 so'z. Mavzuning turlari, belgilari yoki farqlarini jadvalda ko'rsatish uchun.
+- chart (grafik): title, lead (bir jumla), chart = {"kind":"bar" yoki "line","labels":["...","...","..."],"series":[{"name":"...","values":[1,2,3]}],"unit":"birlik","note":"Tushuntiruvchi sxema"}. 3–7 ta label, 1–3 qator (series), har series values soni labels soniga teng. Faqat aniq bilgan haqiqiy raqamlar uchun yoki tushuntiruvchi sxema (masalan talab va taklif: narx oshsa talab kamayadi, taklif oshadi; labels = narx darajalari) uchun ishlat; sxema bo'lsa note ga "Tushuntiruvchi sxema (raqamlar shartli)" deb yoz. Raqamni to'qima.
 - image: title, lead (15–25 so'z), bullets = 2 ta "Sarlavha: 10–16 so'z", imageQuery majburiy.
 - takeaway: title (boshqa sarlavhalarni takrorlama), lead = 12–20 so'zli umumlashtiruvchi jumla, bullets = 3 ta "Sarlavha: 10–16 so'zli xulosa".
-Mazmunga mos layoutni tanla. Raqam, sana yoki tarix bo'lmasa stat va timeline ISHLATMA — concept, term, steps, map, comparison, matrix ishlat. Imkon qadar ketma-ket ikki slaydda bir xil layout bo'lmasin. Kamida bitta term va kamida bitta diagramma layout (steps, map, comparison, matrix) bo'lsin.
+Mazmunga mos layoutni tanla. Mos rasm topilmaydigan yoki mavhum mavzuda rasm o'rniga table, chart, steps, map, comparison yoki matrix ishlat. Raqam, sana yoki tarix bo'lmasa stat va timeline ISHLATMA — concept, term, steps, map, comparison, matrix ishlat. Imkon qadar ketma-ket ikki slaydda bir xil layout bo'lmasin. Kamida bitta term va kamida bitta diagramma layout (steps, map, comparison, matrix, table, chart) bo'lsin.
 
 5) RASM (imageQuery, imageAlt):
 - imageQuery — shu slaydda tushuntirilayotgan, ko'zga ko'rinadigan narsaning o'zini ifodalovchi oddiy inglizcha qidiruv (2–4 so'z). Masalan: "plant cell diagram", "water cycle", "Registan Samarkand", "school classroom". Mavzu va slayd mazmuniga bevosita mos bo'lsin.
@@ -186,7 +209,7 @@ Mazmunga mos layoutni tanla. Raqam, sana yoki tarix bo'lmasa stat va timeline IS
 6) notes: ma'ruzachi uchun 3–5 jumlalik sodda tushuntirish (slaydda ko'rinmaydi). sources: faqat haqiqiy ochilgan sahifa URL'lari (https), qisqa sarlavha bilan; bo'lmasa bo'sh massiv. Slayd matniga manba yozma.
 ${web ? "Avval browser_search vositasi bilan mavzuni o'zbekcha, kerak bo'lsa ruscha va inglizcha so'rovlar bilan qidir, ikki ishonchli sahifada asosiy ta'rif va faktlarni tekshir. Topilgan ma'lumotni sodda o'zbek tilida o'z so'zing bilan yoz; inglizcha jumla, maqola, olim nomlarini matnga ko'chirma. sources'ga faqat ochgan sahifalaringni qo'y." : "Faqat berilgan material va ishonchli umumiy bilimdan foydalan; internetdan qidirma. Havola yoki manbani to'qima."}
 
-Faqat shu JSON shaklida javob ber, markdown ishlatma: {"title":"...","topicEn":"mavzuning inglizcha qisqa nomi","outline":["...","...","..."],"slides":[{"layout":"cover","title":"...","lead":"...","bullets":[],"example":"","stat":null,"center":"","steps":[],"groups":[],"notes":"","imageQuery":"","imageAlt":"","sources":[]}]}. slides massivida aynan ${count} element bo'lsin; har elementda shu kalitlar bo'lsin.
+Faqat shu JSON shaklida javob ber, markdown ishlatma: {"title":"...","topicEn":"mavzuning inglizcha qisqa nomi","outline":["...","...","..."],"slides":[{"layout":"cover","title":"...","lead":"...","bullets":[],"example":"","stat":null,"center":"","steps":[],"groups":[],"table":null,"chart":null,"notes":"","imageQuery":"","imageAlt":"","sources":[]}]}. slides massivida aynan ${count} element bo'lsin; har elementda shu kalitlar bo'lsin.
 
 MATERIAL (bo'sh bo'lishi mumkin; bo'lsa, taqdimotni shu materialdagi mavzu bo'yicha tuz):
 ${text || "(mavzu asosida mustaqil, aniq va sodda tushuntir)"}`;
@@ -220,7 +243,7 @@ module.exports = async function handler(req, res) {
 
   const body = await readBody(req);
   const text = clean(String(body.text || '').slice(0, MAX_TEXT * 2), MAX_TEXT), topic = clean(body.topic, 180), request = clean(body.request, 600);
-  const web = body.web === true, aud = AUD[body.aud] ? body.aud : 'darslik';
+  const web = body.web === true, aud = '';
   const count = Math.max(6, Math.min(12, Number(body.count) || 8));
   if (!topic && text.length < 80) return send(res, 400, { error: 'Taqdimot mavzusini yozing yoki kamida 80 belgili fayl biriktiring.' });
   if (!process.env.GEMINI_SLIDES_API_KEY && !process.env.GROQ_API_KEY) return send(res, 503, { error: 'Slayd AI kalitlari sozlanmagan.' });
