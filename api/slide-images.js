@@ -1,9 +1,9 @@
-/* InterDars — taqdimot uchun rasm nomzodlari. Manbalar: Pixabay, Pexels (kalit bo'lsa), Wikimedia Commons / Wikipedia. Hammasi bepul litsenziyali.
+/* Metodify — taqdimot uchun rasm nomzodlari. Manbalar: Pixabay, Pexels (kalit bo'lsa), Wikimedia Commons / Wikipedia. Hammasi bepul litsenziyali.
    POST /api/slide-images  { queries: ["inglizcha so'rov", ...], loose? }   Header: Authorization: Bearer <Supabase token>
    Javob: { images: [{ url, title, page, artist, license, src }] }  — faqat havolalar.
    POST /api/slide-images  { proxy: "https://..." }  — PowerPoint'ga yuklash uchun rasm baytlarini qaytaradi (CORS muammosi bo'lsa zaxira yo'l).
    Muhit o'zgaruvchilari: PIXABAY_API_KEY, PEXELS_API_KEY (ikkalasi ixtiyoriy, bo'lmasa faqat Commons ishlaydi). */
-const UA = { 'User-Agent': 'InterDarsSlides/2.0 (educational presentation builder)' };
+const UA = { 'User-Agent': 'MetodifySlides/2.0 (educational presentation builder)' };
 const BAD = /(cover|barcode|isbn|logo|icon|signature|stamp|scan|manuscript|flag of|coat of arms|screenshot|poster|\bpage\b|flair|album|single|band\b|\bcd\b|\bdvd\b|wallpaper|stub)/i;
 const STOP = new Set(['portrait', 'photo', 'photograph', 'image', 'picture', 'historical', 'modern', 'people', 'the', 'and', 'of', 'in', 'a', 'an', 'for', 'with', 'scene', 'view']);
 const toks = q => (String(q || '').toLowerCase().match(/[a-z0-9\u00C0-\u024F]+/g) || []).filter(w => w.length > 2 && !STOP.has(w));

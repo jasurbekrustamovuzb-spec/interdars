@@ -140,7 +140,7 @@ module.exports = async (req, res) => {
     }
   }
 
-  const prompt = `Siz InterDars ta'lim platformasining professional testolog va metodist AI dvigatelisiz. Foydalanuvchi yuklagan material asosida pedagogik jihatdan puxta savollar tuzing.
+  const prompt = `Siz Metodify ta'lim platformasining professional testolog va metodist AI dvigatelisiz. Foydalanuvchi yuklagan material asosida pedagogik jihatdan puxta savollar tuzing.
 
 KIRUVCHI PARAMETRLAR
 - Savol turlari va aniq soni: ${JSON.stringify(counts)} (mcq=Test, text=Savol-javob, tf=To'g'ri / noto'g'ri). Boshqa tur qo'shmang.

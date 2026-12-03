@@ -1,4 +1,4 @@
-/* InterDars — taqdimot matni. Groq asosiy, Gemini zaxira.
+/* Metodify — taqdimot matni. Groq asosiy, Gemini zaxira.
    Rasmlar bu yerda QIDIRILMAYDI (javob hajmi/vaqt limitidan oshmasligi uchun) — ular /api/slide-images orqali alohida olinadi. */
 const MAX_TEXT = 100000;
 const BUDGET = 56000;            // vercel.json: maxDuration 60

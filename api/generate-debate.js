@@ -1,4 +1,4 @@
-/* InterDars — Munozara mavzulari uchun AI tavsiyalari.
+/* Metodify — Munozara mavzulari uchun AI tavsiyalari.
    POST /api/generate-debate  { count?, level?(1-3), topic?, text?(darslik matni), web?(internetdan izlash), exclude?: string[] }
    Header: Authorization: Bearer <Supabase access token>
    Javob: { topics: [{ t: "mavzu", h: ["maslahat", ...] }] }
