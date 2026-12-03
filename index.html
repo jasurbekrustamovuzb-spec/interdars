@@ -6,7 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>try{var th=localStorage.getItem("idTheme");if(th==="dark"||th==="light")document.documentElement.setAttribute("data-theme",th)}catch(e){}</script>
 <script>try{var _t=location.hash.match(/^#t=(\d{6})$/),pending=!!_t;if(_t)localStorage.setItem("idPending",_t[1]);else pending=!!localStorage.getItem("idPending");var u=JSON.parse(localStorage.getItem("idUser")||"null");if(u&&u.name&&!pending&&!/[?&]home=1/.test(location.search))location.replace("/home")}catch(e){}</script>
-<title>InterDars — interaktiv darslar va metodlar bazasi</title>
+<title>Metodify — interaktiv darslar va metodlar bazasi</title>
+<meta name="description" content="Metodify — darslarni interaktiv metodlar bilan samarali o’tkazing: jonli viktorina, krossvord, munozara, AI test va taqdimot.">
+<link rel="canonical" href="https://metodify.uz/">
+<meta property="og:site_name" content="Metodify"><meta property="og:type" content="website"><meta property="og:url" content="https://metodify.uz/"><meta property="og:title" content="Metodify — interaktiv darslar va metodlar bazasi"><meta property="og:description" content="Darslarni interaktiv metodlar bilan samarali o’tkazing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -214,13 +217,14 @@ footer{padding:26px 0 40px;color:var(--muted);font-size:14px;text-align:center}
 @keyframes lqrA{0%,20%{transform:translateY(0)}25%,45%{transform:translateY(var(--rh))}50%,95%{transform:translateY(calc(var(--rh)*2))}100%{transform:translateY(0)}}
 @keyframes lqrB{0%,20%{transform:translateY(var(--rh))}25%,70%{transform:translateY(0)}75%,100%{transform:translateY(var(--rh))}}
 @keyframes lqrC{0%,45%{transform:translateY(calc(var(--rh)*2))}50%,70%{transform:translateY(var(--rh))}75%,95%{transform:translateY(0)}100%{transform:translateY(calc(var(--rh)*2))}}
+footer .fl2{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:13px}footer .fl2 a{color:inherit;text-decoration:underline;text-underline-offset:3px;opacity:.85}footer .fl2 a:hover{opacity:1}.pv a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="g" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></symbol></svg>
 
 <header><div class="w hd">
-  <a class="logo" href="#top">🚀 InterDars</a>
+  <a class="logo" href="#top">🚀 Metodify</a>
   <nav class="lk" aria-label="Bo’limlar"><a href="#qanday">Qanday ishlaydi</a><a href="#metodlar">Metodlar</a><a href="#jonli">Jonli viktorina</a></nav>
   <button class="gb" id="hb" data-open><svg><use href="#g"/></svg><span class="s">Kirish</span><span class="l">Google bilan kirish</span></button>
 </div></header>
@@ -232,7 +236,7 @@ footer{padding:26px 0 40px;color:var(--muted);font-size:14px;text-align:center}
   <i class="blob" style="width:300px;height:300px;background:var(--sun);right:30%;top:-120px"></i>
   <div class="w">
     <div>
-      <span class="lqeb">🚀 InterDars</span>
+      <span class="lqeb">🚀 Metodify</span>
       <h1>Interaktiv darslar va <span class="hl">metodlar</span> bazasi</h1>
       <p class="lead">Darslarni interaktiv metodlar bilan samarali o’tkazing.</p>
       <div class="cta">
@@ -312,13 +316,13 @@ footer{padding:26px 0 40px;color:var(--muted);font-size:14px;text-align:center}
   <div class="cta"><button class="gb xl" data-open><svg><use href="#g"/></svg>Google bilan davom etish</button></div>
 </div></div></section>
 </main>
-<footer><div class="w">© InterDars</div></footer>
+<footer><div class="w fl2"><span>© 2026 Metodify · metodify.uz</span><a href="/maxfiylik">Maxfiylik siyosati</a></div></footer>
 
 <div class="md" id="md" hidden role="dialog" aria-modal="true" aria-label="Google akkauntini tanlang"><div class="mdb">
   <button class="x" id="mx" aria-label="Yopish">✕</button>
-  <div id="v1"><div><svg><use href="#g"/></svg></div><h2>Akkauntni tanlang</h2><p>InterDars’ga davom etish uchun</p>
+  <div id="v1"><div><svg><use href="#g"/></svg></div><h2>Akkauntni tanlang</h2><p>Metodify’ga davom etish uchun</p>
     <div class="acc" id="acc"></div>
-    <p class="pv">Davom etsangiz, Google ismingiz, email manzilingiz va profil rasmingizni InterDars bilan ulashadi.</p></div>
+    <p class="pv">Davom etsangiz, Google ismingiz, email manzilingiz va profil rasmingizni Metodify bilan ulashadi. <a href="/maxfiylik" target="_blank" rel="noopener">Maxfiylik siyosati</a></p></div>
   <div id="v2" hidden><div class="spin"></div><h2>Kirilmoqda…</h2></div>
   <div id="v3" hidden><div class="pf big2" id="bp"></div><h2 id="bn"></h2><p id="be"></p><a class="go" id="app" href="/home">Ilovaga o’tish →</a></div>
 </div></div>

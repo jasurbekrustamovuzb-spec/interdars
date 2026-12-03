@@ -1,9 +1,11 @@
 {
   "rewrites": [
-    { "source": "/home", "destination": "/app.html" }
+    { "source": "/home", "destination": "/app.html" },
+    { "source": "/maxfiylik", "destination": "/privacy.html" }
   ],
   "redirects": [
     { "source": "/app.html", "destination": "/home", "permanent": false },
+    { "source": "/privacy.html", "destination": "/maxfiylik", "permanent": false },
     { "source": "/kola", "destination": "/home", "permanent": false },
     { "source": "/kola-test.html", "destination": "/home", "permanent": false }
   ],

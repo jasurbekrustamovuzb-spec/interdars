@@ -1,4 +1,4 @@
-/* InterDars — AI taqdimot yaratish sahifasi.
+/* Metodify — AI taqdimot yaratish sahifasi.
    Faqat "Taqdimot" sahifasi ochilganda yuklanadi (bosh sahifa tezligiga ta'sir qilmaydi). */
 (function () {
 'use strict';
@@ -1464,7 +1464,7 @@ async function makePptx() {
   await window.XT.lib(PPTX_URL);
   var C = window.PptxGenJS || window.pptxgen || window.pptxgenjs; if (C && C.default) C = C.default;
   var pptx = new C(), SHP = pptx.ShapeType || C.ShapeType || {}, shp = function (n) { return SHP[n] || n; }, RECT = shp('rect'), ROUND = shp('roundRect'), ELL = shp('ellipse'), LINE = shp('line');
-  pptx.layout = 'LAYOUT_WIDE'; pptx.author = 'InterDars'; pptx.title = d.title; pptx.theme = { headFontFace: t.hf, bodyFontFace: t.bf, lang: 'uz-UZ' };
+  pptx.layout = 'LAYOUT_WIDE'; pptx.author = 'Metodify'; pptx.title = d.title; pptx.theme = { headFontFace: t.hf, bodyFontFace: t.bf, lang: 'uz-UZ' };
   var scenes = d.slides.map(function (s, i) { return sceneFor(s, t, i); });
   var pics = {}, jobs = [];
   scenes.forEach(function (sc, i) {
