@@ -3,6 +3,7 @@
    Ma’lumot: lesson.m='wheel', lesson.wh={names:[], qs:[], rm:1}. Fayl hech qayerga yuklanmaydi — brauzerda o‘qiladi. */
 (function(){
 'use strict';
+var MYI='<svg viewBox="0 0 104 80" aria-hidden="true" style="width:1.25em;height:auto;display:inline-block;vertical-align:-.18em;overflow:visible"><rect class="myb" x="12" y="8" width="80" height="56" rx="10" fill="#FF6FA3" transform="rotate(9 52 36)"/><rect x="6" y="12" width="88" height="60" rx="11" fill="#FFB82E"/><rect x="12" y="18" width="76" height="48" rx="7" fill="none" stroke="#5B34D6" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 4"/><text x="50" y="56" text-anchor="middle" font-size="38" font-weight="800" fill="#5B34D6" font-family="Baloo 2,Nunito,sans-serif">?</text><path d="M90 0l3.2 7.8L101 11l-7.8 3.2L90 22l-3.2-7.8L79 11l7.8-3.2z" fill="#fff" stroke="#8A63F5" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 if(window.Wheel)return;
 var R=null,S=null,raf=0,lastT=0,pt=0,tickAt=0,AC=null,CF=null,cfRaf=0;
 var PAL=['#FF5D73','#FFB020','#2DD4A7','#4B8BFF','#A66BFF','#FF7A3D','#22C1E6','#F25AB4','#7BD34F','#FFD43B'];
@@ -264,7 +265,7 @@ function renderEdit(){
 function tile(p,em,t,s){return '<button class="wt" data-a="pnl" data-p="'+p+'" aria-pressed="'+(S.panel===p)+'"><i>'+em+'</i><span><b>'+t+'</b><small>'+s+'</small></span></button>'}
 function paintQ(){
   var el=$('#we-qsec');if(!el)return;
-  el.innerHTML='<div class="wcd-h"><h3>🃏 '+T('Savollar')+' <small class="wopt">(ixtiyoriy)</small></h3><span class="wbadge" id="we-qb">'+S.qs.length+' ta</span></div><small class="whint" id="we-qs">'+qStat()+'</small>'
+  el.innerHTML='<div class="wcd-h"><h3>'+MYI+' '+T('Savollar')+' <small class="wopt">(ixtiyoriy)</small></h3><span class="wbadge" id="we-qb">'+S.qs.length+' ta</span></div><small class="whint" id="we-qs">'+qStat()+'</small>'
   +'<div class="wtl">'+tile('lib','📚','Tayyor savollar','Testlarim va sayt metodlaridan')+tile('write','✍️','O’zim yozaman','Test, to’g’ri/noto’g’ri, savol-javob')+tile('ai','✨','AI bilan tuzish','PDF, Word yoki PPT yuklang')+tile('table','📊','Jadvaldan','Excel yoki CSV fayl')+'</div>'
   +'<div id="we-pn"></div><p class="wmsg" id="we-qm">'+esc(S.qmsg)+'</p>'
   +'<div class="wqh" id="we-qh"><b>Qo’shilgan savollar</b><button class="wb wb-g sm" data-a="qclr">'+ico('trash')+' Hammasini o’chirish</button></div><div class="wql" id="we-ql2"></div>';
@@ -409,7 +410,7 @@ function drawAll(){
   var n=S.act.length;
   if(S.v==='wheel'){
     R.className='big';
-    R.innerHTML='<div class="wh-top"><div class="t"><b>'+esc(S.l.title||T('Omad barabani'))+'</b><small>'+n+' ta ishtirokchi'+(S.cards.length?' · 🃏 '+nCards()+' ta karta':'')+'</small></div>'
+    R.innerHTML='<div class="wh-top"><div class="t"><b>'+esc(S.l.title||T('Omad barabani'))+'</b><small>'+n+' ta ishtirokchi'+(S.cards.length?' · '+MYI+' '+nCards()+' ta karta':'')+'</small></div>'
     +'<button class="ic" data-a="snd" aria-label="Ovoz">'+ico(S.snd?'snd':'mute')+'</button>'
     +(S.cards.length?'<button class="ic" data-a="tocards" aria-label="Kartalar" title="Kartalar sahifasi">'+ico('cards')+'</button>':'')
     +'<button class="ic" data-a="drawer" aria-label="Ishtirokchilar">'+ico('list')+'</button>'
@@ -479,7 +480,7 @@ function finish(i){
   var w=S.act[i];S.win=w;S.done[w.id]=1;fanfare();dis(true);
   var more=nCards()>0;
   var o=document.createElement('div');o.className='wh-win';o.id='wh-win';
-  o.innerHTML='<canvas class="wh-cf" id="wh-cf"></canvas><div class="wh-wc"><small>Navbat shunga tushdi</small><div class="wh-wn" id="wh-wn">'+nameHTML(w.n)+'</div><div class="wh-ba">'+(more?'<button class="wb wb-p" data-a="tocards">🃏 '+T('Karta tanlang')+'</button>':'')+'<button class="wb wb-s" data-a="next">'+(more?'Savolsiz keyingisi':'Keyingi aylantirish')+'</button></div></div>';
+  o.innerHTML='<canvas class="wh-cf" id="wh-cf"></canvas><div class="wh-wc"><small>Navbat shunga tushdi</small><div class="wh-wn" id="wh-wn">'+nameHTML(w.n)+'</div><div class="wh-ba">'+(more?'<button class="wb wb-p" data-a="tocards">'+MYI+' '+T('Karta tanlang')+'</button>':'')+'<button class="wb wb-s" data-a="next">'+(more?'Savolsiz keyingisi':'Keyingi aylantirish')+'</button></div></div>';
   R.appendChild(o);fitName();confetti()}
 function closeWin(){var o=$('#wh-win');if(o)o.remove();cancelAnimationFrame(cfRaf);cfRaf=0}
 function afterTurn(){ /* navbat tugadi: tushgan olib tashlanadi */
