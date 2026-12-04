@@ -854,19 +854,49 @@ async function fetchImages(queries, loose) {
   var d = await api('/api/slide-images', { queries: queries, loose: !!loose });
   return d.images || [];
 }
+
+/* Rasm moslik hisobi: mavzuga aloqasiz (ayniqsa Wikimedia) rasmlar chiqarib tashlanadi */
+var IMG_STOP = { with: 1, from: 1, that: 1, this: 1, photo: 1, image: 1, picture: 1, stock: 1, high: 1, quality: 1, portrait: 1, historical: 1, modern: 1, concept: 1, illustration: 1, diagram: 1, view: 1, close: 1, background: 1 };
+function normU(x) { return String(x || '').toLowerCase().replace(/[’'ʻʼ`‘]/g, ''); }
+function qWords(qs) { var o = {}; (qs || []).forEach(function (q) { (String(q).toLowerCase().match(/[a-z]{4,}/g) || []).forEach(function (w) { if (!IMG_STOP[w]) o[w.slice(0, 5)] = 1; }); }); return Object.keys(o); }
+function imgScore(x, ws) { var t = (String(x.title || '') + ' ' + String(x.alt || '') + ' ' + String(x.tags || '') + ' ' + String(x.page || '')).toLowerCase(), n = 0; ws.forEach(function (w) { if (t.indexOf(w) >= 0) n++; }); return n; }
+function isWiki(x) { return /wikimedia|wikipedia/i.test(String(x.url || '') + ' ' + String(x.page || '')); }
+function rankImgs(list, qs) {
+  var ws = qWords(qs); if (!ws.length) return (list || []).slice();
+  return (list || []).map(function (x, i) { return { x: x, s: imgScore(x, ws), i: i }; })
+    .filter(function (o) { return o.s > 0 || !isWiki(o.x); })
+    .sort(function (a, b) { return b.s - a.s || a.i - b.i; }).map(function (o) { return o.x; });
+}
+/* Qo'lda qidirishda o'zbekcha so'z yozilsa — taqdimotdagi mos inglizcha so'rovga almashtiriladi */
+function toEnglish(q, deck) {
+  var w = (normU(q).match(/[a-z0-9]{3,}/g) || []).map(function (x) { return x.slice(0, 5); }); if (!w.length || !deck) return q;
+  var has = function (txt) { txt = normU(txt); return w.some(function (x) { return txt.indexOf(x) >= 0; }); };
+  var eng = [deck.topicEn].concat(deck.slides.map(function (s) { return s.imageQuery; })).filter(Boolean).join(' ');
+  if (has(eng)) return q;
+  for (var i = 0; i < deck.slides.length; i++) { var s = deck.slides[i]; if (s.imageQuery && has(s.title)) return s.imageQuery; }
+  if (deck.topicEn && has(deck.topic)) return deck.topicEn;
+  return q;
+}
 async function loadImages() {
   var deck = S.deck, gid = S.gid; if (!S.imgs || !deck) return;
   var idx = []; deck.slides.forEach(function (s, i) { if (s.layout === 'cover' && !s.imageQuery && deck.topicEn) s.imageQuery = deck.topicEn; if ((s.layout === 'cover' || s.layout === 'concept' || s.layout === 'image') && s.imageQuery) idx.push(i); });
-  if (idx.length > 6) { var pick = []; for (var k = 0; k < 6; k++) pick.push(idx[Math.round(k * (idx.length - 1) / 5)]); idx = pick; }
+  if (idx.length > 8) { var pick = []; for (var k = 0; k < 8; k++) pick.push(idx[Math.round(k * (idx.length - 1) / 7)]); idx = pick; }
   var used = {}, q = idx.slice(), fails = 0, found = 0;
   S.imgBusy++; chip();
   async function work() {
     while (q.length) {
       var i = q.shift(), s = deck.slides[i];
       try {
-        var qs = [s.imageQuery, s.imageAlt].filter(Boolean);
-        var list = await fetchImages(qs);
-        if (S.gid !== gid) return;
+        var qs = [s.imageQuery, s.imageAlt]; if (s.layout === 'cover' && deck.topicEn) qs.push(deck.topicEn);
+        qs = qs.filter(function (x, j) { return x && qs.indexOf(x) === j; });
+        var list = [], bestSc = -1;
+        for (var qi = 0; qi < qs.length; qi++) {
+          var got = rankImgs(await fetchImages([qs[qi]]), [qs[qi]]); if (S.gid !== gid) return;
+          if (!got.length) continue;
+          var sc0 = imgScore(got[0], qWords([qs[qi]]));
+          if (sc0 > bestSc) { bestSc = sc0; list = got; }
+          if (sc0 > 0) break;
+        }
         s.cands = list;
         var c = list.filter(function (x) { return !used[x.url]; })[0];
         if (c) { s.image = c; used[c.url] = 1; found++; }
@@ -1376,7 +1406,7 @@ function openImg(mode) {
   async function search() {
     var q = $('#sx-pqi', ov).value.trim(); if (!q) return;
     $('#sx-pg', ov).innerHTML = '<p class="sx-hint">' + T('Qidirilmoqda…') + '</p>';
-    try { var list = await fetchImages([q], true); if (mode === 'layout') s.cands = list; else S.cands2 = list; grid(list); } catch (e) { $('#sx-pg', ov).innerHTML = '<p class="sx-hint">' + esc(e.message || 'Qidiruv ishlamadi') + '</p>'; }
+    try { var eq = toEnglish(q, deck); if (eq !== q) $('#sx-pqi', ov).value = eq; var list = rankImgs(await fetchImages([eq], true), [eq]); if (mode === 'layout') s.cands = list; else S.cands2 = list; grid(list); } catch (e) { $('#sx-pg', ov).innerHTML = '<p class="sx-hint">' + esc(e.message || 'Qidiruv ishlamadi') + '</p>'; }
   }
   if (!list0.length) search();
   var close = function () { ov.remove(); };
