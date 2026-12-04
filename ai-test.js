@@ -122,7 +122,7 @@ var SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M11 3
 window.AI_ORB=function(c){return '<span class="orb '+(c||'')+'">'+SPARK+'</span>'};
 var S={kind:'mcq',files:[],count:10,counts:{mcq:10,text:0,tf:0},mixCounts:{mcq:6,text:2,tf:2},level:'o’rtacha',busy:false,ctl:null,cool:0,coolT:null,remain:null,cur:null,editId:null,saved:false,dirty:false,wt:null,bad:-1};
  var LV=[['oson','🌱','Sodda'],['o’rtacha','⚖️','O’rtacha'],['murakkab','🔥','Murakkab']];
-var MS=['quiz','team','mill','class'];
+var MS=['quiz','team','mill','live'];
 
 /* ---- yordamchilar ---- */
 function total(){var c=S.counts;return c.mcq+c.text+c.tf}
@@ -233,7 +233,7 @@ function showEditor(on){$('#ax-form').hidden=on;$('#ax-editor').hidden=!on;$('#a
 function letter(j){return 'ABCDE'.charAt(j)}
 function valid(){var qs=S.cur.questions;for(var i=0;i<qs.length;i++){var w=B.QE.bad(qs[i]);if(w){S.why=w;return i}}return -1}
 function usable(c){var m=B.MT[c.m||'quiz'];return c.questions.filter(function(x){return m.txt||x.k!=='text'}).length}
- function allowedMethods(c){return c.questions.some(function(x){return x.k==='text'})?['class']:MS.filter(function(k){return k!=='class'})}
+ function allowedMethods(c){return c.questions.some(function(x){return x.k==='text'})?['live']:MS.filter(function(k){return k!=='live'})}
 function editor(){
   var box=$('#ax-editor'),c=S.cur;if(!c){box.innerHTML='';return}
   if(c.m==='mystery'&&!Array.isArray(c.xc))c.xc=B.xc.def(c.questions.length);
@@ -254,7 +254,7 @@ function save(){
   if(c.questions.length<3){status('Kamida 3 ta savol bo’lsin.',true);return}
   S.why='';
   var bad=valid();if(bad>-1){S.bad=bad;editor();status(S.why,true);var el=$('#ax-editor [data-qe="'+bad+'"]');if(el)el.scrollIntoView({block:'center',behavior:'smooth'});return}
-  var m=B.MT[c.m||'quiz'];if(usable(c)<m.min){status(T('Kamida')+' '+m.min+' '+T('ta ushbu metodga mos savol kerak. Savol-javob savollari uchun Interaktiv dars ishlaydi.'),true);return}
+  var m=B.MT[c.m||'quiz'];if(usable(c)<m.min){status(T('Kamida')+' '+m.min+' '+T('ta ushbu metodga mos savol kerak. Savol-javob savollari uchun Jonli viktorina ishlaydi.'),true);return}
   var old=B.getLessons().filter(function(x){return x.id===S.editId})[0];
   var l={id:S.editId||'u'+Date.now(),code:old&&old.code||String(100000+Math.floor(Math.random()*900000)),title:title,sub:old&&old.sub||'AI · '+c.file,cls:old&&old.cls||'Sinf',m:c.m||'quiz',created:old&&old.created||Date.now(),xc:(c.m==='mystery'&&Array.isArray(c.xc))?B.xc.clean(c.xc):undefined,qs:B.QE.clean(c.questions),aiTest:true};
   B.saveLesson(l);S.cur=null;S.editId=null;S.saved=false;S.dirty=false;S.bad=-1;S.files=[];renderFiles();showEditor(false);renderSaved();status('Test saqlandi');
