@@ -13,6 +13,8 @@ function orb(c) { return '<span class="orb ' + (c || '') + '" aria-hidden="true"
 
 /* ---------- Uslublar (har birining o'z palitrasi, shrifti va bezak oilasi) ---------- */
 var THEMES = {
+  eskiz: { n: 'Eskiz', bg: 'FBF5E9', ink: '2E2A35', dk: 'D95F45', acc: 'F08A5D', acc2: '3FA796', soft: 'F3E7D3', lt: 'F6C98B', tc: 'C4492F', onacc: '2E2A35', cv: 'hand', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['blob', 'squig', 'dots'] },
+  yorqin: { n: 'Yorqin', bg: 'FFFFFF', ink: '1F1B3A', dk: 'D81B60', acc: 'FF5C8D', acc2: 'FFB300', soft: 'FDE4EC', lt: 'FFC2D6', tc: 'C2185B', onacc: 'FFFFFF', cv: 'block', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['tri', 'dots', 'burst'] },
   akademik: { n: 'Akademik', bg: 'F5F7FB', ink: '14213D', dk: '1F3F8F', acc: 'C99A2E', acc2: '2A5DB0', soft: 'E3E9F4', lt: 'F1D78A', tc: '2A5DB0', hf: 'Cambria', bf: 'Calibri', mot: ['rings', 'quarter', 'dots'] },
   pastel: { n: 'Pastel', bg: 'FFF6F1', ink: '3A2E4D', dk: '7A62B8', acc: 'F0647A', acc2: '5B8DEF', soft: 'FCE2E7', lt: 'FFC9D4', tc: 'C93450', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['blob', 'wave', 'plus'] },
   dengiz: { n: 'Dengiz', bg: 'EEF9FC', ink: '0B3A4A', dk: '0E7490', acc: '0891B2', acc2: 'F59E0B', soft: 'D3EEF6', lt: 'A5E1EE', tc: '0E7490', onacc: 'FFFFFF', cv: 'light', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['wave', 'dots', 'rings'] },
@@ -124,7 +126,7 @@ async function hydrate(deck) {
 var LNAMES = { term: 'Atama', concept: 'Tushuntirish', stat: 'Raqam', timeline: 'Xronologiya', steps: 'Jarayon', map: 'Tushunchalar xaritasi', comparison: 'Taqqoslash', matrix: 'Matritsa 2×2', image: 'Katta rasm', table: 'Jadval', chart: 'Grafik', takeaway: 'Xulosa' };
 
 /* ---------- Holat ---------- */
-var S = { mounted: false, count: 10, theme: 'akademik', aud: 'darslik', web: false, imgs: true, files: [], busy: false, ctl: null, deck: null, cur: 0, cool: 0, coolT: null, gid: 0, imgBusy: 0, wt: null, saveT: null, pickIdx: -1 };
+var S = { mounted: false, count: 10, theme: 'eskiz', aud: 'darslik', web: false, imgs: true, files: [], busy: false, ctl: null, deck: null, cur: 0, cool: 0, coolT: null, gid: 0, imgBusy: 0, wt: null, saveT: null, pickIdx: -1 };
 var root;
 var EX = ['Amir Temur va uning davri', 'Fotosintez jarayoni', 'Sun’iy intellekt asoslari', 'Psixologiya nima o’rganadi'];
 var WM = ['Mavzu o’rganilmoqda…', 'Reja tuzilmoqda…', 'Slaydlar yozilmoqda…', 'Matnlar silliqlanmoqda…'];
@@ -277,7 +279,23 @@ function buildScene(s, t, idx) {
 
   if (L === 'cover' && t.cv) {
     var mut = mix(ink, t.bg, .4);
-    if (t.cv === 'center') {
+    if (t.cv === 'hand') {
+      put('blob', 'TR', 1.2, t.acc, { c2: t.lt, a: .9, off: .38, seed: sd + 3 }); put('blob', 'BL', .95, t.acc2, { c2: t.lt, a: .85, off: .42, seed: sd + 8 });
+      put('dots', 'BR', 1.1, t.acc2, { a: .7 });
+      if (ph) {
+        IM(8.5, 1.0, 4.0, 5.3, ph, { sh: 'arch' });
+        FT(.9, 1.3, 7.0, 3.5, 50, 28, HD(title, ink), { va: 'b' }); V('squig', .9, 4.95, 2.3, 1.0, t.acc, {}); FT(.9, 5.85, 6.8, 1.3, 20, 15, BD(lead, mut));
+      } else {
+        FT(.9, 1.3, 8.4, 3.5, 54, 28, HD(title, ink), { va: 'b' }); V('squig', .9, 4.95, 2.3, 1.0, t.acc, {}); FT(.9, 5.85, 7.8, 1.3, 20, 15, BD(lead, mut));
+      }
+    } else if (t.cv === 'block') {
+      R(0, 0, 8.7, SH, t.dk); R(8.7, 0, SW - 8.7, SH, t.soft);
+      E(6.9, -1.3, 3.6, 3.6, t.acc, { a: .9 }); E(-1.0, 5.7, 2.9, 2.9, t.acc2, { a: .85 });
+      if (ph) { IM(9.2, 1.0, 3.5, 5.5, ph, { sh: 'arch' }); }
+      else { E(9.5, 1.2, 3.0, 3.0, t.acc); E(10.9, 4.1, 2.0, 2.0, t.acc2); E(9.4, 5.6, 1.1, 1.1, t.lt); }
+      FT(.9, 1.6, 7.0, 3.2, 50, 28, HD(title, W), { va: 'b' }); R(.9, 5.0, 1.2, .14, t.acc2, { r: .07 });
+      FT(.9, 5.3, 6.8, 1.6, 20, 15, BD(lead, mix(W, t.dk, .25)));
+    } else if (t.cv === 'center') {
       R(0, 0, SW, .5, t.acc); R(0, .5, SW, .12, t.acc2);
       put(mt[0], 'BL', 1.1, t.acc, { c2: t.lt, a: .3, off: .4 }); put(mt[1], 'TR', 1.0, t.acc2, { c2: t.lt, a: .5 });
       if (ph) {
@@ -863,9 +881,37 @@ function imgScore(x, ws) { var t = (String(x.title || '') + ' ' + String(x.alt |
 function isWiki(x) { return /wikimedia|wikipedia/i.test(String(x.url || '') + ' ' + String(x.page || '')); }
 function rankImgs(list, qs) {
   var ws = qWords(qs); if (!ws.length) return (list || []).slice();
+  var need = Math.max(1, Math.ceil(ws.length * 0.6));
   return (list || []).map(function (x, i) { return { x: x, s: imgScore(x, ws), i: i }; })
-    .filter(function (o) { return o.s > 0 || !isWiki(o.x); })
+    .filter(function (o) { var judged = !!(o.x.title || o.x.tags || o.x.alt); if (isWiki(o.x)) return o.s >= need; return o.s > 0 || !judged; })
     .sort(function (a, b) { return b.s - a.s || a.i - b.i; }).map(function (o) { return o.x; });
+}
+/* Qo'shimcha manbalar (brauzerdan to'g'ridan-to'g'ri): Wikipedia maqola rasmlari va Openverse */
+async function jget(u) { var r = await fetch(u, { mode: 'cors' }); if (!r.ok) throw Error('net'); return r.json(); }
+async function wikiImgs(q) {
+  var d = await jget('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(q) + '&gsrlimit=10&prop=pageimages|info&piprop=thumbnail&pithumbsize=1000&inprop=url&format=json&origin=*');
+  var pg = d.query && d.query.pages ? Object.keys(d.query.pages).map(function (k) { return d.query.pages[k]; }) : [];
+  pg.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+  return pg.filter(function (x) { return x.thumbnail && x.thumbnail.source; }).map(function (x) { return { url: x.thumbnail.source, title: x.title, artist: 'Wikipedia', license: 'CC BY-SA', page: x.fullurl || '' }; });
+}
+async function ovImgs(q) {
+  var d = await jget('https://api.openverse.org/v1/images/?q=' + encodeURIComponent(q) + '&page_size=20&mature=false&license_type=commercial');
+  return (d.results || []).filter(function (x) { return x.thumbnail || x.url; }).map(function (x) {
+    return { url: x.thumbnail || x.url, title: x.title || '', tags: (x.tags || []).map(function (t) { return t.name; }).join(' '), artist: x.creator || '', license: String(x.license || '').toUpperCase() + (x.license_version ? ' ' + x.license_version : ''), page: x.foreign_landing_url || '' };
+  });
+}
+var FQ = {};
+function findImages(qs, loose) {
+  var key = qs.join('|') + (loose ? '|1' : '');
+  if (FQ[key]) return FQ[key];
+  var q0 = qs[0];
+  FQ[key] = Promise.all([fetchImages(qs, loose).catch(function () { return []; }), wikiImgs(q0).catch(function () { return []; }), ovImgs(q0).catch(function () { return []; })]).then(function (res) {
+    var out = [], seen = {};
+    res.forEach(function (l) { (l || []).forEach(function (x) { if (x && x.url && !seen[x.url]) { seen[x.url] = 1; out.push(x); } }); });
+    return rankImgs(out, qs).slice(0, 24);
+  });
+  FQ[key].catch(function () { delete FQ[key]; });
+  return FQ[key];
 }
 /* Qo'lda qidirishda o'zbekcha so'z yozilsa — taqdimotdagi mos inglizcha so'rovga almashtiriladi */
 function toEnglish(q, deck) {
@@ -879,7 +925,7 @@ function toEnglish(q, deck) {
 }
 async function loadImages() {
   var deck = S.deck, gid = S.gid; if (!S.imgs || !deck) return;
-  var idx = []; deck.slides.forEach(function (s, i) { if (s.layout === 'cover' && !s.imageQuery && deck.topicEn) s.imageQuery = deck.topicEn; if ((s.layout === 'cover' || s.layout === 'concept' || s.layout === 'image') && s.imageQuery) idx.push(i); });
+  var idx = []; deck.slides.forEach(function (s, i) { if ((s.layout === 'cover' || s.layout === 'concept' || s.layout === 'image') && !s.imageQuery && deck.topicEn) s.imageQuery = deck.topicEn; if ((s.layout === 'cover' || s.layout === 'concept' || s.layout === 'image') && s.imageQuery) idx.push(i); });
   if (idx.length > 8) { var pick = []; for (var k = 0; k < 8; k++) pick.push(idx[Math.round(k * (idx.length - 1) / 7)]); idx = pick; }
   var used = {}, q = idx.slice(), fails = 0, found = 0;
   S.imgBusy++; chip();
@@ -891,7 +937,7 @@ async function loadImages() {
         qs = qs.filter(function (x, j) { return x && qs.indexOf(x) === j; });
         var list = [], bestSc = -1;
         for (var qi = 0; qi < qs.length; qi++) {
-          var got = rankImgs(await fetchImages([qs[qi]]), [qs[qi]]); if (S.gid !== gid) return;
+          var got = await findImages([qs[qi]]); if (S.gid !== gid) return;
           if (!got.length) continue;
           var sc0 = imgScore(got[0], qWords([qs[qi]]));
           if (sc0 > bestSc) { bestSc = sc0; list = got; }
@@ -1406,7 +1452,7 @@ function openImg(mode) {
   async function search() {
     var q = $('#sx-pqi', ov).value.trim(); if (!q) return;
     $('#sx-pg', ov).innerHTML = '<p class="sx-hint">' + T('Qidirilmoqda…') + '</p>';
-    try { var eq = toEnglish(q, deck); if (eq !== q) $('#sx-pqi', ov).value = eq; var list = rankImgs(await fetchImages([eq], true), [eq]); if (mode === 'layout') s.cands = list; else S.cands2 = list; grid(list); } catch (e) { $('#sx-pg', ov).innerHTML = '<p class="sx-hint">' + esc(e.message || 'Qidiruv ishlamadi') + '</p>'; }
+    try { var eq = toEnglish(q, deck); if (eq !== q) $('#sx-pqi', ov).value = eq; var list = await findImages([eq], true); if (mode === 'layout') s.cands = list; else S.cands2 = list; grid(list); } catch (e) { $('#sx-pg', ov).innerHTML = '<p class="sx-hint">' + esc(e.message || 'Qidiruv ishlamadi') + '</p>'; }
   }
   if (!list0.length) search();
   var close = function () { ov.remove(); };
