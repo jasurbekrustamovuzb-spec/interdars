@@ -1,17 +1,90 @@
 {
   "rewrites": [
-    { "source": "/home", "destination": "/app.html" },
-    { "source": "/maxfiylik", "destination": "/privacy.html" }
+    {
+      "source": "/home",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/maxfiylik",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/viktorina",
+      "destination": "/viktorina.html"
+    },
+    {
+      "source": "/krossvord",
+      "destination": "/krossvord.html"
+    },
+    {
+      "source": "/ai-test",
+      "destination": "/ai-test.html"
+    },
+    {
+      "source": "/taqdimot",
+      "destination": "/taqdimot.html"
+    },
+    {
+      "source": "/interaktiv-metodlar",
+      "destination": "/interaktiv-metodlar.html"
+    }
   ],
   "redirects": [
-    { "source": "/app.html", "destination": "/home", "permanent": false },
-    { "source": "/privacy.html", "destination": "/maxfiylik", "permanent": false },
-    { "source": "/kola", "destination": "/home", "permanent": false },
-    { "source": "/kola-test.html", "destination": "/home", "permanent": false }
+    {
+      "source": "/app.html",
+      "destination": "/home",
+      "permanent": false
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/maxfiylik",
+      "permanent": false
+    },
+    {
+      "source": "/kola",
+      "destination": "/home",
+      "permanent": false
+    },
+    {
+      "source": "/kola-test.html",
+      "destination": "/home",
+      "permanent": false
+    },
+    {
+      "source": "/viktorina.html",
+      "destination": "/viktorina",
+      "permanent": false
+    },
+    {
+      "source": "/krossvord.html",
+      "destination": "/krossvord",
+      "permanent": false
+    },
+    {
+      "source": "/ai-test.html",
+      "destination": "/ai-test",
+      "permanent": false
+    },
+    {
+      "source": "/taqdimot.html",
+      "destination": "/taqdimot",
+      "permanent": false
+    },
+    {
+      "source": "/interaktiv-metodlar.html",
+      "destination": "/interaktiv-metodlar",
+      "permanent": false
+    }
   ],
   "functions": {
-    "api/generate-debate.js": { "maxDuration": 30 },
-    "api/generate-slides.js": { "maxDuration": 60 },
-    "api/slide-images.js": { "maxDuration": 20 }
+    "api/generate-debate.js": {
+      "maxDuration": 30
+    },
+    "api/generate-slides.js": {
+      "maxDuration": 60
+    },
+    "api/slide-images.js": {
+      "maxDuration": 20
+    }
   }
 }

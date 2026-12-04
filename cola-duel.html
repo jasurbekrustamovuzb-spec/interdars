@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="uz">
-<head>
+<head><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Kola Quyish Bellashuvi — Durrangni Yechish</title>
@@ -481,7 +481,7 @@
       };
     }
     function colaNotify(type, extra) {
-      if (window.parent !== window) window.parent.postMessage(Object.assign({ type: type, state: colaSnapshot() }, extra || {}), location.origin);
+      try { if (window.parent !== window) window.parent.postMessage(Object.assign({ type: type, state: colaSnapshot() }, extra || {}), location.origin); } catch (e) {}
     }
     document.addEventListener('visibilitychange', function () { if (window.__colaMode === 'play') colaNotify('cola-state'); });
     window.addEventListener('message', function (event) {
@@ -1755,7 +1755,7 @@
       updateHUD();
       updateSliderVisuals();
       document.documentElement.dataset.colaMode = window.__colaMode;
-      if (window.parent !== window) window.parent.postMessage({ type: 'cola-ready' }, location.origin);
+      try { if (window.parent !== window) window.parent.postMessage({ type: 'cola-ready' }, location.origin); } catch (e) {}
       requestAnimationFrame(gameLoop);
     };
   </script>
