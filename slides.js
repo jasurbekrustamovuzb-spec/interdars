@@ -13,14 +13,15 @@ function orb(c) { return '<span class="orb ' + (c || '') + '" aria-hidden="true"
 
 /* ---------- Uslublar (har birining o'z palitrasi, shrifti va bezak oilasi) ---------- */
 var THEMES = {
-  akademik: { n: 'Akademik', bg: 'F5F7FB', ink: '14213D', dk: '14213D', acc: 'C99A2E', acc2: '2A5DB0', soft: 'E3E9F4', lt: 'F1D78A', tc: '2A5DB0', hf: 'Cambria', bf: 'Calibri', mot: ['rings', 'quarter', 'dots'] },
-  jurnal: { n: 'Jurnal', bg: 'F8F2E9', ink: '241C18', dk: '2C211B', acc: 'D9482B', acc2: '1F6F78', soft: 'EFE2D1', lt: 'F5BBA6', tc: 'B83A20', hf: 'Georgia', bf: 'Calibri', mot: ['blob', 'squig', 'blob'] },
-  neon: { n: 'Neon', bg: '14172F', ink: 'EEF0FF', dk: '0A0C1E', acc: '8C7CFF', acc2: '2FCBAA', soft: '222750', lt: 'C9C2FF', tc: '5FE0C2', onacc: '0A0C1E', dark: true, hf: 'Trebuchet MS', bf: 'Calibri', mot: ['rings', 'dots', 'blob'] },
-  pastel: { n: 'Pastel', bg: 'FFF6F1', ink: '3A2E4D', dk: '54447F', acc: 'F0647A', acc2: '5B8DEF', soft: 'FCE2E7', lt: 'FFC9D4', tc: 'C93450', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['blob', 'wave', 'plus'] },
-  tabiat: { n: 'Tabiat', bg: 'F2F5EE', ink: '1D2A21', dk: '1F3D2E', acc: '2E8B57', acc2: 'D1892B', soft: 'DFEADA', lt: 'BDE3CA', tc: '237046', hf: 'Georgia', bf: 'Calibri', mot: ['leaf', 'hills', 'dots'] },
-  quyosh: { n: 'Quyosh', bg: 'FFFBF0', ink: '1F1B2D', dk: '1F1B2D', acc: 'FF6B35', acc2: '1B998B', soft: 'FFEBC8', lt: 'FFD08A', tc: 'D4501C', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['burst', 'tri', 'slash'] }
+  akademik: { n: 'Akademik', bg: 'F5F7FB', ink: '14213D', dk: '1F3F8F', acc: 'C99A2E', acc2: '2A5DB0', soft: 'E3E9F4', lt: 'F1D78A', tc: '2A5DB0', hf: 'Cambria', bf: 'Calibri', mot: ['rings', 'quarter', 'dots'] },
+  pastel: { n: 'Pastel', bg: 'FFF6F1', ink: '3A2E4D', dk: '7A62B8', acc: 'F0647A', acc2: '5B8DEF', soft: 'FCE2E7', lt: 'FFC9D4', tc: 'C93450', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['blob', 'wave', 'plus'] },
+  dengiz: { n: 'Dengiz', bg: 'EEF9FC', ink: '0B3A4A', dk: '0E7490', acc: '0891B2', acc2: 'F59E0B', soft: 'D3EEF6', lt: 'A5E1EE', tc: '0E7490', onacc: 'FFFFFF', cv: 'light', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['wave', 'dots', 'rings'] },
+  bahor: { n: 'Bahor', bg: 'F3FAEF', ink: '1B3A26', dk: '1F7A45', acc: '4CC074', acc2: 'F4B400', soft: 'DCF1D5', lt: 'B7E6BF', tc: '1F7A45', onacc: '0B2E1A', cv: 'light', hf: 'Georgia', bf: 'Calibri', mot: ['leaf', 'hills', 'dots'] },
+  shirin: { n: 'Shirin', bg: 'FFF3EA', ink: '4A2A22', dk: 'D9532A', acc: 'FF8A5B', acc2: '2EC4B6', soft: 'FFE0CF', lt: 'FFC2A6', tc: 'C2410C', onacc: '3A1D14', cv: 'center', hf: 'Century Gothic', bf: 'Calibri', mot: ['burst', 'tri', 'slash'] },
+  binafsha: { n: 'Binafsha', bg: 'F6F3FF', ink: '2E2354', dk: '6D4FD8', acc: '9B7BFF', acc2: 'FF6FAE', soft: 'E7E0FF', lt: 'CFC3FF', tc: '5B3FC4', onacc: 'FFFFFF', cv: 'light', hf: 'Cambria', bf: 'Calibri', mot: ['rings', 'plus', 'blob'] },
+  asal: { n: 'Asal', bg: 'FFF9E8', ink: '33280F', dk: 'B45309', acc: 'F5A524', acc2: '2563EB', soft: 'FDEEC0', lt: 'FDE08A', tc: 'B45309', onacc: '33280F', cv: 'center', hf: 'Palatino Linotype', bf: 'Calibri', mot: ['hills', 'tri', 'squig'] }
 };
-var LEGACY = { okean: 'akademik', qum: 'jurnal', tun: 'neon', orman: 'tabiat' };
+var LEGACY = { okean: 'akademik', qum: 'asal', tun: 'binafsha', orman: 'bahor', jurnal: 'shirin', neon: 'binafsha', tabiat: 'bahor', quyosh: 'asal' };
 function th(d) { var dd = d || S.deck || {}, k = dd.theme || S.theme; k = LEGACY[k] || k; var b = THEMES[k] || THEMES.akademik; if (!dd.hf && !dd.bf) return b; var o = {}, x; for (x in b) o[x] = b[x]; if (dd.hf) o.hf = dd.hf; if (dd.bf) o.bf = dd.bf; return o; }
 function rgb(h) { return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }).join(','); }
 function mix(a, b, p) { var A = [0, 2, 4].map(function (i) { return parseInt(a.substr(i, 2), 16); }), B = [0, 2, 4].map(function (i) { return parseInt(b.substr(i, 2), 16); }); return A.map(function (v, i) { return ('0' + Math.round(v * (1 - p) + B[i] * p).toString(16)).slice(-2); }).join('').toUpperCase(); }
@@ -221,7 +222,7 @@ function convertLayout(s, L) {
 
 function buildScene(s, t, idx) {
   var L = effLayout(s), ops = [], i2 = (idx || 0) % 2, W = 'FFFFFF', lh = 1.0, ph = hasPh(s) ? s.image.url : '';
-  var darkBg = L === 'cover' || L === 'takeaway', bg = darkBg ? t.dk : t.bg, ink = t.ink, tc = t.tc, onacc = t.onacc || W;
+  var darkBg = (L === 'cover' && !t.cv) || L === 'takeaway', bg = darkBg ? t.dk : t.bg, ink = t.ink, tc = t.tc, onacc = t.onacc || W;
   var soft2 = mix(W, t.dk, .22), title = s.title || '', lead = s.lead || '';
   CINK = ink;
   function R(x, y, w, h, c, o) { ops.push({ k: 'r', x: x, y: y, w: w, h: h, c: c, a: o && o.a != null ? o.a : 1, r: (o && o.r) || 0 }); }
@@ -274,7 +275,32 @@ function buildScene(s, t, idx) {
   }
   var items = (s.bullets && s.bullets.length) ? s.bullets : pts(s);
 
-  if (L === 'cover') {
+  if (L === 'cover' && t.cv) {
+    var mut = mix(ink, t.bg, .4);
+    if (t.cv === 'center') {
+      R(0, 0, SW, .5, t.acc); R(0, .5, SW, .12, t.acc2);
+      put(mt[0], 'BL', 1.1, t.acc, { c2: t.lt, a: .3, off: .4 }); put(mt[1], 'TR', 1.0, t.acc2, { c2: t.lt, a: .5 });
+      if (ph) {
+        IM(8.5, 1.35, 4.0, 5.0, ph, { sh: 'arch' });
+        FT(.9, 1.5, 7.0, 3.3, 50, 28, HD(title, ink), { va: 'b' }); R(.9, 5.0, 1.2, .14, t.acc, { r: .07 });
+        FT(.9, 5.3, 6.6, 1.5, 20, 15, BD(lead, mut));
+      } else {
+        FT(1.8, 1.7, 9.7, 3.0, 52, 28, HD(title, ink), { va: 'b', al: 'c' }); R(6.17, 4.95, 1.0, .14, t.acc, { r: .07 });
+        FT(2.4, 5.3, 8.5, 1.5, 20, 15, BD(lead, mut), { al: 'c' });
+      }
+    } else {
+      R(0, 0, .5, SH, t.acc); R(.5, 0, .16, SH, t.acc2);
+      put(mt[0], 'TR', 1.25, t.acc, { c2: t.lt, a: .35, off: .3 }); put(mt[1], 'BR', .9, t.acc2, { c2: t.lt, a: .45 });
+      if (ph) {
+        IM(8.4, .95, 4.2, 5.6, ph, { sh: 'arch' });
+        FT(1.3, 1.4, 6.4, 3.4, 48, 26, HD(title, ink), { va: 'b' }); R(1.3, 5.0, 1.3, .14, t.acc, { r: .07 });
+        FT(1.3, 5.3, 6.0, 1.5, 20, 15, BD(lead, mut));
+      } else {
+        FT(1.3, 1.4, 8.2, 3.4, 52, 28, HD(title, ink), { va: 'b' }); R(1.3, 5.0, 1.3, .14, t.acc, { r: .07 });
+        FT(1.3, 5.3, 7.6, 1.5, 20, 15, BD(lead, mut));
+      }
+    }
+  } else if (L === 'cover') {
     var sub = mix(W, t.dk, .2);
     if (ph) {
       V('blob', 7.1, .45, 6.1, 6.8, t.acc, { c2: t.acc2, a: .95, seed: sd + 2 });
@@ -751,7 +777,7 @@ async function generate() {
   try {
     var d = await api('/api/generate-slides', { topic: topic, text: text, request: $('#sx-req').value.trim(), count: S.count, web: S.web }, S.ctl && S.ctl.signal);
     if (!d.slides || d.slides.length < 3) throw Error('Taqdimot bo’sh qaytdi. Qayta urinib ko’ring.');
-    d.slides.forEach(cleanSlide);
+    d.slides.forEach(cleanSlide); fixAgenda(d.slides);
     S.deck = { id: 'd' + Date.now(), title: d.title || topic || 'Taqdimot', topic: topic, topicEn: d.topicEn || '', theme: S.theme, sources: d.sources || [], web: !!d.webSearchUsed, slides: d.slides.map(function (s) { s.image = null; return s; }) };
     S.cur = 0; S.blob = null; S.gid++; wait(false); showEditor(); saveDraft();
     if (window.confetti) confetti(innerWidth / 2, innerHeight * .3, 30);
@@ -764,6 +790,24 @@ async function generate() {
   } finally { S.busy = false; S.ctl = null; upBtn(); }
 }
 
+
+/* Reja: mavzudan keyingi slayd — haqiqiy slayd sarlavhalaridan tuziladi (mavzuga moslashadi) */
+var GENERIC = /^(dolzarblik|kirish|xulosa|umumiy|umumiy ma.?lumot|mavzu haqida|mavzuning dolzarbligi|asosiy qism|yakun|e.tiboringiz uchun)/i;
+function fixAgenda(sl) {
+  var ai = -1, i; for (i = 0; i < sl.length; i++) if (sl[i].layout === 'agenda') { ai = i; break; }
+  if (ai < 0) return;
+  var mid = sl.filter(function (s, j) { return j > ai && s.layout !== 'takeaway' && s.layout !== 'agenda' && s.layout !== 'cover' && String(s.title || '').trim(); });
+  var spec = mid.filter(function (s) { return !GENERIC.test(String(s.title).trim()); });
+  if (spec.length >= 3) mid = spec;
+  if (mid.length < 2) return;
+  var n = Math.min(4, mid.length), pick = [], k, seen = {};
+  for (k = 0; k < n; k++) { var ix = Math.round(k * (mid.length - 1) / (n - 1)); if (!seen[ix]) { seen[ix] = 1; pick.push(mid[ix]); } }
+  sl[ai].bullets = pick.map(function (s) {
+    var h = String(s.title).replace(/[:\u2014\u2013]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60), l = String(s.lead || '').replace(/\s+/g, ' ').trim();
+    if (l.length > 80) { l = l.slice(0, 80); var sp = l.lastIndexOf(' '); if (sp > 40) l = l.slice(0, sp); l = l.replace(/[,;:\s]+$/, ''); }
+    return l ? h + ': ' + l : h;
+  });
+}
 function txt1(x) {
   if (typeof x === 'string') return x;
   if (x && typeof x === 'object') { var a = x.title || x.term || x.h || x.name || '', b = x.text || x.description || x.t || x.explanation || ''; return [a, b].filter(function (v) { return typeof v === 'string' && v; }).join(': '); }
@@ -1358,33 +1402,9 @@ function openImg(mode) {
 function fld(label, inner) { return '<label class="sx-f"><span>' + T(label) + '</span>' + inner + '</label>'; }
 function inp(f, v, ml) { return '<input class="inp" data-f="' + f + '" maxlength="' + (ml || 260) + '" value="' + esc(v || '') + '">'; }
 function paintPanel() {
-  var s = S.deck.slides[S.cur], L = s.layout, h = '', i = S.cur, n = S.deck.slides.length, mid = i >= 2;
-  if (s.objs) { $('#sx-panel').innerHTML = freePanelHTML(s, i, n); return; }
-  var eff = effLayout(s);
-  h += '<div class="sx-ban">✨ ' + T('Slayddagi har qanday elementni bosing: ko’chiring, o’lchamini, shriftini va rangini o’zgartiring. Fon, shakl, rasm va bezaklarni yuqoridagi panel orqali qo’shing.') + '</div>';
-  h += fld(L === 'agenda' ? 'Sarlavha' : L === 'term' ? 'Atama' : 'Slayd sarlavhasi', '<input class="inp" data-f="title" maxlength="150" value="' + esc(s.title) + '">');
-  if (L === 'map') h += fld('Markaziy tushuncha', inp('center', s.center, 60));
-  if (L === 'stat') h += '<div class="sx-2"><div>' + fld('Katta raqam yoki so’z', '<input class="inp" data-k2="value" maxlength="24" value="' + esc((s.stat || {}).value || '') + '">') + fld('Raqam izohi', '<input class="inp" data-k2="label" maxlength="80" value="' + esc((s.stat || {}).label || '') + '">') + '</div></div>';
-  if (L !== 'agenda') h += fld(L === 'cover' ? 'Kirish jumlasi' : L === 'term' ? 'Ta’rif' : 'Asosiy izoh', '<textarea class="inp" data-f="lead" maxlength="400" style="min-height:70px">' + esc(s.lead || '') + '</textarea>');
-  if (L === 'agenda') h += fld('Reja bandlari (har qator — bitta band)', '<textarea class="inp" data-bl>' + esc((s.bullets || []).join('\n')) + '</textarea>');
-  else if (L === 'comparison' || L === 'matrix') h += '<div class="sx-2">' + (L === 'matrix' ? [0, 1, 2, 3] : [0, 1]).map(function (j) { var g = (s.groups || [])[j] || { title: '', bullets: [] }; return '<div>' + fld((L === 'matrix' ? 'Blok ' : 'Tomon ') + (j + 1), '<input class="inp" data-g="' + j + '" data-k="title" value="' + esc(g.title) + '">') + '<textarea class="inp" data-g="' + j + '" data-k="bullets" aria-label="' + T('Bandlar') + '">' + esc((g.bullets || []).join('\n')) + '</textarea></div>'; }).join('') + '</div>';
-  else if (L === 'table') h += fld('Jadval (har qator — bitta qator, ustunlar “ | ” bilan ajratiladi; birinchi qator — sarlavha)', '<textarea class="inp" data-tbl style="min-height:150px">' + esc(tableToText(s.table)) + '</textarea>');
-  else if (L === 'chart') h += fld('Grafik ma’lumoti (1-qator: “Belgilar: a, b, c”; keyingi qatorlar: “Nomi: 1, 2, 3”)', '<textarea class="inp" data-chart style="min-height:130px">' + esc(chartToText(s.chart)) + '</textarea>') + fld('Grafik turi', '<select class="inp" data-ckind><option value="bar"' + ((s.chart || {}).kind !== 'line' ? ' selected' : '') + '>' + T('Ustunli') + '</option><option value="line"' + ((s.chart || {}).kind === 'line' ? ' selected' : '') + '>' + T('Chiziqli') + '</option></select>');
-  else if (L === 'steps' || L === 'timeline' || L === 'map') h += '<div class="sx-2">' + (s.steps || []).map(function (q, j) { return '<div>' + fld((L === 'timeline' ? 'Sana / davr ' : L === 'map' ? 'Tugun ' : 'Bosqich ') + (j + 1), '<input class="inp" data-st="' + j + '" data-k="title" value="' + esc(q.title) + '">') + '<textarea class="inp" data-st="' + j + '" data-k="text" aria-label="' + T('Izoh') + '">' + esc(q.text) + '</textarea></div>'; }).join('') + '</div>';
-  else if (L !== 'cover') h += fld('Tezislar (har qator — bitta band, “Sarlavha: tushuntirish” ko’rinishida)', '<textarea class="inp" data-bl style="min-height:130px">' + esc((s.bullets || []).join('\n')) + '</textarea>');
-  if (L === 'term') h += fld('Misol (o’ng panelda)', '<textarea class="inp" data-f="example" maxlength="500" style="min-height:90px">' + esc(s.example || '') + '</textarea>');
-  if (mid) {
-    var opts = Object.keys(LNAMES).map(function (k) { return '<option value="' + k + '"' + (k === L ? ' selected' : '') + '>' + T(LNAMES[k]) + '</option>'; }).join('');
-    h += fld('Slayd ko’rinishi', '<select class="inp" data-a="layout">' + opts + '</select>');
-    if (eff !== L) h += '<p class="sx-hint">' + T('Bu ko’rinish uchun ma’lumot yetarli emas — hozircha oddiy ko’rinish ishlatilmoqda.') + '</p>';
-  }
-  if (L !== 'agenda' && L !== 'takeaway') {
-    var im = s.image && s.image.url, uses = { cover: 1, concept: 1, image: 1 }[eff];
-    h += '<div class="sx-f"><span>' + T('Rasm') + '</span><div class="sx-img">' + (im ? '<img src="' + esc(rsv(im)) + '" alt="" referrerpolicy="no-referrer">' : '<div class="sx-noimg">🖼️</div>') + '<div class="sx-acts"><button type="button" class="sx-mini" data-a="pick">' + T(im ? 'Almashtirish' : '+ Rasm qo’shish') + '</button>' + (im ? '<button type="button" class="sx-mini red" data-a="noimg">' + T('Olib tashlash') + '</button>' : '') + '</div>' + (im ? '<small>' + esc((s.image.title || '') + (s.image.license ? ' · ' + s.image.license : '')) + '</small>' : '') + '</div>' + (!uses ? '<p class="sx-hint">' + T('Bu ko’rinishda rasm ko’rsatilmaydi (diagramma ishlatiladi).') + '</p>' : '') + '</div>';
-  }
-  h += fld('Ma’ruzachi uchun matn (slaydda ko’rinmaydi)', '<textarea class="inp" data-f="notes" style="min-height:90px">' + esc(s.notes || '') + '</textarea>');
-  h += '<div class="sx-acts"><button type="button" class="sx-mini" data-a="up"' + (i < 3 ? ' disabled' : '') + '>↑ ' + T('Oldinga') + '</button><button type="button" class="sx-mini" data-a="down"' + (i < 2 || i >= n - 1 ? ' disabled' : '') + '>↓ ' + T('Keyinga') + '</button><button type="button" class="sx-mini" data-a="add">+ ' + T('Slayd qo’shish') + '</button><button type="button" class="sx-mini" data-a="dup">⧉ ' + T('Slayd nusxasi') + '</button><button type="button" class="sx-mini red" data-a="del"' + (i === 0 || n <= 4 ? ' disabled' : '') + '>🗑 ' + T('O’chirish') + '</button></div>';
-  $('#sx-panel').innerHTML = h;
+  /* Pastdagi qo'lda kiritish maydonlari olib tashlandi: matn to'g'ridan-to'g'ri slaydda (PowerPoint kabi) tahrirlanadi. */
+  var s = S.deck.slides[S.cur], i = S.cur, n = S.deck.slides.length;
+  $('#sx-panel').innerHTML = '<div class="sx-acts"><button type="button" class="sx-mini" data-a="up"' + (i < 3 ? ' disabled' : '') + '>↑ ' + T('Oldinga') + '</button><button type="button" class="sx-mini" data-a="down"' + (i < 2 || i >= n - 1 ? ' disabled' : '') + '>↓ ' + T('Keyinga') + '</button><button type="button" class="sx-mini" data-a="add">+ ' + T('Slayd qo’shish') + '</button><button type="button" class="sx-mini" data-a="dup">⧉ ' + T('Slayd nusxasi') + '</button>' + (s.objs && s.layout ? '<button type="button" class="sx-mini" data-a="auto">↺ ' + T('Maketga qaytish') + '</button>' : '') + '<button type="button" class="sx-mini red" data-a="del"' + (i === 0 || n <= 4 ? ' disabled' : '') + '>🗑 ' + T('O’chirish') + '</button></div>';
 }
 function paintSrcs() {
   var src = S.deck.sources || [], box = $('#sx-srcs');
@@ -1524,10 +1544,11 @@ async function makePptx() {
     if (i === d.slides.length - 1 && (d.sources || []).length) notes.push('Manbalar:\n' + d.sources.map(function (x) { return '- ' + (x.title || '') + ' ' + x.url; }).join('\n'));
     notes = notes.filter(Boolean).join('\n\n'); if (notes) sl.addNotes(notes);
   });
-  return pptx.write({ outputType: 'blob' });
+  var buf = await pptx.write({ outputType: 'arraybuffer' });
+  return new Blob([buf], { type: PPTX_MIME });
 }
 function fileName() { return (S.deck.title || 'taqdimot').replace(/[\\/:*?"<>|]/g, '-').slice(0, 80) + '.pptx'; }
-function saveBlob(blob) { var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = fileName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1500); }
+function saveBlob(blob) { var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = fileName(); a.rel = 'noopener'; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1500); }
 var PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
 function shareBlob(blob) {
   /* Muhim: bu funksiya bosishdan keyin await'siz, darhol chaqirilishi kerak (brauzer "foydalanuvchi bosdi" belgisini tez o'chiradi). */
