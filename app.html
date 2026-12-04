@@ -1267,7 +1267,7 @@ var MT={
 quiz:{n:'Viktorina',e:'⚡',g:'#4B6BFF,#6F8BFF',t:'qs',min:3,k:'solo',tm:'10–15 daq',s:'Tezkor savollar',d:'Savollarga tez javob bering: tezroq javob — ko’proq ball.',bg:'#E6EBFF',fg:'#3149D6'},
 team:{n:'Jamoaviy jang',e:'🛡️',g:'#FF6F61,#FF9A6B',t:'qs',min:4,k:'team',tm:'20–25 daq',s:'Telefonlarda jamoalar poygasi',d:'Ishtirokchilar telefondan qo’shilib, jamoalarga bo’linadi. To’g’ri javob faqat bir jamoadoshda bor — gaplashib toping. Xato variant bosilsa jamoa 0 ga tushadi. Marraga birinchi yetgan jamoa yutadi.',bg:'#FFE1DD',fg:'#B8362B'},
 memory:{n:'Xotira kartalari',e:'🧠',g:'#27C99A,#59E0B6',t:'pairs',min:3,k:'solo',tm:'8–10 daq',s:'Juftlarni top',d:'Atama va ta’rifni juftlab, kartalarni ochib toping.',bg:'#DDF7EE',fg:'#0F7A5A'},
-mill:{n:'Kim millioner',e:'💰',g:'#F2A516,#FFC53D',t:'qs',min:4,k:'solo',tm:'15–20 daq',s:'Yordam bilan',d:'Savollar ketma-ket, xato qilsangiz test to’xtaydi. 50:50 yordami bor.',bg:'#FFF0C9',fg:'#8A5B00'},
+mill:{n:'Millionerlar ligasi',e:'💰',g:'#F2A516,#FFC53D',t:'qs',min:4,k:'team',tm:'15–20 daq',s:'Quiz + oltin actioni',d:'Sinf kod bilan qo‘shiladi. Har to‘g‘ri javob oltin beradi; bosqichlar orasida "Oltinlarni tut" actioni o‘ynaladi. Reyting va kategoriya har bosqichda yangilanadi.',bg:'#FFF0C9',fg:'#8A5B00'},
 live:{n:'Jonli viktorina',e:'🔴',g:'#FF3B5C,#FF8A5B',t:'qs',min:3,k:'team',tm:'20–40 daq',s:'Kahoot uslubida',d:'Ustoz ekranni proyektorda ko’rsatadi, hamma telefonda javob beradi: ma’lumot, turli topshiriqlar, jamoalar va har bir ishtirokchining natijasi.',bg:'#FFE1E6',fg:'#B81E3A'},
 class:{n:'Interaktiv dars',e:'📺',g:'#1AA9CC,#4B6BFF',t:'qs',min:3,k:'team',tm:'20–40 daq',s:'Proyektorda dars',d:'Ustoz ekranni proyektorda ko’rsatadi, hamma telefonda javob beradi: ma’lumot, turli topshiriqlar, jamoalar va har bir ishtirokchining natijasi.',bg:'#DDF4FF',fg:'#0B6C8F'},
 mystery:{n:'Sirli kartalar',e:MYI,g:'#8A63F5,#E94F9A',t:'qs',min:4,k:'team',tm:'20–30 daq',s:'Proyektorda, guruhlar bilan',d:'Savollar kartalar ortiga yashiriladi: sovg’a, shartli va minus kartalar ham uchraydi. Ustoz proyektorda guruhlar ballini boshqaradi.',bg:'#F6E4FF',fg:'#7A2DB5'},
@@ -1277,9 +1277,9 @@ wheel:{n:'Omad barabani',e:'🎡',g:'#7A4DFF,#FF5D73',t:'wh',min:1,k:'team',tm:'
   cross:{n:'Krossvord',e:'🧩',g:'#8A63F5,#AE8BFF',t:'cw',min:1,k:'solo',tm:'10–25 daq',s:'Yashirin so’zni oching',d:'Ta’riflarga qarab atamalarni topib, katakchalarni to’ldiring. Sariq kataklardan yashirin so’z yig’iladi. Qo’lda yoki AI bilan (fayldan) tuziladi, Word’ga yuklab olinadi.',bg:'#EDE6FF',fg:'#5B38C7'}};
 MT.mystery.txt=1;MT.live.txt=1;MT.class=MT.live;
 var MORD=['quiz','team','memory','mill','live','league','debate','wheel','mystery','cross'];
-function hostM(m){return m==='team'||m==='live'||m==='class'||m==='league'||m==='debate'||m==='wheel'||m==='cross'}
-function hostLbl(m){return m==='team'?'Poygani boshlash':m==='live'?'Jonli o’tkazish':m==='class'?'Jonli o’tkazish':m==='league'?'Turnir o’tkazish':m==='debate'?'Munozarani boshlash':m==='wheel'?'Barabanni boshlash':m==='cross'?'Krossvordni boshlash':'Boshlash'}
-function hostGo(l,k){if(k!=='team'&&window.TeamRace&&window.TeamRace.active()){window.TeamRace.open();return}if(k==='team'){if(window.TeamRace)window.TeamRace.host(l);else say('Jamoaviy jang yuklanmadi — sahifani yangilang');return}if(k==='wheel'){if(window.Wheel)window.Wheel.host(l);else say('Baraban yuklanmadi — sahifani yangilang');return}if(k==='cross'){if(window.Crossword)window.Crossword.host(l);else say('Krossvord yuklanmadi — sahifani yangilang');return}if(k==='debate'){if(window.Debate)window.Debate.host(l);else say('Munozara yuklanmadi — sahifani yangilang');return}if(k==='league'){if(window.League)window.League.host(l);else say('Chempionlar ligasi yuklanmadi — sahifani yangilang')}else if(window.LiveQuiz)window.LiveQuiz.host(l,(k==='class'||k==='live')?{mode:'class'}:undefined)}
+function hostM(m){return m==='team'||m==='live'||m==='class'||m==='mill'||m==='league'||m==='debate'||m==='wheel'||m==='cross'}
+function hostLbl(m){return m==='mill'?'Millionerlar ligasini boshlash':m==='team'?'Poygani boshlash':m==='live'?'Jonli o’tkazish':m==='class'?'Jonli o’tkazish':m==='league'?'Turnir o’tkazish':m==='debate'?'Munozarani boshlash':m==='wheel'?'Barabanni boshlash':m==='cross'?'Krossvordni boshlash':'Boshlash'}
+function hostGo(l,k){if(k==='mill'){if(window.Millionaire)window.Millionaire.host(l);else say('Millionerlar ligasi yuklanmadi — sahifani yangilang');return}if(k!=='team'&&window.TeamRace&&window.TeamRace.active()){window.TeamRace.open();return}if(k==='team'){if(window.TeamRace)window.TeamRace.host(l);else say('Jamoaviy jang yuklanmadi — sahifani yangilang');return}if(k==='wheel'){if(window.Wheel)window.Wheel.host(l);else say('Baraban yuklanmadi — sahifani yangilang');return}if(k==='cross'){if(window.Crossword)window.Crossword.host(l);else say('Krossvord yuklanmadi — sahifani yangilang');return}if(k==='debate'){if(window.Debate)window.Debate.host(l);else say('Munozara yuklanmadi — sahifani yangilang');return}if(k==='league'){if(window.League)window.League.host(l);else say('Chempionlar ligasi yuklanmadi — sahifani yangilang')}else if(window.LiveQuiz)window.LiveQuiz.host(l,(k==='class'||k==='live')?{mode:'class'}:undefined)}
 var PR=[100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
 
 function Q(q,a,c){return{q:q,a:a,c:c}}
@@ -2004,7 +2004,7 @@ function cloudPush(l){if(!sbc())return Promise.resolve();return cuid().then(func
   function once(){var row=rowOf(l,uid),q=l.cid?sbc().from('shared_lessons').update(row).eq('id',l.cid).select('id').maybeSingle():sbc().from('shared_lessons').insert(row).select('id').single();
     return q.then(function(r){if(r.error){if(r.error.code==='23505'&&tries++<6){l.code=gen();return once()}throw r.error}if(r.data&&r.data.id&&l.cid!==r.data.id){l.cid=r.data.id;saveD()}})}
   return once()}).catch(cloudWarn)}
-window.IDApp=window.IDApp||{};window.IDApp.saveLesson=function(l,isNew,quiet){if(isNew){l.id='u'+Date.now();l.code=gen();l.cls=l.cls||'Sinf';l.created=Date.now();D.lessons.unshift(l)}try{saveD();cloudPush(l)}catch(e){console.warn(e)}if(!quiet){try{renderAll()}catch(e){console.warn('renderAll:',e)}}};window.IDApp.share=function(l){shareL(l,true)};
+window.IDApp=window.IDApp||{};window.IDApp.say=say;window.IDApp.saveLesson=function(l,isNew,quiet){if(isNew){l.id='u'+Date.now();l.code=gen();l.cls=l.cls||'Sinf';l.created=Date.now();D.lessons.unshift(l)}try{saveD();cloudPush(l)}catch(e){console.warn(e)}if(!quiet){try{renderAll()}catch(e){console.warn('renderAll:',e)}}};window.IDApp.share=function(l){shareL(l,true)};
 function cloudDel(cid){if(!sbc())return;cuid().then(function(uid){if(uid)return sbc().from('shared_lessons').delete().eq('id',cid)}).catch(cloudWarn)}
 function cloudPull(){return cuid().then(function(uid){if(!uid)return;
   return sbc().from('shared_lessons').select('*').eq('owner_id',uid).order('created_at',{ascending:false}).limit(500).then(function(r){
@@ -2036,6 +2036,7 @@ window.confetti=function(x,y,n){if(matchMedia('(prefers-reduced-motion: reduce)'
 <script src="/ai-test.js?v=9"></script>
 <script src="/qrcode.js"></script>
 <script src="/live.js?v=9"></script>
+<script src="/millionaire.js?v=1"></script>
 <script src="/league.js?v=8"></script>
 <script src="/race.js?v=1"></script>
 <script src="/wheel.js?v=2"></script>
