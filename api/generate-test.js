@@ -115,10 +115,10 @@ module.exports = async (req, res) => {
     res.setHeader('Retry-After', String(retryAfter));
     logEvent('ai_test_quota_blocked', { reason: clean(quota.reason, 32), retryAfter });
     const messages = {
-      user_daily: `Bugun AI orqali ${USER_DAILY_LIMIT} ta test yaratish limiti tugadi. Ertaga yana urinib ko’ring.`,
+      user_daily: `Bugun AI orqali ${USER_DAILY_LIMIT} ta test tuzish limiti tugadi. Ertaga yana urinib ko’ring.`,
       user_cooldown: `Juda tez so’rov yuborildi. ${retryAfter} soniyadan keyin qayta urinib ko’ring.`,
       global_minute: `AI xizmati hozir band. ${retryAfter} soniyadan keyin qayta urinib ko’ring.`,
-      global_daily: 'Bugun AI test yaratish umumiy limiti tugadi. Ertaga yana urinib ko’ring.'
+      global_daily: 'Bugun AI test tuzish umumiy limiti tugadi. Ertaga yana urinib ko’ring.'
     };
     return res.status(429).json({ error: messages[quota.reason] || 'AI so’rov limiti tugadi. Keyinroq qayta urinib ko’ring.', retryAfter });
   }

@@ -249,7 +249,7 @@ module.exports = async function handler(req, res) {
   if (!process.env.GEMINI_SLIDES_API_KEY && !process.env.GROQ_API_KEY) return send(res, 503, { error: 'Slayd AI kalitlari sozlanmagan.' });
 
   const now = Date.now(), previous = lastCall.get(user.id) || 0;
-  if (now - previous < 12000) return send(res, 429, { error: 'Yangi taqdimot yaratishdan oldin biroz kuting.', retryAfter: Math.ceil((12000 - now + previous) / 1000) });
+  if (now - previous < 12000) return send(res, 429, { error: 'Yangi taqdimot tayyorlashdan oldin biroz kuting.', retryAfter: Math.ceil((12000 - now + previous) / 1000) });
   lastCall.set(user.id, now);
   if (lastCall.size > 2000) for (const [k, v] of lastCall) if (now - v > 60000) lastCall.delete(k);
 
@@ -279,7 +279,7 @@ module.exports = async function handler(req, res) {
     if (!data) {
       lastCall.delete(user.id);
       const why = lastStatus === 429 ? ' AI kvotasi vaqtincha tugagan.' : lastStatus ? ' API statusi: ' + lastStatus + (lastMsg ? ' — ' + lastMsg : '') + '.' : ' AI javob bermadi yoki vaqt tugadi.';
-      return send(res, 502, { error: 'Taqdimot yaratilmay qoldi.' + why + " Internetdan izlashni o'chirib, qayta urinib ko'ring.", retryAfter: 5 });
+      return send(res, 502, { error: 'Taqdimot tayyorlanmay qoldi.' + why + " Internetdan izlashni o'chirib, qayta urinib ko'ring.", retryAfter: 5 });
     }
     const slides = normalize(data, count, topic);
     const seen = new Set(), sources = [];
