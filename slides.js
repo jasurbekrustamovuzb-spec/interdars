@@ -21,7 +21,8 @@ var THEMES = {
   bahor: { n: 'Bahor', bg: 'F3FAEF', ink: '1B3A26', dk: '1F7A45', acc: '4CC074', acc2: 'F4B400', soft: 'DCF1D5', lt: 'B7E6BF', tc: '1F7A45', onacc: '0B2E1A', cv: 'light', hf: 'Georgia', bf: 'Calibri', mot: ['leaf', 'hills', 'dots'] },
   shirin: { n: 'Shirin', bg: 'FFF3EA', ink: '4A2A22', dk: 'D9532A', acc: 'FF8A5B', acc2: '2EC4B6', soft: 'FFE0CF', lt: 'FFC2A6', tc: 'C2410C', onacc: '3A1D14', cv: 'center', hf: 'Century Gothic', bf: 'Calibri', mot: ['burst', 'tri', 'slash'] },
   binafsha: { n: 'Binafsha', bg: 'F6F3FF', ink: '2E2354', dk: '6D4FD8', acc: '9B7BFF', acc2: 'FF6FAE', soft: 'E7E0FF', lt: 'CFC3FF', tc: '5B3FC4', onacc: 'FFFFFF', cv: 'light', hf: 'Cambria', bf: 'Calibri', mot: ['rings', 'plus', 'blob'] },
-  asal: { n: 'Asal', bg: 'FFF9E8', ink: '33280F', dk: 'B45309', acc: 'F5A524', acc2: '2563EB', soft: 'FDEEC0', lt: 'FDE08A', tc: 'B45309', onacc: '33280F', cv: 'center', hf: 'Palatino Linotype', bf: 'Calibri', mot: ['hills', 'tri', 'squig'] }
+  asal: { n: 'Asal', bg: 'FFF9E8', ink: '33280F', dk: 'B45309', acc: 'F5A524', acc2: '2563EB', soft: 'FDEEC0', lt: 'FDE08A', tc: 'B45309', onacc: '33280F', cv: 'center', hf: 'Palatino Linotype', bf: 'Calibri', mot: ['hills', 'tri', 'squig'] },
+  maktab: { n: 'Rangli sinf', bg: 'F6F5F1', ink: '2B2A33', dk: '6E58B8', acc: 'F1922E', acc2: '86C9CF', soft: 'E3F1F2', lt: 'F6D58A', tc: 'C8661A', ttl: 'F1922E', onacc: '2B2A33', cv: 'cute', fr: 1, hf: 'Trebuchet MS', bf: 'Calibri', mot: ['dots', 'squig', 'plus'] }
 };
 var LEGACY = { okean: 'akademik', qum: 'asal', tun: 'binafsha', orman: 'bahor', jurnal: 'shirin', neon: 'binafsha', tabiat: 'bahor', quyosh: 'asal' };
 function th(d) { var dd = d || S.deck || {}, k = dd.theme || S.theme; k = LEGACY[k] || k; var b = THEMES[k] || THEMES.akademik; if (!dd.hf && !dd.bf) return b; var o = {}, x; for (x in b) o[x] = b[x]; if (dd.hf) o.hf = dd.hf; if (dd.bf) o.bf = dd.bf; return o; }
@@ -225,7 +226,7 @@ function convertLayout(s, L) {
 function buildScene(s, t, idx) {
   var L = effLayout(s), ops = [], i2 = (idx || 0) % 2, W = 'FFFFFF', lh = 1.0, ph = hasPh(s) ? s.image.url : '';
   var darkBg = (L === 'cover' && !t.cv) || L === 'takeaway', bg = darkBg ? t.dk : t.bg, ink = t.ink, tc = t.tc, onacc = t.onacc || W;
-  var soft2 = mix(W, t.dk, .22), title = s.title || '', lead = s.lead || '';
+  var soft2 = mix(W, t.dk, .22), title = s.title || '', lead = s.lead || '', tcol = t.ttl || ink;
   CINK = ink;
   function R(x, y, w, h, c, o) { ops.push({ k: 'r', x: x, y: y, w: w, h: h, c: c, a: o && o.a != null ? o.a : 1, r: (o && o.r) || 0 }); }
   function E(x, y, w, h, c, o) { ops.push({ k: 'e', x: x, y: y, w: w, h: h, c: c, a: o && o.a != null ? o.a : 1 }); }
@@ -245,7 +246,19 @@ function buildScene(s, t, idx) {
     if (full) { w = SW; y = SH - h * .98; }
     V(m, x, y, w, h, c, { c2: o.c2, a: full ? Math.min(o.a == null ? 1 : o.a, .4) : o.a, seed: o.seed, fl: FLP[pos] });
   }
-  function deco() {
+  function RT(x, y, w, h, c, rot, o) { ops.push({ k: 'r', x: x, y: y, w: w, h: h, c: c, a: o && o.a != null ? o.a : 1, r: (o && o.r) || 0, rot: rot || 0 }); }
+  function tape(x, y, w, rot, c) {
+    RT(x, y, w, .42, c, rot, { a: .92, r: .04 });
+    var n = Math.max(3, Math.round(w / .34)), st = w / n, ra = rot * Math.PI / 180, cx = x + w / 2, cy = y + .21;
+    for (var q = 0; q < n; q++) { var d = (q - (n - 1) / 2) * st; E(cx + d * Math.cos(ra) - .06, cy + d * Math.sin(ra) - .06, .12, .12, 'FFFFFF', { a: .85 }); }
+  }
+  function deco(nt) {
+    if (t.fr) {
+      var tcl = [t.acc2, t.dk, t.acc][v3];
+      if (!nt) tape(11.7, .5, 1.7, v3 === 1 ? -9 : 9, tcl);
+      put(mt[1], 'BR', .75, t.acc2, { a: .55, off: .25 }); put(mt[0], 'BL', .6, t.dk, { a: .3, off: .25 });
+      return;
+    }
     var A = mt[0], B = mt[1], Cc = mt[2], big = { rings: .24, blob: .2, leaf: .3, burst: .2 }[A] || .22;
     if (v3 === 0) { put(A, 'TR', 1, t.acc2, { c2: t.acc, a: big, off: .5 }); put(B, 'BL', 1, t.acc, { c2: t.lt, a: .55 }); put(Cc, 'BR', .8, t.acc, { a: .35 }); }
     else if (v3 === 1) { put(A, 'BL', 1, t.acc, { c2: t.acc2, a: big, off: .5 }); put(B, 'TR', 1, t.acc2, { c2: t.lt, a: .55 }); put(Cc, 'BR', .8, t.acc2, { a: .35 }); }
@@ -264,7 +277,7 @@ function buildScene(s, t, idx) {
       TX(cx + tx, cy + .2, tw, ch - .4, mk(q, pt0), { va: 'm' });
     });
   }
-  function head(w) { return FT(.9, .55, w || 10.6, 1.05, 34, 24, HD(title, ink)); }
+  function head(w) { return FT(.9, .55, w || 10.6, 1.05, 34, 24, HD(title, tcol)); }
   function flow(items, x, y, w, h, max, min, col, tcol, bar) {
     var tw = w - .32, gap = .24, list = items.map(splitTerm).filter(function (q) { return q.t || q.h; });
     if (!list.length) return;
@@ -273,7 +286,7 @@ function buildScene(s, t, idx) {
     for (; ;) { hs = list.map(function (q) { return tH(mk(q, pt), tw, lh, t); }); tot = hs.reduce(function (a, b) { return a + b; }, 0) + gap * (list.length - 1); if (tot <= h || pt <= min) break; pt -= .5; }
     if (tot < h) gap += Math.min(.3, (h - tot) / Math.max(1, list.length));
     var yy = y;
-    list.forEach(function (q, j) { R(x, yy + .05, .09, Math.max(.3, hs[j] - .1), bar || t.acc, { r: .045 }); TX(x + .32, yy, tw, hs[j] + .02, mk(q, pt)); yy += hs[j] + gap; });
+    list.forEach(function (q, j) { TX(x, yy, tw + .32, hs[j] + .02, mk(q, pt)); yy += hs[j] + gap; });
   }
   var items = (s.bullets && s.bullets.length) ? s.bullets : pts(s);
 
@@ -284,37 +297,52 @@ function buildScene(s, t, idx) {
       put('dots', 'BR', 1.1, t.acc2, { a: .7 });
       if (ph) {
         IM(8.5, 1.0, 4.0, 5.3, ph, { sh: 'arch' });
-        FT(.9, 1.3, 7.0, 3.5, 50, 28, HD(title, ink), { va: 'b' }); V('squig', .9, 4.95, 2.3, 1.0, t.acc, {}); FT(.9, 5.85, 6.8, 1.3, 20, 15, BD(lead, mut));
+        FT(.9, 1.3, 7.0, 3.5, 50, 28, HD(title, tcol), { va: 'b' }); V('squig', .9, 4.95, 2.3, 1.0, t.acc, {}); FT(.9, 5.85, 6.8, 1.3, 20, 15, BD(lead, mut));
       } else {
-        FT(.9, 1.3, 8.4, 3.5, 54, 28, HD(title, ink), { va: 'b' }); V('squig', .9, 4.95, 2.3, 1.0, t.acc, {}); FT(.9, 5.85, 7.8, 1.3, 20, 15, BD(lead, mut));
+        FT(.9, 1.3, 8.4, 3.5, 54, 28, HD(title, tcol), { va: 'b' }); V('squig', .9, 4.95, 2.3, 1.0, t.acc, {}); FT(.9, 5.85, 7.8, 1.3, 20, 15, BD(lead, mut));
+      }
+    } else if (t.cv === 'cute') {
+      var pcl = [t.dk, t.acc, t.lt, t.acc2], gp = (SW - 1.1) / 9, mu2 = mix(ink, t.bg, .35);
+      LN(.3, .32, SW - .3, .32, mu2, 1.5);
+      for (var bi = 0; bi < 9; bi++) ops.push({ k: 'g', sh: 'triangle', x: .55 + bi * gp, y: .34, w: gp * .78, h: .95, c: pcl[bi % 4], a: 1, rot: 180 });
+      if (ph) {
+        E(8.45, 1.75, 4.5, 4.5, t.acc2); IM(8.7, 2.0, 4.0, 4.0, ph, { sh: 'circle' }); tape(9.7, 1.7, 1.9, -8, t.acc);
+        TX(.9, 1.85, 7.2, .5, [P('MAVZU:', { b: 1, f: 'h', pt: 22, c: t.dk })]);
+        FT(.9, 2.35, 7.2, 2.9, 50, 26, HD(title, tcol), { va: 'm' });
+        FT(.9, 5.65, 7.0, 1.2, 20, 15, BD(lead, mu2));
+      } else {
+        tape(.8, 1.75, 1.9, -10, t.acc2); tape(10.7, 5.55, 1.9, 8, t.dk);
+        TX(1.8, 1.8, 9.7, .5, [P('MAVZU:', { b: 1, f: 'h', pt: 22, c: t.dk })], { al: 'c' });
+        FT(1.8, 2.3, 9.7, 2.9, 54, 28, HD(title, tcol), { va: 'm', al: 'c' });
+        FT(2.4, 5.6, 8.5, 1.3, 20, 15, BD(lead, mu2), { al: 'c' });
       }
     } else if (t.cv === 'block') {
       R(0, 0, 8.7, SH, t.dk); R(8.7, 0, SW - 8.7, SH, t.soft);
       E(6.9, -1.3, 3.6, 3.6, t.acc, { a: .9 }); E(-1.0, 5.7, 2.9, 2.9, t.acc2, { a: .85 });
       if (ph) { IM(9.2, 1.0, 3.5, 5.5, ph, { sh: 'arch' }); }
       else { E(9.5, 1.2, 3.0, 3.0, t.acc); E(10.9, 4.1, 2.0, 2.0, t.acc2); E(9.4, 5.6, 1.1, 1.1, t.lt); }
-      FT(.9, 1.6, 7.0, 3.2, 50, 28, HD(title, W), { va: 'b' }); R(.9, 5.0, 1.2, .14, t.acc2, { r: .07 });
+      FT(.9, 1.6, 7.0, 3.2, 50, 28, HD(title, W), { va: 'b' });
       FT(.9, 5.3, 6.8, 1.6, 20, 15, BD(lead, mix(W, t.dk, .25)));
     } else if (t.cv === 'center') {
-      R(0, 0, SW, .5, t.acc); R(0, .5, SW, .12, t.acc2);
+      R(0, 0, SW, .5, t.acc); 
       put(mt[0], 'BL', 1.1, t.acc, { c2: t.lt, a: .3, off: .4 }); put(mt[1], 'TR', 1.0, t.acc2, { c2: t.lt, a: .5 });
       if (ph) {
         IM(8.5, 1.35, 4.0, 5.0, ph, { sh: 'arch' });
-        FT(.9, 1.5, 7.0, 3.3, 50, 28, HD(title, ink), { va: 'b' }); R(.9, 5.0, 1.2, .14, t.acc, { r: .07 });
+        FT(.9, 1.5, 7.0, 3.3, 50, 28, HD(title, tcol), { va: 'b' });
         FT(.9, 5.3, 6.6, 1.5, 20, 15, BD(lead, mut));
       } else {
-        FT(1.8, 1.7, 9.7, 3.0, 52, 28, HD(title, ink), { va: 'b', al: 'c' }); R(6.17, 4.95, 1.0, .14, t.acc, { r: .07 });
+        FT(1.8, 1.7, 9.7, 3.0, 52, 28, HD(title, tcol), { va: 'b', al: 'c' });
         FT(2.4, 5.3, 8.5, 1.5, 20, 15, BD(lead, mut), { al: 'c' });
       }
     } else {
-      R(0, 0, .5, SH, t.acc); R(.5, 0, .16, SH, t.acc2);
+      R(0, 0, .5, SH, t.acc);
       put(mt[0], 'TR', 1.25, t.acc, { c2: t.lt, a: .35, off: .3 }); put(mt[1], 'BR', .9, t.acc2, { c2: t.lt, a: .45 });
       if (ph) {
         IM(8.4, .95, 4.2, 5.6, ph, { sh: 'arch' });
-        FT(1.3, 1.4, 6.4, 3.4, 48, 26, HD(title, ink), { va: 'b' }); R(1.3, 5.0, 1.3, .14, t.acc, { r: .07 });
+        FT(1.3, 1.4, 6.4, 3.4, 48, 26, HD(title, tcol), { va: 'b' });
         FT(1.3, 5.3, 6.0, 1.5, 20, 15, BD(lead, mut));
       } else {
-        FT(1.3, 1.4, 8.2, 3.4, 52, 28, HD(title, ink), { va: 'b' }); R(1.3, 5.0, 1.3, .14, t.acc, { r: .07 });
+        FT(1.3, 1.4, 8.2, 3.4, 52, 28, HD(title, tcol), { va: 'b' });
         FT(1.3, 5.3, 7.6, 1.5, 20, 15, BD(lead, mut));
       }
     }
@@ -337,31 +365,34 @@ function buildScene(s, t, idx) {
     }
   } else if (L === 'agenda') {
     deco();
-    FT(.9, .6, 9, 1.2, 50, 30, HD(title || 'Reja', ink)); R(.9, 1.85, 1.2, .14, t.acc, { r: .07 });
+    FT(.9, .6, 9, 1.2, 50, 30, HD(title || 'Reja', tcol));
     var ag = (s.bullets || []).slice(0, 4), an = ag.length, ac = an > 3 ? 2 : 1, ar = Math.ceil(an / ac);
-    cards(ag, .9, 2.4, ac === 1 ? 9.4 : 11.5, Math.min(4.5, ar * 1.45 + (ar - 1) * .28), ac, 26, 1.45);
+    if (t.fr && ph) {
+      cards(ag, .9, 2.3, 7.4, 4.65, 1, 24, 1.45);
+      RT(8.6, 2.1, 3.9, 4.7, t.dk, 3, { a: .9, r: .3 }); IM(8.75, 2.0, 3.7, 4.6, ph, { sh: 'round' }); tape(9.6, 1.75, 1.7, -6, t.acc2);
+    } else cards(ag, .9, 2.4, ac === 1 ? 9.4 : 11.5, Math.min(4.5, ar * 1.45 + (ar - 1) * .28), ac, 26, 1.45);
   } else if (L === 'term') {
     var ex = (s.example || '').trim();
     if (ex) {
       deco();
       FT(.9, .6, 6.9, 1.3, 46, 28, HD(title, tc));
-      R(.9, 1.95, .9, .12, t.acc);
+     
       FT(.9, 2.2, 6.9, 2.35, 22, 15, BD(lead, ink, 'h'));
       flow(items, .9, 4.75, 6.9, 2.15, 18, 12.5, ink, tc);
       R(8.35, .75, 4.25, 6.0, t.dk, { r: .3 }); E(11.45, 5.15, 2.1, 2.1, t.acc, { a: .95 });
       TX(8.8, 1.2, 3.4, .45, [P('MISOL', { b: 1, pt: 14, c: t.lt })]);
       FT(8.8, 1.8, 3.4, 4.2, 22, 13.5, BD(ex, W));
     } else {
-      deco(); head(); R(.9, 1.75, .9, .12, t.acc);
+      deco(); head();
       FT(.9, 2.05, 11.2, 1.7, 24, 16, BD(lead, ink, 'h'));
       flow(items, .9, 3.95, 11.2, 2.95, 20, 13, ink, tc);
     }
   } else if (L === 'stat') {
-    deco();
+    deco(1);
     E(.9, 1.35, 4.7, 4.7, t.acc); E(4.55, 4.85, 1.2, 1.2, t.acc2);
     FT(1.3, 2.25, 3.9, 1.95, 96, 36, function (pt) { return [P(s.stat.value, { b: 1, f: 'h', pt: pt, c: onacc })]; }, { va: 'm', al: 'c' });
     FT(1.55, 4.2, 3.4, 1.1, 18, 12, BD(s.stat.label || '', onacc), { al: 'c' });
-    FT(6.3, .6, 6.0, 1.3, 34, 24, HD(title, ink));
+    FT(6.3, .6, 6.0, 1.3, 34, 24, HD(title, tcol));
     FT(6.3, 2.0, 6.0, 1.9, 20, 14, BD(lead, ink, 'h'));
     flow(items, 6.3, 4.05, 6.0, 2.85, 20, 12.5, ink, tc);
   } else if (L === 'comparison') {
@@ -391,12 +422,12 @@ function buildScene(s, t, idx) {
       }
     });
   } else if (L === 'map') {
-    deco(); FT(.9, .5, 11.3, .95, 32, 22, HD(title, ink));
+    deco(1); FT(.9, .5, 11.3, .95, 32, 22, HD(title, tcol));
     var nd = (s.steps || []).slice(0, 4), pos = [[.9, 1.7], [8.13, 1.7], [.9, 4.75], [8.13, 4.75]], nw = 4.3, nh = 2.15;
     nd.forEach(function (q, j) { LN(6.67, 4.05, pos[j][0] + nw / 2, pos[j][1] + nh / 2, j % 2 ? t.acc2 : t.acc, 3.5); });
     nd.forEach(function (q, j) {
       var x = pos[j][0], y = pos[j][1], c = j % 2 ? t.acc2 : t.acc;
-      R(x, y, nw, nh, t.soft, { r: .2 }); R(x, y, .14, nh, c, { r: .07 });
+      R(x, y, nw, nh, t.soft, { r: .2 });
       var f = fitP(function (pt) { return [P(q.title, { b: 1, f: 'h', pt: pt + 2, c: tc, gap: 3 }), P(q.text, { pt: pt, c: ink })]; }, nw - .65, nh - .35, 18, 11.5, lh, t);
       TX(x + .4, y + .17, nw - .65, nh - .3, f.paras, { va: 'm' });
     });
@@ -406,7 +437,7 @@ function buildScene(s, t, idx) {
     deco(); head(); if (lead) FT(.9, 1.6, 11.3, .8, 19, 14, BD(lead, ink));
     var cols = [t.acc, t.dk, t.dk, t.acc2], qx = [.9, 6.75, .9, 6.75], qy = [2.55, 2.55, 4.78, 4.78];
     (s.groups || []).slice(0, 4).forEach(function (g, j) {
-      var fg = j === 0 ? onacc : W, txt = (g.bullets || []).join(' ');
+      var fg = (j === 0 || (j === 3 && t.fr)) ? onacc : W, txt = (g.bullets || []).join(' ');
       R(qx[j], qy[j], 5.65, 2.1, cols[j], { r: .2 });
       var f = fitP(function (pt) { return [P(g.title, { b: 1, f: 'h', pt: pt + 3, c: j === 1 || j === 2 ? t.lt : fg, gap: 4 }), P(txt, { pt: pt, c: fg })]; }, 5.1, 1.75, 19, 11.5, lh, t);
       TX(qx[j] + .3, qy[j] + .17, 5.1, 1.78, f.paras, { va: 'm' });
@@ -464,10 +495,10 @@ function buildScene(s, t, idx) {
     });
     if (cd.note) TX(8.2, 6.9, 4.0, .38, [P(cd.note, { i: 1, pt: 11, c: ink })], { va: 'm', al: 'r' });
   } else if (L === 'image') {
-    deco();
+    deco(1);
     V('blob', .2, .45, 7.0, 6.7, v3 % 2 ? t.acc2 : t.acc, { c2: t.lt, a: .9, seed: sd + 3 });
-    IM(.95, .95, 5.9, 5.6, ph, { sh: v3 === 1 ? 'arch' : 'round' });
-    FT(7.6, .8, 4.9, 2.3, 32, 20, HD(title, ink)); R(7.6, 3.2, .9, .14, t.acc, { r: .07 });
+    IM(.95, .95, 5.9, 5.6, ph, { sh: v3 === 1 ? 'arch' : 'round' }); if (t.fr) tape(2.7, .7, 1.8, -6, t.acc2);
+    FT(7.6, .8, 4.9, 2.3, 32, 20, HD(title, tcol));
     FT(7.6, 3.5, 4.9, 1.8, 18, 12.5, BD(lead, ink, 'h'));
     flow((s.bullets || []).slice(0, 2), 7.6, 5.25, 4.9, 1.65, 15, 12, ink, tc);
   } else if (L === 'takeaway') {
@@ -480,7 +511,6 @@ function buildScene(s, t, idx) {
     tk.forEach(function (q) { var f = fitP(function (pt) { return [P(q.h || '', { b: 1, f: 'h', pt: pt + 4, c: t.lt, gap: 6 }), P(q.t, { pt: pt, c: W })]; }, w3, 3.0, 20, 12, lh, t); tp = Math.min(tp, f.pt); });
     tk.forEach(function (q, j) {
       var x = .9 + j * (w3 + .45);
-      R(x, 3.45, .9, .14, j % 2 ? t.acc2 : t.acc);
       var pr = []; if (q.h) pr.push(P(q.h, { b: 1, f: 'h', pt: tp + 4, c: t.lt, gap: 6 })); pr.push(P(q.t, { pt: tp, c: W }));
       TX(x, 3.8, w3, 3.1, pr);
     });
@@ -488,18 +518,22 @@ function buildScene(s, t, idx) {
     if (ph) {
       deco();
       V('blob', 7.5, .5, 5.8, 6.6, v3 % 2 ? t.acc : t.acc2, { c2: t.lt, a: .9, seed: sd + 3 });
-      IM(7.95, 1.0, 4.4, 5.4, ph, { sh: v3 === 1 ? 'arch' : 'round' });
-      FT(.9, .55, 6.5, 1.3, 34, 24, HD(title, ink));
+      IM(7.95, 1.0, 4.4, 5.4, ph, { sh: v3 === 1 ? 'arch' : 'round' }); if (t.fr) tape(9.2, .78, 1.8, 6, t.acc2);
+      FT(.9, .55, 6.5, 1.3, 34, 24, HD(title, tcol));
       if (lead) FT(.9, 1.95, 6.5, 1.55, 20, 14, BD(lead, ink, 'h'));
       var yb = lead ? 3.65 : 2.1; flow(items, .9, yb, 6.5, 6.95 - yb, 20, 12.5, ink, tc);
     } else {
-      deco(); head(); R(.9, 1.7, 1.2, .14, t.acc, { r: .07 });
+      deco(); head();
       var cy0 = 2.05;
       if (lead) { FT(.9, 2.0, 11.3, 1.2, 22, 15, BD(lead, ink, 'h')); cy0 = 3.35; }
       var nn = items.length;
       if (v3 === 1 || nn < 2) flow(items, .9, cy0, 11.2, 6.95 - cy0, 22, 13, ink, tc);
       else cards(items, .9, cy0, 11.5, 6.95 - cy0, nn >= 4 ? 2 : (v3 === 0 ? Math.min(nn, 3) : 1), 20, 1.6);
     }
+  }
+  if (t.fr) {
+    var frc = L === 'takeaway' ? t.acc : [t.acc, t.acc2, t.dk][(idx || 0) % 3], fw = .24;
+    R(0, 0, SW, fw, frc); R(0, SH - fw, SW, fw, frc); R(0, 0, fw, SH, frc); R(SW - fw, 0, fw, SH, frc);
   }
   return { bg: bg, ops: ops, t: t };
 }
@@ -925,7 +959,8 @@ function toEnglish(q, deck) {
 }
 async function loadImages() {
   var deck = S.deck, gid = S.gid; if (!S.imgs || !deck) return;
-  var idx = []; deck.slides.forEach(function (s, i) { if ((s.layout === 'cover' || s.layout === 'concept' || s.layout === 'image') && !s.imageQuery && deck.topicEn) s.imageQuery = deck.topicEn; if ((s.layout === 'cover' || s.layout === 'concept' || s.layout === 'image') && s.imageQuery) idx.push(i); });
+  var fr = !!th(deck).fr, okL = function (s) { return s.layout === 'cover' || s.layout === 'concept' || s.layout === 'image' || (fr && s.layout === 'agenda'); };
+  var idx = []; deck.slides.forEach(function (s, i) { if (okL(s) && !s.imageQuery && deck.topicEn) s.imageQuery = deck.topicEn; if (okL(s) && s.imageQuery) idx.push(i); });
   if (idx.length > 8) { var pick = []; for (var k = 0; k < 8; k++) pick.push(idx[Math.round(k * (idx.length - 1) / 7)]); idx = pick; }
   var used = {}, q = idx.slice(), fails = 0, found = 0;
   S.imgBusy++; chip();
@@ -1357,6 +1392,18 @@ function remap(a, b) {
 function setTheme(k) {
   var d = S.deck, oldT = th(); if (d.theme === k) return; snap(); d.theme = k; remap(oldT, th()); S.blob = null;
   $$('#sx-ed .sx-td').forEach(function (p) { p.setAttribute('aria-pressed', p.dataset.t === k); }); paintAll(); touch();
+  if (th().fr) themeImgs();
+}
+/* Rangli sinf uslubida reja slaydi ham mavzuga mos rasm oladi (faqat rasmi yo'q bo'lsa) */
+async function themeImgs() {
+  var deck = S.deck; if (!S.imgs || !deck || !deck.topicEn) return;
+  var todo = deck.slides.filter(function (s) { return s.layout === 'agenda' && !s.objs && !hasPh(s); }); if (!todo.length) return;
+  try {
+    var got = await findImages([deck.topicEn]); if (S.deck !== deck || !got.length) return;
+    var used = deck.slides.map(function (x) { return x.image && x.image.url; }), c = got.filter(function (x) { return used.indexOf(x.url) < 0; })[0] || got[0];
+    todo.forEach(function (s) { s.image = c; s.cands = got; });
+    paintAll(); saveDraft();
+  } catch (e) { }
 }
 function setFonts(hf, bf) { snap(); if (hf) { S.deck.hf = hf; S.deck.bf = bf; } else { delete S.deck.hf; delete S.deck.bf; } S.blob = null; paintAll(); touch(); }
 function popDesign(btn) {
