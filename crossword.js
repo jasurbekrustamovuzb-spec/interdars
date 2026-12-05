@@ -256,7 +256,7 @@ function paintEdit(){
   h+='<div class="cd"><h3>✨ AI bilan tuzish</h3>'
    +'<label class="drop" id="cw-drop" for="cw-file"><b>📄 Fayl yuklang</b><small>PDF · Word · PowerPoint · 3 MB gacha</small></label><input type="file" id="cw-file" hidden multiple accept=".pdf,.doc,.docx,.ppt,.pptx"><div id="cw-fl"></div>'
    +'<div class="ns" id="cw-ns" role="group" aria-label="So’zlar soni"><span class="nl">So’zlar:</span>'+CNTS.map(function(n){return '<button data-a="cnt" data-n="'+n+'" aria-pressed="'+(A.count===n)+'">'+n+'</button>'}).join('')+'</div>'
-   +'<div class="row"><button class="wb wb-p" data-a="agen" id="cw-go">✨ Yaratish</button></div><p class="msg" id="cw-am"></p>'
+   +'<div class="row"><button class="wb wb-p" data-a="agen" id="cw-go">✨ Tuzish</button></div><p class="msg" id="cw-am"></p>'
    +'<p class="hint sm">🔒 Fayl saqlanmaydi: u qurilmangizda o’qiladi, faqat matni Google AI’ga yuboriladi. Bepul rejimda Google bu matndan xizmatni yaxshilash uchun foydalanishi mumkin.</p></div>';
   if(hasW){
     h+='<div class="cd"><h3>Atamalar <span class="bdg" id="cw-n"></span></h3><div id="cw-w">'+S.words.map(wrow).join('')+'</div>'
@@ -300,7 +300,7 @@ function dedupe(){var seen={};S.words=S.words.filter(function(w){var k=normA(w.a
 function save(go){
   var ws=valid();
   if(ws.length<MINW){
-    if(!S.words.length&&aiOk().length){aiNote('Fayl tayyor. Avval «Yaratish» tugmasini bosing — AI so’zlarni tuzib beradi.',0);var g=$('#cw-go');if(g){g.scrollIntoView({block:'center',behavior:'smooth'});g.classList.add('pulse');setTimeout(function(){g.classList.remove('pulse')},2500)}return false}
+    if(!S.words.length&&aiOk().length){aiNote('Fayl tayyor. Avval «Tuzish» tugmasini bosing — AI so’zlarni tuzib beradi.',0);var g=$('#cw-go');if(g){g.scrollIntoView({block:'center',behavior:'smooth'});g.classList.add('pulse');setTimeout(function(){g.classList.remove('pulse')},2500)}return false}
     msg('#cw-m','Kamida '+MINW+' ta to’liq so’z (atama + ta’rif) kerak.',1);var f=$('#cw-w input');if(f)f.focus();return false}
   var seen={};for(var i=0;i<ws.length;i++){var k=normA(ws[i].a);if(seen[k]){msg('#cw-m','“'+ws[i].a+'” takrorlangan — bittasini o’chiring.',1);return false}seen[k]=1}
   var bad=ws.filter(leaks);if(bad.length){msg('#cw-m','“'+bad[0].a+'” ta’rifida javob so’zi bor — o’zgartiring.',1);return false}
@@ -325,7 +325,7 @@ function aiErr(c){return({big:'Fayl 3 MB dan katta',type:'Bu format qo’llanmay
 function paintFiles(){var el=$('#cw-fl');if(!el)return;
   el.innerHTML=S.ai.files.map(function(f,i){var t=f.ext==='pdf'?'PDF':f.ext.indexOf('ppt')===0?'PPT':'DOC',sub=f.st==='read'?'O’qilmoqda…':f.st==='ok'?f.chars.toLocaleString()+' belgi · '+fsz(f.size):f.msg;
     return '<div class="af'+(f.st==='err'?' err':'')+'"><span class="fi">'+t+'</span><div><b>'+esc(f.name)+'</b><small>'+esc(sub)+'</small></div>'+(f.st==='read'?'<i class="spin"></i>':f.st==='ok'?'<span style="color:#14A36F;font-weight:800">✓</span>':'')+'<button data-a="armf" data-i="'+i+'" aria-label="O’chirish">'+ico('x')+'</button></div>'}).join('');upAi()}
-function upAi(){var b=$('#cw-go');if(!b)return;var A=S.ai,rd=A.files.some(function(f){return f.st==='read'});b.disabled=A.busy||rd||!aiOk().length;b.innerHTML=A.busy?'<i class="spin" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></i> Yozilmoqda…':'✨ Krossvord so’zlarini yaratish'}
+function upAi(){var b=$('#cw-go');if(!b)return;var A=S.ai,rd=A.files.some(function(f){return f.st==='read'});b.disabled=A.busy||rd||!aiOk().length;b.innerHTML=A.busy?'<i class="spin" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></i> Yozilmoqda…':'✨ Krossvord so’zlarini tuzish'}
 function aiNote(t,err){msg('#cw-am',t,err)}
 async function aiAdd(list){
   var api=window.aiTestApi,A=S.ai,st=S;list=[].slice.call(list||[]);if(!list.length)return;aiNote('');

@@ -158,7 +158,7 @@ function renderFiles(){
 function upBtn(){var b=$('#ax-go'),ready=okFiles().length>0&&total()>0,cd=Date.now()<S.cool,reading=S.files.some(function(f){return f.st==='read'});
   b.disabled=!ready||S.busy||cd;
   $('#ax-hint').hidden=ready||reading||!okFiles().length;
-  if(!cd)b.querySelector('.lb').textContent=T('Savollarni yaratish')}
+  if(!cd)b.querySelector('.lb').textContent=T('Savollarni tuzish')}
 async function addFiles(list){
   list=[].slice.call(list||[]);if(!list.length)return;status('');
   for(var i=0;i<list.length;i++){var file=list[i];

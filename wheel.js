@@ -339,7 +339,7 @@ function aiHTML(){var A=S.ai;
   +'<div class="wlab">Savol turi</div><div class="wfl" id="wa-k">'+aiKinds().map(function(x){return '<button class="wf" data-a="akind" data-v="'+x[0]+'" aria-pressed="'+(A.kind===x[0])+'">'+x[1]+' '+x[2]+'</button>'}).join('')+'</div>'
   +'<div class="wlab">Savollar soni</div><div class="wfl" id="wa-c">'+[5,10,15,20].map(function(n){return '<button class="wf" data-a="acnt" data-v="'+n+'" aria-pressed="'+(A.count===n)+'">'+n+'</button>'}).join('')+'</div>'
   +'<p class="whint wpriv">🔒 Faylingizning o’zi saqlanmaydi: u qurilmangizda o’qiladi, faqat undan olingan matn savol tuzish uchun Google AI’ga yuboriladi. Bepul rejimda Google bu matndan xizmatni yaxshilash uchun foydalanishi mumkin.</p>'
-  +'<div class="wrow"><button class="wb wb-p" data-a="agen" id="wa-go">✨ Savollarni yaratish</button></div><p class="wmsg" id="wa-m"></p></div>'}
+  +'<div class="wrow"><button class="wb wb-p" data-a="agen" id="wa-go">✨ Savollarni tuzish</button></div><p class="wmsg" id="wa-m"></p></div>'}
 function aiOk(){return S.ai.files.filter(function(f){return f.st==='ok'})}
 function fsz(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
 function aiErr(c){return({big:'Fayl 3 MB dan katta',type:'Bu format qo’llanmaydi',enc:'Fayl parol bilan himoyalangan',long:'PDF 160 sahifadan oshmasligi kerak',read:'Faylni o’qib bo’lmadi',empty:'Matn topilmadi — skan qilingan bo’lishi mumkin'})[c]||'Faylni o’qib bo’lmadi'}
@@ -348,7 +348,7 @@ function paintAiFiles(){
   el.innerHTML=A.files.map(function(f,i){var t=f.ext==='pdf'?'PDF':f.ext.indexOf('ppt')===0?'PPT':'DOC',sub=f.st==='read'?'O’qilmoqda…':f.st==='ok'?f.chars.toLocaleString()+' belgi · '+fsz(f.size):f.msg;
     return '<div class="waf'+(f.st==='err'?' err':'')+'"><span class="fi">'+t+'</span><div><b>'+esc(f.name)+'</b><small>'+esc(sub)+'</small></div>'+(f.st==='read'?'<i class="wspin"></i>':f.st==='ok'?'<span style="color:#14A36F;font-weight:800">✓</span>':'')+'<button data-a="armf" data-i="'+i+'" aria-label="O’chirish">'+ico('x')+'</button></div>'}).join('');
   upAi()}
-function upAi(){var b=$('#wa-go');if(!b)return;var A=S.ai,rd=A.files.some(function(f){return f.st==='read'});b.disabled=A.busy||rd||!aiOk().length;b.innerHTML=A.busy?'<i class="wspin" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></i> Yozilmoqda…':'✨ Savollarni yaratish'}
+function upAi(){var b=$('#wa-go');if(!b)return;var A=S.ai,rd=A.files.some(function(f){return f.st==='read'});b.disabled=A.busy||rd||!aiOk().length;b.innerHTML=A.busy?'<i class="wspin" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></i> Yozilmoqda…':'✨ Savollarni tuzish'}
 function aiNote(t,err){var m=$('#wa-m');if(m){m.textContent=t||'';m.className='wmsg'+(err?' err':'')}}
 async function aiAdd(list){
   var api=window.aiTestApi,A=S.ai,st=S;list=[].slice.call(list||[]);if(!list.length)return;aiNote('');

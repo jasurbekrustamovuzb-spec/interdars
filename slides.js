@@ -1,4 +1,4 @@
-/* Metodify — AI taqdimot yaratish sahifasi.
+/* Metodify — AI taqdimot tayyorlash sahifasi.
    Faqat "Taqdimot" sahifasi ochilganda yuklanadi (bosh sahifa tezligiga ta'sir qilmaydi). */
 (function () {
 'use strict';
@@ -694,10 +694,10 @@ function formHTML() {
     return '<button type="button" class="sx-th" data-t="' + k + '" aria-pressed="' + (S.theme === k) + '"><i>' + slideHTML(MINI, THEMES[k], 0) + '</i>' + T(THEMES[k].n) + '</button>';
   }).join('');
   return '<div id="sx-form">' +
-    '<section class="sx-top"><div class="sx-aur" aria-hidden="true"></div><h2>' + orb('sm') + '<span>' + T('Qanday taqdimot yaratamiz?') + '</span></h2>' +
+    '<section class="sx-top"><div class="sx-aur" aria-hidden="true"></div><h2>' + orb('sm') + '<span>' + T('Qanday taqdimot tayyorlaymiz?') + '</span></h2>' +
     '<div class="sx-box" id="sx-box"><textarea id="sx-topic" rows="1" maxlength="180" autocomplete="off" placeholder="' + esc(T('Masalan: ' + EX[Math.floor(Math.random() * EX.length)])) + '"></textarea>' +
     '<div class="sx-bar2"><div class="sx-tools"><button type="button" class="sx-chipb" id="sx-m-cnt" data-m="cnt"></button></div>' +
-    '<button type="button" class="sx-send" id="sx-go" disabled aria-label="' + T('Taqdimot yaratish') + '">' + ICON_SEND + '<span class="lb" hidden></span></button></div>' +
+    '<button type="button" class="sx-send" id="sx-go" disabled aria-label="' + T('Taqdimot tayyorlash') + '">' + ICON_SEND + '<span class="lb" hidden></span></button></div>' +
     '<div class="sx-menu" id="sx-menu" hidden></div></div></section>' +
     '<section class="sx-card"><h3>' + T('Manba') + '</h3><div class="sx-src"><button type="button" class="sx-tile" id="sx-web" role="switch" aria-checked="' + S.web + '"><span class="em">🌐</span><b>' + T('Internetdan izlash') + '</b><small>' + T('Dolzarb ma’lumot va manbalarni tekshiradi') + '</small><i class="sx-sw"></i></button><button type="button" class="sx-tile" id="sx-attach"><span class="em">📎</span><b>' + T('Fayl biriktirish') + '</b><small>' + T('PDF, Word yoki PowerPoint asosida') + '</small></button></div><div class="ax-files" id="sx-files"></div><input id="sx-file" type="file" multiple hidden accept=".pdf,.doc,.docx,.ppt,.pptx"></section>' +
     '<section class="sx-card"><h3>' + T('Sozlamalar') + '</h3>' +
@@ -727,7 +727,7 @@ function mount() {
   if (S.mounted) return; S.mounted = true;
   var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   root = $('#sx-root');
-  root.innerHTML = '<div class="sx"><div class="axh"><button class="icon-btn" id="sx-back" aria-label="' + T('Orqaga') + '">←</button><h1>' + T('Taqdimot yaratish') + '</h1></div><div id="sx-status" class="ax-status" role="status"></div>' + formHTML() + '</div>';
+  root.innerHTML = '<div class="sx"><div class="axh"><button class="icon-btn" id="sx-back" aria-label="' + T('Orqaga') + '">←</button><h1>' + T('Taqdimot tayyorlash') + '</h1></div><div id="sx-status" class="ax-status" role="status"></div>' + formHTML() + '</div>';
   bindForm(); bindEditor(); bindEditor2(); upBtn(); drawDraft();
 }
 
@@ -812,7 +812,7 @@ function drawDraft() {
   $('#sx-resume').onclick = function () { d.deck.slides.forEach(cleanSlide); S.deck = d.deck; S.theme = S.deck.theme || S.theme; S.cur = 0; showEditor(); hydrate(S.deck); };
 }
 
-/* ---------- Yaratish ---------- */
+/* ---------- Tuzish ---------- */
 function wait(on) {
   clearInterval(S.wt); $('#sx-wait').hidden = !on;
   if (!on) { if (!S.deck) $('#sx-form').hidden = false; return; }
@@ -1696,7 +1696,7 @@ async function exportDeck(share) {
   var blob;
   try { blob = S.blob || await makePptx(); S.blob = blob; }
   catch (e) {
-    status('PowerPoint yaratib bo’lmadi: ' + ((e && e.message) || 'kutubxona yuklanmadi') + '. Internetni tekshirib, qayta urinib ko’ring.', true);
+    status('PowerPoint tayyorlab bo’lmadi: ' + ((e && e.message) || 'kutubxona yuklanmadi') + '. Internetni tekshirib, qayta urinib ko’ring.', true);
     bt.disabled = false; bt.innerHTML = old; return;
   }
   if (!share) { saveBlob(blob); status('Taqdimot yuklab olindi.'); bt.disabled = false; bt.innerHTML = old; return; }
