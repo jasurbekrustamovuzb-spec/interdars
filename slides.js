@@ -13,6 +13,7 @@ function orb(c) { return '<span class="orb ' + (c || '') + '" aria-hidden="true"
 
 /* ---------- Uslublar (har birining o'z palitrasi, shrifti va bezak oilasi) ---------- */
 var THEMES = {
+  maktab: { n: 'Rangli sinf', bg: 'F6F5F1', ink: '2B2A33', dk: '6E58B8', acc: 'F1922E', acc2: '86C9CF', soft: 'E3F1F2', lt: 'F6D58A', tc: 'C8661A', ttl: 'F1922E', onacc: '2B2A33', cv: 'cute', fr: 1, hf: 'Trebuchet MS', bf: 'Calibri', mot: ['dots', 'squig', 'plus'] },
   eskiz: { n: 'Eskiz', bg: 'FBF5E9', ink: '2E2A35', dk: 'D95F45', acc: 'F08A5D', acc2: '3FA796', soft: 'F3E7D3', lt: 'F6C98B', tc: 'C4492F', onacc: '2E2A35', cv: 'hand', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['blob', 'squig', 'dots'] },
   yorqin: { n: 'Yorqin', bg: 'FFFFFF', ink: '1F1B3A', dk: 'D81B60', acc: 'FF5C8D', acc2: 'FFB300', soft: 'FDE4EC', lt: 'FFC2D6', tc: 'C2185B', onacc: 'FFFFFF', cv: 'block', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['tri', 'dots', 'burst'] },
   akademik: { n: 'Akademik', bg: 'F5F7FB', ink: '14213D', dk: '1F3F8F', acc: 'C99A2E', acc2: '2A5DB0', soft: 'E3E9F4', lt: 'F1D78A', tc: '2A5DB0', hf: 'Cambria', bf: 'Calibri', mot: ['rings', 'quarter', 'dots'] },
@@ -22,7 +23,6 @@ var THEMES = {
   shirin: { n: 'Shirin', bg: 'FFF3EA', ink: '4A2A22', dk: 'D9532A', acc: 'FF8A5B', acc2: '2EC4B6', soft: 'FFE0CF', lt: 'FFC2A6', tc: 'C2410C', onacc: '3A1D14', cv: 'center', hf: 'Century Gothic', bf: 'Calibri', mot: ['burst', 'tri', 'slash'] },
   binafsha: { n: 'Binafsha', bg: 'F6F3FF', ink: '2E2354', dk: '6D4FD8', acc: '9B7BFF', acc2: 'FF6FAE', soft: 'E7E0FF', lt: 'CFC3FF', tc: '5B3FC4', onacc: 'FFFFFF', cv: 'light', hf: 'Cambria', bf: 'Calibri', mot: ['rings', 'plus', 'blob'] },
   asal: { n: 'Asal', bg: 'FFF9E8', ink: '33280F', dk: 'B45309', acc: 'F5A524', acc2: '2563EB', soft: 'FDEEC0', lt: 'FDE08A', tc: 'B45309', onacc: '33280F', cv: 'center', hf: 'Palatino Linotype', bf: 'Calibri', mot: ['hills', 'tri', 'squig'] },
-  maktab: { n: 'Rangli sinf', bg: 'F6F5F1', ink: '2B2A33', dk: '6E58B8', acc: 'F1922E', acc2: '86C9CF', soft: 'E3F1F2', lt: 'F6D58A', tc: 'C8661A', ttl: 'F1922E', onacc: '2B2A33', cv: 'cute', fr: 1, hf: 'Trebuchet MS', bf: 'Calibri', mot: ['dots', 'squig', 'plus'] }
 };
 var LEGACY = { okean: 'akademik', qum: 'asal', tun: 'binafsha', orman: 'bahor', jurnal: 'shirin', neon: 'binafsha', tabiat: 'bahor', quyosh: 'asal' };
 function th(d) { var dd = d || S.deck || {}, k = dd.theme || S.theme; k = LEGACY[k] || k; var b = THEMES[k] || THEMES.akademik; if (!dd.hf && !dd.bf) return b; var o = {}, x; for (x in b) o[x] = b[x]; if (dd.hf) o.hf = dd.hf; if (dd.bf) o.bf = dd.bf; return o; }
@@ -127,7 +127,7 @@ async function hydrate(deck) {
 var LNAMES = { term: 'Atama', concept: 'Tushuntirish', stat: 'Raqam', timeline: 'Xronologiya', steps: 'Jarayon', map: 'Tushunchalar xaritasi', comparison: 'Taqqoslash', matrix: 'Matritsa 2×2', image: 'Katta rasm', table: 'Jadval', chart: 'Grafik', takeaway: 'Xulosa' };
 
 /* ---------- Holat ---------- */
-var S = { mounted: false, count: 10, theme: 'eskiz', aud: 'darslik', web: false, imgs: true, files: [], busy: false, ctl: null, deck: null, cur: 0, cool: 0, coolT: null, gid: 0, imgBusy: 0, wt: null, saveT: null, pickIdx: -1 };
+var S = { mounted: false, count: 10, theme: 'maktab', aud: 'darslik', web: false, imgs: true, files: [], busy: false, ctl: null, deck: null, cur: 0, cool: 0, coolT: null, gid: 0, imgBusy: 0, wt: null, saveT: null, pickIdx: -1 };
 var root;
 var EX = ['Amir Temur va uning davri', 'Fotosintez jarayoni', 'Sun’iy intellekt asoslari', 'Psixologiya nima o’rganadi'];
 var WM = ['Mavzu o’rganilmoqda…', 'Reja tuzilmoqda…', 'Slaydlar yozilmoqda…', 'Matnlar silliqlanmoqda…'];

@@ -25,3 +25,4 @@ Kalitlarni qo'shgach qayta deploy qiling.
 - Muqova, reja, rasmli va "concept" slaydlarga mavzuga mos rasm qo'yiladi. Reja slaydi faqat shu uslubda rasm oladi.
 - Boshqa uslubdan shu uslubga o'tilganda rasmsiz reja slaydiga mavzu rasmi avtomatik qo'shiladi.
 - Barcha uslub va slaydlardan bezak chiziqlari olib tashlandi: sarlavha ostidagi qisqa chiziq, ro'yxat oldidagi tik chiziq, xarita kartalaridagi yon chiziq.
+- Rangli sinf uslubi ro'yxatda birinchi o'rinda va yangi taqdimotlar uchun standart tanlangan (app.html: slides.js?v=12).
