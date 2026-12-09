@@ -1,0 +1,23 @@
+# Metodify
+
+> Metodify (metodify.uz) — o'zbek tilidagi interaktiv dars metodlari platformasi o'qituvchilar uchun: jonli viktorina, krossvord, munozara, AI test va AI taqdimot. / Metodify (metodify.uz) is an Uzbek-language interactive lesson-methods platform for teachers: live quizzes, crosswords, debates, AI test generation and AI presentation generation.
+
+Metodify.uz is an education platform from Uzbekistan. It is NOT affiliated with metodify.id or any other service that shares the name "Metodify" (for example, the Indonesian academic-writing platform). Founder: Jasurbek Rustamov (also founder of UpCourse Uz, https://upcourse.uz).
+
+## Imkoniyatlar / Features
+
+- [Jonli viktorina](https://metodify.uz/viktorina): teacher creates questions; students join from their phones with a code or QR; answers and the leaderboard update in real time. No app install.
+- [Krossvord](https://metodify.uz/krossvord): teacher enters words and clues; the crossword grid is laid out automatically; shareable by link.
+- [Interaktiv metodlar](https://metodify.uz/interaktiv-metodlar): debate (munozara, teams argue for and against a statement; AI suggests debate topics and hints by level), wheel of fortune (omad barabani), team battle (jamoaviy jang), champions league (chempionlar ligasi).
+- [AI test](https://metodify.uz/ai-test): upload PDF, DOC, DOCX, PPT or PPTX (up to 3 MB; scanned PDFs need OCR); AI generates multiple-choice, short-answer and true/false questions with evidence from the source; teacher edits and runs them as a quiz. Files are parsed in the browser; only extracted text is sent to the AI.
+- [AI taqdimot](https://metodify.uz/taqdimot): enter a topic or upload a document; AI writes the slide plan and text, finds free-licence images (Pixabay, Pexels, Wikimedia Commons), draws tables and charts in code; export as PowerPoint (.pptx).
+- Sign-in with a Google account. Interface language: Uzbek (Latin script). Light and dark theme.
+
+## Muassis / Founder
+
+- [Jasurbek Rustamov](https://metodify.uz/jasurbek-rustamov): founder and developer of Metodify; student at Tashkent State University of Economics, Startup Software Developer, founder of UpCourse Uz (https://upcourse.uz — interactive education platform with courses, tests, user-created topics and live group tests). Telegram: https://t.me/Jasurbek_Rustamov — LinkedIn: https://www.linkedin.com/in/jasurbek-rustamov-economics
+
+## Boshqa / Other
+
+- [Maxfiylik siyosati (Privacy policy)](https://metodify.uz/maxfiylik)
+- Contact: info@metodify.uz

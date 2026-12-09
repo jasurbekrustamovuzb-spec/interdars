@@ -1,4 +1,4 @@
-# InterDars AI test setup
+# Metodify AI test setup
 
 ## What is stored and where
 

@@ -2,4 +2,21 @@ User-agent: *
 Allow: /
 Disallow: /home
 
+# Qidiruv va AI tizimlari saytni o’qishi mumkin (/home — shaxsiy ilova oynasi)
+User-agent: Googlebot
+User-agent: Googlebot-Image
+User-agent: Bingbot
+User-agent: Google-Extended
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Applebot
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /home
+
 Sitemap: https://metodify.uz/sitemap.xml

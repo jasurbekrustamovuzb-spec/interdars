@@ -27,6 +27,10 @@
     {
       "source": "/interaktiv-metodlar",
       "destination": "/interaktiv-metodlar.html"
+    },
+    {
+      "source": "/jasurbek-rustamov",
+      "destination": "/jasurbek-rustamov.html"
     }
   ],
   "redirects": [
@@ -73,6 +77,11 @@
     {
       "source": "/interaktiv-metodlar.html",
       "destination": "/interaktiv-metodlar",
+      "permanent": false
+    },
+    {
+      "source": "/jasurbek-rustamov.html",
+      "destination": "/jasurbek-rustamov",
       "permanent": false
     }
   ],
