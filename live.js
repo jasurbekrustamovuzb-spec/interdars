@@ -402,7 +402,7 @@ function join(pin,forceProfile){
     if(forceProfile||(!prof.n&&!u.name)){me.joining=true;me.profileGate=true;openOv();view(topbar('')+'<div class="jq-cd"><div class="jq-spin"></div><p>Jonli testga ulanmoqda…</p></div>','pl');E={n:me.n,a:me.a,g:AV[me.a]?AV[me.a][3]:'a'};pEditModal();return}
     pNet();setTimeout(function(){if(!me.got&&!me.fin)me.fail()},7000)})}
 function pNet(){netOpen(P.pin,pMsg,function(s){var bad=s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED';conn(bad&&P&&P.got);if(s==='SUBSCRIBED'&&P)pLoop()})}
-function pHello(){if(P)send({t:'hi',p:P.pid,n:P.n,a:P.a})}
+function pHello(){if(P)send({t:'hi',p:P.pid,n:P.n,a:P.a,million:1})}
 function pLoop(){var me=P;clearInterval(me.hl);var k=0;pHello();me.hl=setInterval(function(){if(P!==me||me.got){clearInterval(me.hl);return}if(++k>=me.max){clearInterval(me.hl);me.fail&&me.fail();return}pHello()},800)}
 function pResume(s){
   P={pin:s.pin,pid:s.pid,n:s.n,a:normalizeAv(s.a),ph:'conn',max:9,tot:0,my:-1};var me=P;if(P.a!==s.a){s.a=P.a;lsSet(LSP,s)}SND=(ls(LSF)||{}).snd!==false;openOv();
@@ -417,6 +417,7 @@ function pMsg(m){
   else if(m.t==='k'){P.ak=true}
   else if(m.t==='lg'&&window.League&&P.probe){var lgme=P,lgs={pin:P.pin,pid:P.pid,n:P.n,a:P.a};clearInterval(lgme.hl);P=null;netClose();modalClose();closeOv();if(lgme.done)lgme.done('ok');setTimeout(function(){window.League.join(lgs)},450)}
   else if(m.t==='tr'&&window.TeamRace&&P.probe){var trme=P,trs={pin:P.pin,pid:P.pid,n:P.n,a:P.a};clearInterval(trme.hl);P=null;netClose();modalClose();closeOv();if(trme.done)trme.done('ok');setTimeout(function(){window.TeamRace.join(trs)},450)}
+  else if(m.t==='ml'&&window.Millionaire&&P.probe){var mlme=P,mls={pin:P.pin,pid:P.pid,n:P.n};clearInterval(mlme.hl);P=null;netClose();modalClose();closeOv();if(mlme.done)mlme.done('ok');setTimeout(function(){window.Millionaire.join(mls)},450)}
   else if(m.t==='deny'){var msg=m.why==='full'?'Xona to‘lgan':'Dars boshlangan — qo‘shilib bo‘lmaydi';LiveQuiz.err=msg;if(!P.got&&P.done)P.done('closed');else leave(msg)}
   else if(m.t==='kick'){leave('Tashkilotchi sizni xonadan chiqardi')}
   else if(m.t==='end'){if(P.ph==='fin'){leave()}else{leave('Tashkilotchi testni tugatdi')}}}
