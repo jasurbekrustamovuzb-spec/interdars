@@ -86,6 +86,34 @@ function cleanChart(c) {
   const kind = c.kind === 'line' ? 'line' : 'bar';
   return { kind, labels, series, unit: tidy(c.unit, 30), note: tidy(c.note, 80) };
 }
+/* Rasmli slaydlar soni: ~35% (10 slaydda 3-4 ta). AI kam rasm so'ragan bo'lsa, mos slaydlarga qo'shiladi. */
+function ensureImages(slides, topic, data) {
+  const n = slides.length, target = Math.min(5, Math.max(3, Math.round(n * 0.35)));
+  const fallback = clean(data && data.topicEn, 100) || clean(data && data.imageQuery, 100);
+  const canShow = s => s.layout === 'concept' || s.layout === 'image';
+  const mid = slides.map((s, i) => i).filter(i => i > 1 && i < n - 1);
+  if (slides[0] && !slides[0].imageQuery && fallback) slides[0].imageQuery = fallback;
+  // 1) AI rasm so'ragan, lekin rasm ko'tarmaydigan layout (term, stat, steps...) — "image" ga o'tkaziladi
+  mid.forEach(i => { const s = slides[i]; if (s.imageQuery && (s.layout === 'term' || s.layout === 'stat')) { s.layout = 'image'; if (!s.bullets.length) s.bullets = toBullets(s); } });
+  let have = slides.filter((s, i) => i < n - 1 && s.imageQuery && (s.layout === 'cover' || canShow(s))).length;
+  if (have >= target) return;
+  // 2) hali yetmasa: rasm so'ralmagan concept/image slaydlarga mavzu so'rovi beriladi (teng oraliqda)
+  const cand = mid.filter(i => canShow(slides[i]) && !slides[i].imageQuery);
+  const need = target - have, step = cand.length / Math.max(1, need);
+  for (let k = 0; k < need && cand.length; k++) {
+    const i = cand[Math.min(cand.length - 1, Math.floor(k * step + step / 2))];
+    if (slides[i].imageQuery) continue;
+    slides[i].imageQuery = clean(slides[i].imageAlt, 100) || fallback;
+    if (slides[i].imageQuery) have++;
+  }
+  // 3) yana yetmasa: term/steps/comparison slaydlardan birini "image" qilib, ularga ham so'rov beriladi
+  if (have < target && fallback) {
+    mid.filter(i => (slides[i].layout === 'term') && !slides[i].imageQuery).forEach(i => {
+      if (have >= target) return;
+      const s = slides[i]; s.layout = 'image'; s.imageQuery = clean(s.imageAlt, 100) || fallback; if (!s.bullets.length) s.bullets = toBullets(s); have++;
+    });
+  }
+}
 function normalize(data, count, topic) {
   const raw = data.slides.slice(0, count + 2).map(s => {
     s = s || {};
@@ -126,6 +154,7 @@ function normalize(data, count, topic) {
   if (slides.length < 4) throw new Error('Slides incomplete');
   const last = slides[slides.length - 1];
   Object.assign(last, { layout: 'takeaway', imageQuery: '', imageAlt: '', stat: null });
+  ensureImages(slides, topic, data);
   if (!last.bullets.length) last.bullets = toBullets(last);
   const titles = slides.slice(0, -1).map(s => s.title.toLowerCase());
   if (titles.includes(last.title.toLowerCase()) || !last.title) last.title = 'Asosiy xulosalar';
@@ -198,13 +227,15 @@ Slaydlar soni ${count} ta bo'lsa, shu qismlarni siqib yoki kengaytirib moslashti
 - chart (grafik): title, lead (bir jumla), chart = {"kind":"bar" yoki "line","labels":["...","...","..."],"series":[{"name":"...","values":[1,2,3]}],"unit":"birlik","note":"Tushuntiruvchi sxema"}. 3–7 ta label, 1–3 qator (series), har series values soni labels soniga teng. Faqat aniq bilgan haqiqiy raqamlar uchun yoki tushuntiruvchi sxema (masalan talab va taklif: narx oshsa talab kamayadi, taklif oshadi; labels = narx darajalari) uchun ishlat; sxema bo'lsa note ga "Tushuntiruvchi sxema (raqamlar shartli)" deb yoz. Raqamni to'qima.
 - image: title, lead (15–25 so'z), bullets = 2 ta "Sarlavha: 10–16 so'z", imageQuery majburiy.
 - takeaway: title (boshqa sarlavhalarni takrorlama), lead = 12–20 so'zli umumlashtiruvchi jumla, bullets = 3 ta "Sarlavha: 10–16 so'zli xulosa".
-Mazmunga mos layoutni tanla. Mos rasm topilmaydigan yoki mavhum mavzuda rasm o'rniga table, chart, steps, map, comparison yoki matrix ishlat. Raqam, sana yoki tarix bo'lmasa stat va timeline ISHLATMA — concept, term, steps, map, comparison, matrix ishlat. Imkon qadar ketma-ket ikki slaydda bir xil layout bo'lmasin. Kamida bitta term va kamida bitta diagramma layout (steps, map, comparison, matrix, table, chart) bo'lsin.
+Mazmunga mos layoutni tanla. Rasmsiz slaydlarda table, chart, steps, map, comparison yoki matrix ishlat, rasmli slaydlarda image yoki concept. Raqam, sana yoki tarix bo'lmasa stat va timeline ISHLATMA — concept, term, steps, map, comparison, matrix ishlat. Imkon qadar ketma-ket ikki slaydda bir xil layout bo'lmasin. Kamida bitta term va kamida bitta diagramma layout (steps, map, comparison, matrix, table, chart) bo'lsin.
 
-5) RASM (imageQuery, imageAlt):
-- imageQuery — shu slaydda tushuntirilayotgan, ko'zga ko'rinadigan narsaning o'zini ifodalovchi oddiy inglizcha qidiruv (2–4 so'z). Masalan: "plant cell diagram", "water cycle", "Registan Samarkand", "school classroom". Mavzu va slayd mazmuniga bevosita mos bo'lsin.
-- Shaxs rasmini faqat mavzu aynan shu shaxs haqida bo'lsa so'ra. Boshqa olimlar, rassomlar, muallif portretlari uchun rasm so'rama.
-- Mavhum tushuncha (masalan, tuyg'u, qoida, nazariya) uchun rasm so'rama, imageQuery ni bo'sh qoldir. Shunda slayd diagramma yoki matn bilan qoladi. Mos rasm bo'lmagani yomon rasm qo'yilganidan yaxshi.
-- Kamida 2–3 slaydda mavzuning o'zini ko'rsatadigan rasm so'rovi bo'lsa yaxshi (mavzu ko'rinadigan narsa bo'lsa). Cover uchun ham mavzuning o'zini ifodalovchi so'rov yoz. Bir xil so'rovni takrorlama. imageAlt — 1–2 so'zli kengroq inglizcha nom.
+5) RASM (imageQuery, imageAlt) — taqdimot jonli va ko'rgazmali bo'lsin:
+- Taxminan har 10 slaydning 3–4 tasida rasm bo'lishi SHART (${count} ta slaydda kamida ${Math.max(3, Math.round(count * 0.35))} ta). Cover'da doim rasm bo'lsin. Rasmli slaydlar uchun layout "image" yoki "concept" tanla va ularni taqdimot bo'ylab teng taqsimla (ketma-ket ikkita rasmli slayd bo'lmasin). Agenda va takeaway'ga rasm so'rama.
+- imageQuery — tinglovchi ko'radigan REAL FOTO uchun oddiy inglizcha qidiruv (2–4 so'z), jahon stok rasm saytlarida (Pexels, Pixabay) osongina topiladigan ko'rinadigan narsa: masalan "cotton field harvest", "stock market trading screen", "business team meeting", "city street market", "solar panels field", "student laboratory", "bank coins calculator".
+- Mavhum tushuncha uchun (talab, inflyatsiya, qonun, nazariya) uning hayotdagi ko'rinishini so'ra, mavhum so'zning o'zini emas: "inflation" o'rniga "shopping cart supermarket prices", "supply and demand" o'rniga "farmers market vegetables".
+- Slayd mazmuniga to'g'ridan-to'g'ri mos bo'lsin; mavzudan chetga chiqma. Odamlarning aniq portreti (olim, siyosatchi) so'rama, faqat mavzu aynan shu shaxs haqida bo'lsa. Matn, logotip, grafik, xarita, diagramma, skrinshot so'rama — faqat oddiy foto.
+- Bir xil yoki deyarli bir xil so'rovni takrorlama: har slayd uchun boshqa kadr. imageAlt — 1–2 so'zli kengroq inglizcha ibora (zaxira qidiruv uchun, masalan "farm field").
+- Rasmsiz slaydlarda imageQuery bo'sh qoladi.
 
 6) notes: ma'ruzachi uchun 3–5 jumlalik sodda tushuntirish (slaydda ko'rinmaydi). sources: faqat haqiqiy ochilgan sahifa URL'lari (https), qisqa sarlavha bilan; bo'lmasa bo'sh massiv. Slayd matniga manba yozma.
 ${web ? "Avval browser_search vositasi bilan mavzuni o'zbekcha, kerak bo'lsa ruscha va inglizcha so'rovlar bilan qidir, ikki ishonchli sahifada asosiy ta'rif va faktlarni tekshir. Topilgan ma'lumotni sodda o'zbek tilida o'z so'zing bilan yoz; inglizcha jumla, maqola, olim nomlarini matnga ko'chirma. sources'ga faqat ochgan sahifalaringni qo'y." : "Faqat berilgan material va ishonchli umumiy bilimdan foydalan; internetdan qidirma. Havola yoki manbani to'qima."}

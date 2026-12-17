@@ -1,4 +1,4 @@
-/* Metodify — taqdimot uchun rasm nomzodlari. Manbalar: Pixabay, Pexels (kalit bo'lsa), Wikimedia Commons / Wikipedia. Hammasi bepul litsenziyali.
+/* Metodify — taqdimot uchun rasm nomzodlari. Manbalar: Pexels va Pixabay (asosiy, kalit kerak), Wikimedia Commons / Wikipedia (faqat zaxira). Hammasi bepul litsenziyali.
    POST /api/slide-images  { queries: ["inglizcha so'rov", ...], loose? }   Header: Authorization: Bearer <Supabase token>
    Javob: { images: [{ url, title, page, artist, license, src }] }  — faqat havolalar.
    POST /api/slide-images  { proxy: "https://..." }  — PowerPoint'ga yuklash uchun rasm baytlarini qaytaradi (CORS muammosi bo'lsa zaxira yo'l).
@@ -74,7 +74,7 @@ const okProxy = u => /^https:\/\/(images\.pexels\.com|cdn\.pixabay\.com|pixabay\
 async function pixabay(term) {
   const key = process.env.PIXABAY_API_KEY; if (!key) return [];
   const api = new URL('https://pixabay.com/api/');
-  api.search = new URLSearchParams({ key, q: term.slice(0, 100), image_type: 'all', orientation: 'horizontal', safesearch: 'true', min_width: '800', per_page: '10', order: 'popular' }).toString();
+  api.search = new URLSearchParams({ key, q: term.slice(0, 100), image_type: 'photo', orientation: 'horizontal', safesearch: 'true', min_width: '1000', per_page: '12', order: 'popular' }).toString();
   const r = await fetch(api, { signal: AbortSignal.timeout(7000) });
   if (!r.ok) return [];
   const j = await r.json();
@@ -88,7 +88,7 @@ async function pixabay(term) {
 async function pexels(term) {
   const key = process.env.PEXELS_API_KEY; if (!key) return [];
   const api = new URL('https://api.pexels.com/v1/search');
-  api.search = new URLSearchParams({ query: term.slice(0, 100), per_page: '10', orientation: 'landscape' }).toString();
+  api.search = new URLSearchParams({ query: term.slice(0, 100), per_page: '12', orientation: 'landscape', size: 'large' }).toString();
   const r = await fetch(api, { headers: { Authorization: key }, signal: AbortSignal.timeout(7000) });
   if (!r.ok) return [];
   const j = await r.json();
@@ -101,11 +101,16 @@ async function pexels(term) {
 async function searchOne(q, loose) {
   const ck = (loose ? 'L|' : 'S|') + q.toLowerCase(), hit = cache.get(ck);
   if (hit && Date.now() - hit.t < CACHE_MS) return hit.list;
-  const [px, pe, wk, cm] = await Promise.all([pixabay(q).catch(() => []), pexels(q).catch(() => []), wiki(q).catch(() => []), commons(q).catch(() => [])]);
+  // 1) Jahon stok rasmlari (Pexels + Pixabay) — asosiy manba
+  const [px, pe] = await Promise.all([pixabay(q).catch(() => []), pexels(q).catch(() => [])]);
   const stock = [];
-  for (let k = 0; k < Math.max(px.length, pe.length); k++) { if (px[k]) stock.push(px[k]); if (pe[k]) stock.push(pe[k]); }
-  // Stok rasmlar qidiruv bo'yicha saralangan; Commons/Wikipedia esa nomi bo'yicha filtrlanadi
-  const wm = wk.concat(cm).filter(x => loose || relevant(q, x._m || x.title)).map(x => Object.assign(x, { src: 'wikimedia' }));
+  for (let k = 0; k < Math.max(px.length, pe.length); k++) { if (pe[k]) stock.push(pe[k]); if (px[k]) stock.push(px[k]); }
+  // 2) Wikimedia faqat zaxira: stok rasm kam topilsa yoki kalitlar sozlanmagan bo'lsa
+  let wm = [];
+  if (stock.length < 6) {
+    const [wk, cm] = await Promise.all([wiki(q).catch(() => []), commons(q).catch(() => [])]);
+    wm = wk.concat(cm).filter(x => loose || relevant(q, x._m || x.title)).map(x => Object.assign(x, { src: 'wikimedia' }));
+  }
   const list = stock.concat(wm);
   cache.set(ck, { t: Date.now(), list });
   if (cache.size > 400) for (const [k, v] of cache) if (Date.now() - v.t > CACHE_MS) cache.delete(k);
