@@ -931,11 +931,13 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
 .myi .myb{transform-box:fill-box;transform-origin:20% 100%;animation:myiPeek 3.4s ease-in-out infinite}@keyframes myiPeek{0%,100%{transform:rotate(9deg)}50%{transform:rotate(17deg)}}@media(prefers-reduced-motion:reduce){.myi .myb{animation:none}}
 
 /* bosh sahifa banneri */
+#lv1{min-height:68px}
 .bnr{position:relative;margin-top:18px;border-radius:28px;overflow:hidden;color:#fff;background:#6B68F8;box-shadow:0 8px 0 var(--blue-d),0 18px 36px rgba(75,107,255,.3);transition:box-shadow .4s}
 .bnr.deck{background:#E8609F;box-shadow:0 8px 0 #B8457F,0 18px 36px rgba(255,92,138,.3)}
 .bnr-track{display:grid;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
 .bnr-track.drag{cursor:grabbing}
 .bnr-track .bs{grid-area:1/1}
+.bnr-track .bs-deck{transform:translateX(100%)}
 .bnr-track .bs.mv{transition:transform .55s cubic-bezier(.3,.7,.2,1)}
 .bs{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 28px 46px;min-height:236px}
 .bs::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:32px 32px;-webkit-mask-image:linear-gradient(100deg,transparent 35%,#000);mask-image:linear-gradient(100deg,transparent 35%,#000)}
@@ -974,10 +976,8 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
 .bnr-dots button{padding:8px 4px;background:none;border:0;cursor:pointer}
 .bnr-dots i{display:block;width:10px;height:6px;border-radius:6px;background:rgba(255,255,255,.45);overflow:hidden;transition:width .25s}
 .bnr-dots [aria-current=true] i{width:36px}
-.bnr-dots [aria-current=true] i::after{content:"";display:block;height:100%;background:#fff;transform-origin:left;animation:bpg 5.5s linear forwards}
-.bnr.hold .bnr-dots i::after{animation-play-state:paused}
-@keyframes bpg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media(max-width:640px){.bs{padding:22px 20px 44px}.bs-art{position:absolute;right:-34px;top:8px;margin:0;scale:.55;transform-origin:top right;opacity:.9}.bs-t h1,.bs-t h2{max-width:9.5em;padding-right:56px}.bnr-dots{left:16px}}
+.bnr-dots [aria-current=true] i::after{content:"";display:block;height:100%;background:#fff;transform-origin:left}
+@media(max-width:640px){.bs{padding:22px 20px 44px}.bs-art{position:absolute;right:18px;top:20px;margin:0;scale:.5;transform-origin:top right}.bs-t h1,.bs-t h2{font-size:clamp(23px,7.2vw,34px);max-width:none;min-height:76px;align-content:center;padding-right:120px}.bnr-dots{left:16px}}
 </style>
 </head>
 <body>
@@ -2107,7 +2107,6 @@ function mark(){r.classList.toggle('deck',cur===1);for(var i=0;i<2;i++){sl[i].in
 /* dir: -1 chapga suriladi, 1 o'ngga */
 function move(dir,from){var w=t.clientWidth,o=1-cur;put(cur,from,false);put(o,from-dir*w,false);void t.offsetWidth;put(cur,dir*w,true);put(o,0,true);cur=o;mark()}
 function hold(v){r.classList.toggle('hold',v)}
-r.addEventListener('animationend',function(e){if(e.animationName==='bpg'&&x===null)move(-1,0)});
 [].forEach.call(d,function(b,i){b.addEventListener('click',function(){if(i!==cur)move(i>cur?-1:1,0)})});
 r.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')hold(true)});
 r.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')hold(false)});
