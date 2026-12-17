@@ -476,31 +476,77 @@ html{background:var(--bg)}
 @media(min-width:820px){.lqb{padding:30px 38px;gap:30px}}
 .lq-lb .r3{display:none}.lq-lb{height:94px}
 #cwiz{display:none}#p-yaratish.wiz #cwiz{display:block}#p-yaratish.wiz #cmode{display:none}
-.modes{display:grid;gap:14px;margin-top:18px}
-@media(min-width:700px){.modes{grid-template-columns:1fr 1fr}}
-.mode{position:relative;text-align:left;border-radius:28px;padding:22px 22px 24px;display:flex;flex-direction:column;gap:4px;min-height:200px;overflow:hidden;transition:transform .15s}@media(hover:hover){.mode:hover{transform:translateY(-3px)}}.mode:active{transform:scale(.98)}
-.mode.ai{color:#fff;background:linear-gradient(140deg,#4B6BFF 0%,#8A63F5 60%,#C86BFF 100%);box-shadow:0 8px 0 #3149D6,0 18px 36px rgba(75,107,255,.3)}
-.mode.hand{background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow)}
-.mode .mi{width:68px;height:68px;border-radius:22px;display:grid;place-items:center;margin-bottom:10px}
-.mode.ai .mi{background:rgba(255,255,255,.18)}.mode.hand .mi{background:#FFF0C9}
-.mode.ai .orb{--sz:48px;background:rgba(255,255,255,.22);animation:none}
-.mode .mi svg.pen{width:42px;height:42px;overflow:visible}
-.mode b{font-family:"Baloo 2";font-size:28px;line-height:1}
-.mode small{font-size:15px;opacity:.9;max-width:22ch}
-.mode .tags{margin-top:auto;padding-top:12px;display:flex;gap:6px;flex-wrap:wrap}
-.mode .tags i{font-style:normal;background:rgba(255,255,255,.2);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800}
-.mode .arr{position:absolute;right:18px;bottom:18px;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px;font-weight:800;background:rgba(255,255,255,.22);transition:transform .2s}
-.mode.hand .arr{background:var(--bg)}@media(hover:hover){.mode:hover .arr{transform:translateX(4px)}}
-.mode.deckb{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:18px;padding:20px 22px;color:#fff;background:linear-gradient(120deg,#FF7A59 0%,#FF5C8A 52%,#8A63F5 100%);box-shadow:0 8px 0 #C8456B,0 18px 36px rgba(255,92,138,.3)}
-.deckb .dtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.deckb .dtx small{max-width:34ch;font-size:15px}
-.deckb .dbadge{align-self:flex-start;background:rgba(255,255,255,.22);border-radius:99px;padding:3px 11px;font-size:12px;font-weight:800;margin-bottom:4px}
-.deckb .tags{margin-top:10px;padding-top:0}.deckb .arr{position:static;flex:none;margin-left:auto}
-.deckb .dart{flex:none;width:150px;height:104px;position:relative}.deckb .dart i{position:absolute;border-radius:12px;box-shadow:0 8px 18px rgba(60,20,80,.3);transition:transform .25s}
-.deckb .dart i:nth-child(1){left:0;top:16px;width:96px;height:62px;background:#fff;transform:rotate(-8deg)}
-.deckb .dart i:nth-child(2){left:30px;top:8px;width:96px;height:62px;background:linear-gradient(135deg,#FFE3A6,#FFC53D);transform:rotate(-1deg)}
-.deckb .dart i:nth-child(3){left:54px;top:26px;width:96px;height:62px;background:linear-gradient(135deg,#12304A,#1B8A8C);transform:rotate(7deg)}
-.deckb .dart i:nth-child(3):after{content:"";position:absolute;left:12px;top:14px;width:46px;height:7px;border-radius:4px;background:rgba(255,255,255,.85);box-shadow:0 14px 0 -1px rgba(255,255,255,.45),0 26px 0 -1px rgba(255,255,255,.45)}@media(hover:hover){.deckb:hover .dart i:nth-child(1){transform:rotate(-14deg) translateX(-6px)}}@media(hover:hover){.deckb:hover .dart i:nth-child(3){transform:rotate(12deg) translateX(6px)}}
-@media(max-width:560px){.mode.deckb{flex-wrap:wrap;padding:18px}.deckb .dart{order:-1;width:130px;height:90px}.deckb .arr{display:none}}
+/* ===== Tayyorlash menyusi ===== */
+.cm{display:grid;gap:20px;margin-top:18px}
+.cg{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cgh{display:flex;align-items:center;gap:10px;font-family:"Baloo 2";font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cgh:after{content:"";flex:1;height:2px;border-radius:2px;background:var(--line)}
+.mode{position:relative;text-align:left;border-radius:24px;display:flex;overflow:hidden;min-width:0;transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.mode:hover{transform:translateY(-3px)}}
+.mode:active{transform:translateY(2px) scale(.985)}
+.mode b{font-family:"Baloo 2";font-size:22px;line-height:1.05;font-weight:700}
+.mode small{font-size:13.5px;line-height:1.3;font-weight:700}
+.mode .mi{flex:none;width:52px;height:52px;border-radius:17px;display:grid;place-items:center}
+.mode .arr{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;font-weight:800;transition:transform .2s}
+@media(hover:hover){.mode:hover .arr{transform:translateX(3px)}}
+.mode .tags{display:flex;gap:5px;flex-wrap:wrap}
+.mode .tags i{font-style:normal;background:rgba(255,255,255,.22);border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:800;line-height:1.5}
+/* AI — asosiy */
+.mode.ai{align-items:center;gap:14px;padding:16px 16px 16px 14px;color:#fff;background:linear-gradient(135deg,#4B6BFF 0%,#8A63F5 62%,#C86BFF 100%);box-shadow:0 6px 0 #3149D6,0 16px 30px rgba(75,107,255,.28)}
+.mode.ai:before{content:"";position:absolute;right:-40px;top:-60px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 68%);pointer-events:none}
+.mode.ai .mi{width:60px;height:60px;border-radius:20px;background:rgba(255,255,255,.18)}
+.mode.ai .orb{--sz:42px;background:rgba(255,255,255,.24);animation:none}
+.mode.ai .mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mode.ai .mtt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mode.ai b{font-size:25px}
+.mode.ai small{opacity:.92}
+.mode.ai .tags{margin-top:7px}
+.mode .rec{background:#FFC53D;color:#5B3B00;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:800;letter-spacing:.02em}
+.mode.ai .arr{background:rgba(255,255,255,.24);position:relative}
+/* Qo'lda / Savollar tuzish — ikkinchi darajali */
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode.qb,.mode.hand{flex-direction:column;gap:3px;padding:14px;background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow);color:var(--ink)}
+.mode.qb small,.mode.hand small{color:var(--muted)}
+.mode.qb b,.mode.hand b{font-size:19px;margin-top:8px}
+.mtop{display:flex;align-items:center;justify-content:space-between}
+.mode.qb .mi{background:rgba(39,201,154,.16);color:#0FA58F}
+.mode.hand .mi{background:rgba(255,197,61,.22)}
+.mode.qb .arr,.mode.hand .arr{background:var(--bg);color:var(--muted)}
+.mode .mi svg.pen{width:34px;height:34px;overflow:visible}
+@media(hover:hover){.mode.qb:hover,.mode.hand:hover{border-color:var(--blue)}}
+/* Taqdimot */
+.mode.deckb{align-items:center;gap:14px;padding:16px 14px 16px 12px;color:#fff;background:linear-gradient(120deg,#FF7A59 0%,#FF5C8A 55%,#8A63F5 100%);box-shadow:0 6px 0 #C8456B,0 16px 30px rgba(255,92,138,.28)}
+.mode.deckb:before{content:"";position:absolute;left:-30px;bottom:-70px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 68%);pointer-events:none}
+.deckb .dtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;position:relative}
+.deckb .dbadge{align-self:flex-start;background:rgba(255,255,255,.24);border-radius:99px;padding:1px 9px;font-size:11px;font-weight:800}
+.deckb b{font-size:22px}
+.deckb small{opacity:.92}
+.deckb .tags{margin-top:6px;display:none}
+.deckb .arr{background:rgba(255,255,255,.24)}
+.deckb .dart{flex:none;width:92px;height:74px;position:relative;margin-left:2px}
+.deckb .dart i{position:absolute;border-radius:9px;box-shadow:0 6px 12px rgba(60,20,80,.28);transition:transform .25s;width:56px;height:38px}
+.deckb .dart i:nth-child(1){left:0;top:14px;background:#fff;transform:rotate(-9deg)}
+.deckb .dart i:nth-child(2){left:16px;top:8px;background:linear-gradient(135deg,#FFE3A6,#FFC53D);transform:rotate(-1deg)}
+.deckb .dart i:nth-child(3){left:34px;top:22px;background:linear-gradient(135deg,#12304A,#1B8A8C);transform:rotate(7deg)}
+.deckb .dart i:nth-child(3):after{content:"";position:absolute;left:7px;top:9px;width:26px;height:4px;border-radius:3px;background:rgba(255,255,255,.88);box-shadow:0 8px 0 -.5px rgba(255,255,255,.5),0 15px 0 -.5px rgba(255,255,255,.35)}
+@media(hover:hover){.mode.deckb:hover .dart i:nth-child(1){transform:rotate(-14deg) translateX(-3px)}.mode.deckb:hover .dart i:nth-child(3){transform:rotate(12deg) translateX(3px)}}
+/* Keng ekran: chap — test guruhi, o'ng — taqdimot */
+@media(min-width:760px){
+  .cm{grid-template-columns:1.45fr 1fr;gap:22px;align-items:stretch}
+  .mode.ai{padding:20px 20px 20px 18px}
+  .mode.ai .mi{width:68px;height:68px;border-radius:22px}.mode.ai .orb{--sz:48px}
+  .mode.ai b{font-size:28px}
+  .mode.qb,.mode.hand{padding:16px}
+  .cg:last-child .deckb{flex:1;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:12px;padding:20px}
+  .cg:last-child .deckb .dart{width:150px;height:116px;margin-top:6px}
+  .cg:last-child .deckb .dart i{width:92px;height:62px;border-radius:12px}
+  .cg:last-child .deckb .dart i:nth-child(1){top:22px}.cg:last-child .deckb .dart i:nth-child(2){left:28px;top:10px}.cg:last-child .deckb .dart i:nth-child(3){left:54px;top:36px}
+  .cg:last-child .deckb .dart i:nth-child(3):after{left:12px;top:14px;width:46px;height:7px;box-shadow:0 14px 0 -1px rgba(255,255,255,.5),0 26px 0 -1px rgba(255,255,255,.35)}
+  .cg:last-child .deckb .dtx{flex:none;width:100%}
+  .cg:last-child .deckb .arr{position:absolute;right:16px;top:16px}
+  .cg:last-child .deckb .tags{display:flex}
+}
+@media(max-width:360px){.mode.ai b{font-size:22px}.mode.ai .mi{width:52px;height:52px}.deckb .dart{width:76px}.mode.qb b,.mode.hand b{font-size:17px}}
 #p-slides .sx-bootw{min-height:40vh}
 .pen .pg{transform-origin:10px 38px;animation:penw 2.4s ease-in-out infinite}
 .pen .ln{stroke-dasharray:30;animation:penl 2.4s ease-in-out infinite}
@@ -650,9 +696,6 @@ html{background:var(--bg)}
 .ic-class .pj{transform-box:fill-box;transform-origin:left center;animation:pjw 2.4s ease-in-out infinite}@keyframes pjw{50%{transform:scaleX(.55)}}.ic-class .pk{transform-box:fill-box;transform-origin:center;animation:pkk 1.8s ease-in-out infinite}@keyframes pkk{50%{transform:scale(1.35)}}
 
 /* ===== Savollar tuzish (Tuzish bo’limi) ===== */
-@media(min-width:700px){.modes{grid-template-columns:repeat(3,1fr)}}
-.mode.qb{color:#fff;background:linear-gradient(140deg,#0FA58F 0%,#27C99A 55%,#7BE8C6 100%);box-shadow:0 8px 0 #0B7F6D,0 18px 36px rgba(15,165,143,.28)}
-.mode.qb .mi{background:rgba(255,255,255,.2)}.mode.qb .mi span{font-size:38px;line-height:1}
 .qbd .qb-ta{min-height:190px;resize:vertical;line-height:1.45;font-size:15px}
 .qb-r{margin:8px 0 0}.qb-r .go{flex:none}
 .qb-ok{color:#0F7A5A}.qb-wr{color:#B8362B}
@@ -1078,11 +1121,33 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
 <section class="page" id="p-yaratish">
   <div id="cmode">
   <div class="ph"><button class="icon-btn sbx" data-search aria-label="Qidirish" title="Qidirish"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><h1>Tayyorlash</h1><p>Qaysi usul qulay?</p></div>
-  <div class="modes">
-    <button class="mode ai" data-go="ai-test" type="button"><span class="mi"><span class="orb " aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path class="s2" d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/><path class="s3" d="M5 17l.6 1.4L7 19l-1.4.6L5 21l-.6-1.4L3 19l1.4-.6z"/></svg></span></span><b>AI bilan</b><small>Fayl yuklang: test, savol-javob, to’g’ri/noto’g’ri</small><span class="tags"><i>PDF</i><i>Word</i><i>PowerPoint</i></span><span class="arr" aria-hidden="true">→</span></button>
-    <button class="mode hand" data-manual type="button"><span class="mi"><svg class="pen" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" d="M8 42h32" stroke="#E8A400" stroke-width="3" stroke-linecap="round" fill="none"/><g class="pg"><path d="M30 6l8 8-18 18-10 2 2-10z" fill="#FFC53D" stroke="#B87A00" stroke-width="2" stroke-linejoin="round"/></g></svg></span><b>Qo’lda</b><small>Test, savol-javob yoki to’g’ri/noto’g’ri</small><span class="arr" aria-hidden="true">→</span></button>
-    <button class="mode qb" data-qmode type="button"><span class="mi"><span aria-hidden="true">📝</span></span><b>Savollar tuzish</b><small>Matn yopishtiring: test, savol-javob, to’g’ri/noto’g’ri</small><span class="tags"><i>Matn</i><i>Word’dan</i><i>Tez</i></span><span class="arr" aria-hidden="true">→</span></button>
-    <button class="mode deckb" data-go="slides" type="button"><span class="dart" aria-hidden="true"><i></i><i></i><i></i></span><span class="dtx"><span class="dbadge">Yangi</span><b>Taqdimot tayyorlash</b><small>Mavzuni yozing — AI reja, matn va rasmli slaydlarni tayyorlaydi</small><span class="tags"><i>Rasmli</i><i>Tahrirlash</i><i>PowerPoint</i></span></span><span class="arr" aria-hidden="true">→</span></button>
+  <div class="cm">
+    <section class="cg" aria-labelledby="cg-t">
+      <h2 class="cgh" id="cg-t">Test va savollar</h2>
+      <button class="mode ai" data-go="ai-test" type="button">
+        <span class="mi"><span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path class="s2" d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/><path class="s3" d="M5 17l.6 1.4L7 19l-1.4.6L5 21l-.6-1.4L3 19l1.4-.6z"/></svg></span></span>
+        <span class="mt"><span class="mtt"><b>AI bilan</b><span class="rec">Tavsiya</span></span><small>Fayl yuklang — AI savollarni o’zi yozadi</small><span class="tags"><i>PDF</i><i>Word</i><i>PowerPoint</i></span></span>
+        <span class="arr" aria-hidden="true">→</span>
+      </button>
+      <div class="mrow">
+        <button class="mode qb" data-qmode type="button">
+          <span class="mtop"><span class="mi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="3"/><path d="M9 3h6v3.2H9z" fill="currentColor"/><path d="M9 12h6M9 16h4"/></svg></span><span class="arr" aria-hidden="true">→</span></span>
+          <b>Savollar tuzish</b><small>Matnni yopishtiring</small>
+        </button>
+        <button class="mode hand" data-manual type="button">
+          <span class="mtop"><span class="mi"><svg class="pen" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" d="M8 42h32" stroke="#E8A400" stroke-width="3" stroke-linecap="round" fill="none"/><g class="pg"><path d="M30 6l8 8-18 18-10 2 2-10z" fill="#FFC53D" stroke="#B87A00" stroke-width="2" stroke-linejoin="round"/></g></svg></span><span class="arr" aria-hidden="true">→</span></span>
+          <b>Qo’lda</b><small>O’zingiz yozasiz</small>
+        </button>
+      </div>
+    </section>
+    <section class="cg" aria-labelledby="cg-d">
+      <h2 class="cgh" id="cg-d">Taqdimot</h2>
+      <button class="mode deckb" data-go="slides" type="button">
+        <span class="dart" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="dtx"><span class="dbadge">Yangi</span><b>Taqdimot tayyorlash</b><small>Mavzu yozing — slaydlar tayyor</small><span class="tags"><i>Rasmli</i><i>Tahrirlash</i><i>PowerPoint</i></span></span>
+        <span class="arr" aria-hidden="true">→</span>
+      </button>
+    </section>
   </div>
   </div>
   <div id="cwiz">
@@ -1271,6 +1336,10 @@ Object.assign(window.RX,{'Yangi daraja':'Новый уровень','Avval mavzu
 <script>
 (function(){var RU={"Sirli kartalar": "Тайные карточки", "Proyektorda, guruhlar bilan": "На проекторе, по группам", "20–30 daq": "20–30 мин", "Savollar kartalar ortiga yashiriladi: sovg’a, shartli va minus kartalar ham uchraydi. Ustoz proyektorda guruhlar ballini boshqaradi.": "Вопросы спрятаны за карточками: встречаются подарочные, условные и минусовые карточки. Учитель ведёт счёт групп на проекторе.", "Savollar tuzish": "Составление вопросов", "Savollarni matn qilib yopishtiring — tez tayyor": "Вставьте вопросы текстом — готово быстро", "Matn": "Текст", "Word’dan": "Из Word", "Tez": "Быстро", "Savollarni bo’sh qator bilan ajrating. To’g’ri javob oldiga * qo’ying yoki “Javob: B” deb yozing.": "Разделяйте вопросы пустой строкой. Перед верным ответом поставьте * или напишите «Ответ: B».", "Yopish": "Закрыть", "Mavzu": "Тема", "Masalan: Kasrlar": "Например: Дроби", "Savollar matni": "Текст вопросов", "Namuna qo’yish": "Вставить пример", "savol topildi": "вопросов найдено", "ta savolda to’g’ri javob belgilanmagan — 1-variant olinadi": "вопр.: верный ответ не отмечен — берётся 1-й вариант", "Hali savol topilmadi. Namunaga qarang.": "Вопросов пока нет. Посмотрите пример.", "Qaysi metod uchun?": "Для какого метода?", "Bekor qilish": "Отмена", "Davom etish": "Продолжить", "Ko’pi bilan": "Не более", "ta savol olindi": "вопросов взято", "1. Fon mavzusini tanlang": "1. Выберите тему фона", "Hayvonot olami": "Мир животных", "Kosmos": "Космос", "Avtomobillar": "Автомобили", "Qiziqarli olam": "Весёлый мир", "2. Guruhlar soni": "2. Количество групп", "Guruh nomi": "Название группы", "Guruh": "Группа", "3. Kartalar soni": "3. Количество карточек", "4. Maxsus kartalar (ixtiyoriy)": "4. Особые карточки (по желанию)", "Shartli kartalar": "Условные карточки", "Savol + shart. Shart bajarilsa ko’proq ball, bajarilmasa 0": "Вопрос + условие. Выполнили — больше баллов, нет — 0", "Har xil yutuqli: tekin ball beradi": "Разные призы: дают баллы просто так", "Tuzoq: guruhdan ball ayiriladi": "Ловушка: у группы отнимаются баллы", "savol": "вопрос", "shartli": "с условием", "karta": "карточек", "Savollardan": "Из вопросов", "tasi tasodifiy tanlanadi": "выбираются случайно", "O’z shartlaringizni yozish": "Написать свои условия", "Har qatorda bitta shart. Bo’sh qoldirsangiz, tayyor shartlar ishlatiladi.": "По одному условию в строке. Если пусто — готовые условия.", "O’yinni boshlash": "Начать игру", "Ballni qo’lda tuzatish": "Исправить баллы вручную", "To’liq ekran": "Во весь экран", "Yakunlash": "Завершить", "NAVBAT": "ХОД", "Karta": "Карточка", "Savol kartasi": "Карточка-вопрос", "Shartli karta": "Условная карточка", "ball": "баллов", "Taymer": "Таймер", "SHART": "УСЛОВИЕ", "Kimga beramiz? Guruhni tanlang.": "Кому отдаём? Выберите группу.", "Qaysi guruhdan ayiramiz? Guruhni tanlang.": "У какой группы отнимаем? Выберите группу.", "Orqaga": "Назад", "Javobni ko’rsatish": "Показать ответ", "Kim javob berdi? To’g’ri javob va shart bajarilsa ball beriladi.": "Кто ответил? Баллы — за верный ответ и выполненное условие.", "Kim to’g’ri javob berdi?": "Кто ответил верно?", "Kim oladi?": "Кто получает?", "Kimdan ayiramiz?": "У кого отнимаем?", "Bajardi": "Выполнили", "To’g’ri": "Верно", "Bajara olmadi": "Не выполнили", "Noto’g’ri": "Неверно", "Ballni berish": "Дать баллы", "Ballni ayirish": "Снять баллы", "To’g’ri javob!": "Верный ответ!", "Shart bajarildi!": "Условие выполнено!", "Sovg’a!": "Подарок!", "Bu safar ball yo’q": "В этот раз без баллов", "O’yin to’xtatilsinmi?": "Остановить игру?", "Joriy ballar saqlanmaydi.": "Текущие баллы не сохранятся.", "To’xtatish": "Остановить", "O’yin yakunlansinmi?": "Завершить игру?", "Ochilmagan kartalar qoladi, natija hozirgi ballar bo’yicha hisoblanadi.": "Неоткрытые карточки останутся, итог — по текущим баллам.", "To’liq ekran ochilmadi": "Не удалось открыть полный экран", "Bu brauzer to’liq ekranni qo’llamaydi": "Браузер не поддерживает полный экран", "Durang!": "Ничья!", "G’olib": "Победитель", "Qayta o’ynash": "Играть снова", "Sozlamalar": "Настройки", "Yangi daraja": "Новый уровень", "Javobni 10 soniya ichida ayting": "Ответьте за 10 секунд", "Javobni o’rnidan turib, to’liq gap bilan ayting": "Ответьте стоя, полным предложением", "Javobni bitta misol keltirib izohlang": "Объясните ответ одним примером", "Javob berishdan oldin mavzuga oid bitta atama ayting": "Перед ответом назовите один термин по теме", "Javobni guruh bo’lib, bir ovozdan ayting": "Ответьте всей группой хором", "Sherlar": "Львы", "Burgutlar": "Орлы", "Delfinlar": "Дельфины", "Fillar": "Слоны", "Pandalar": "Панды", "Tulkilar": "Лисы", "Raketalar": "Ракеты", "Sayyoralar": "Планеты", "Yulduzlar": "Звёзды", "Kometalar": "Кометы", "Musofirlar": "Пришельцы", "Oylar": "Луны", "Poygachilar": "Гонщики", "Politsiya": "Полиция", "O’t o’chiruvchilar": "Пожарные", "Tez yordam": "Скорая помощь", "Traktorchilar": "Трактористы", "Avtobuschilar": "Автобусники", "Pitsa": "Пицца", "Donat": "Пончик", "Sharlar": "Шарики", "Konfetlar": "Конфеты", "Ayiqchalar": "Мишки", "Yakkashoxlar": "Единороги", "Yutuqli karta": "Выигрышная карточка", "Zararli karta": "Штрафная карточка", "Yutuqli kartalar": "Выигрышные карточки", "Zararli kartalar": "Штрафные карточки", "Yutuqli karta!": "Выигрышная карточка!", "Voy, zararli karta!": "Ой, штрафная карточка!", "Zararli karta!": "Штрафная карточка!", "yutuqli": "выигрышных", "zararli": "штрафных", "Maxsus kartalar": "Особые карточки", "Yutuqli, shartli va zararli kartalarni o’zingiz qo’shing yoki o’zgartiring. Hammasini o’chirsangiz, maxsus kartalar bo’lmaydi.": "Добавляйте и меняйте выигрышные, условные и штрафные карточки. Если удалить все — особых карточек не будет.", "Nomi (ixtiyoriy), masalan: Omad kuni!": "Название (по желанию), например: День удачи!", "Shart, masalan: Javobni 10 soniyada ayting": "Условие, например: Ответьте за 10 секунд", "Nomi (ixtiyoriy), masalan: Tuzoq!": "Название (по желанию), например: Ловушка!", "O’chirish": "Удалить", "Bu darsning o’zingiz tuzgan maxsus kartalari ishlatiladi": "Используются особые карточки, которые вы создали для этого урока", "Sirli kartalar uchun": "Для «Тайных карточек»", "Savol va javob faqat manbadan, mavzuning eng muhim va esda qolarli joylaridan. Yutuqli, shartli va zararli kartalarni keyin tahrirlaysiz.": "Вопрос и ответ — только из источника, из самых важных и запоминающихся мест темы. Выигрышные, условные и штрафные карточки отредактируете потом."},EN={"Sirli kartalar": "Secret Cards", "Proyektorda, guruhlar bilan": "On the projector, in groups", "20–30 daq": "20–30 min", "Savollar kartalar ortiga yashiriladi: sovg’a, shartli va minus kartalar ham uchraydi. Ustoz proyektorda guruhlar ballini boshqaradi.": "Questions are hidden behind cards: gift, challenge and minus cards appear too. The teacher manages group scores on the projector.", "Savollar tuzish": "Write questions", "Savollarni matn qilib yopishtiring — tez tayyor": "Paste your questions as text — ready fast", "Matn": "Text", "Word’dan": "From Word", "Tez": "Fast", "Savollarni bo’sh qator bilan ajrating. To’g’ri javob oldiga * qo’ying yoki “Javob: B” deb yozing.": "Separate questions with a blank line. Put * before the correct answer or write “Answer: B”.", "Yopish": "Close", "Mavzu": "Topic", "Masalan: Kasrlar": "For example: Fractions", "Savollar matni": "Questions text", "Namuna qo’yish": "Insert sample", "savol topildi": "questions found", "ta savolda to’g’ri javob belgilanmagan — 1-variant olinadi": "questions have no correct answer marked — option 1 is used", "Hali savol topilmadi. Namunaga qarang.": "No questions yet. See the sample.", "Qaysi metod uchun?": "For which method?", "Bekor qilish": "Cancel", "Davom etish": "Continue", "Ko’pi bilan": "At most", "ta savol olindi": "questions taken", "1. Fon mavzusini tanlang": "1. Choose a background theme", "Hayvonot olami": "Animal world", "Kosmos": "Space", "Avtomobillar": "Cars", "Qiziqarli olam": "Fun world", "2. Guruhlar soni": "2. Number of groups", "Guruh nomi": "Group name", "Guruh": "Group", "3. Kartalar soni": "3. Number of cards", "4. Maxsus kartalar (ixtiyoriy)": "4. Special cards (optional)", "Shartli kartalar": "Challenge cards", "Savol + shart. Shart bajarilsa ko’proq ball, bajarilmasa 0": "Question + condition. Done: more points, not done: 0", "Har xil yutuqli: tekin ball beradi": "Different prizes: free points", "Tuzoq: guruhdan ball ayiriladi": "Trap: points are taken from a group", "savol": "question", "shartli": "challenge", "karta": "cards", "Savollardan": "Of the questions", "tasi tasodifiy tanlanadi": "are picked at random", "O’z shartlaringizni yozish": "Write your own conditions", "Har qatorda bitta shart. Bo’sh qoldirsangiz, tayyor shartlar ishlatiladi.": "One condition per line. If empty, built-in conditions are used.", "O’yinni boshlash": "Start the game", "Ballni qo’lda tuzatish": "Adjust scores manually", "To’liq ekran": "Full screen", "Yakunlash": "Finish", "NAVBAT": "TURN", "Karta": "Card", "Savol kartasi": "Question card", "Shartli karta": "Challenge card", "ball": "points", "Taymer": "Timer", "SHART": "CONDITION", "Kimga beramiz? Guruhni tanlang.": "Who gets it? Pick a group.", "Qaysi guruhdan ayiramiz? Guruhni tanlang.": "Whose points do we take? Pick a group.", "Orqaga": "Back", "Javobni ko’rsatish": "Show answer", "Kim javob berdi? To’g’ri javob va shart bajarilsa ball beriladi.": "Who answered? Points are given for a correct answer and a met condition.", "Kim to’g’ri javob berdi?": "Who answered correctly?", "Kim oladi?": "Who gets it?", "Kimdan ayiramiz?": "Whose points go down?", "Bajardi": "Done", "To’g’ri": "Correct", "Bajara olmadi": "Not done", "Noto’g’ri": "Wrong", "Ballni berish": "Give points", "Ballni ayirish": "Take points", "To’g’ri javob!": "Correct answer!", "Shart bajarildi!": "Condition met!", "Sovg’a!": "Gift!", "Bu safar ball yo’q": "No points this time", "O’yin to’xtatilsinmi?": "Stop the game?", "Joriy ballar saqlanmaydi.": "Current scores will not be saved.", "To’xtatish": "Stop", "O’yin yakunlansinmi?": "End the game?", "Ochilmagan kartalar qoladi, natija hozirgi ballar bo’yicha hisoblanadi.": "Unopened cards stay closed; results use the current scores.", "To’liq ekran ochilmadi": "Could not open full screen", "Bu brauzer to’liq ekranni qo’llamaydi": "This browser does not support full screen", "Durang!": "Draw!", "G’olib": "Winner", "Qayta o’ynash": "Play again", "Sozlamalar": "Settings", "Yangi daraja": "New level", "Javobni 10 soniya ichida ayting": "Answer within 10 seconds", "Javobni o’rnidan turib, to’liq gap bilan ayting": "Answer standing up, in a full sentence", "Javobni bitta misol keltirib izohlang": "Explain the answer with one example", "Javob berishdan oldin mavzuga oid bitta atama ayting": "Before answering, name one term from the topic", "Javobni guruh bo’lib, bir ovozdan ayting": "Answer together as a group, in unison", "Sherlar": "Lions", "Burgutlar": "Eagles", "Delfinlar": "Dolphins", "Fillar": "Elephants", "Pandalar": "Pandas", "Tulkilar": "Foxes", "Raketalar": "Rockets", "Sayyoralar": "Planets", "Yulduzlar": "Stars", "Kometalar": "Comets", "Musofirlar": "Aliens", "Oylar": "Moons", "Poygachilar": "Racers", "Politsiya": "Police", "O’t o’chiruvchilar": "Firefighters", "Tez yordam": "Ambulance", "Traktorchilar": "Tractor drivers", "Avtobuschilar": "Bus drivers", "Pitsa": "Pizza", "Donat": "Donut", "Sharlar": "Balloons", "Konfetlar": "Candies", "Ayiqchalar": "Teddies", "Yakkashoxlar": "Unicorns", "Yutuqli karta": "Reward card", "Zararli karta": "Minus card", "Yutuqli kartalar": "Reward cards", "Zararli kartalar": "Minus cards", "Yutuqli karta!": "Reward card!", "Voy, zararli karta!": "Oops, a minus card!", "Zararli karta!": "Minus card!", "yutuqli": "reward", "zararli": "minus", "Maxsus kartalar": "Special cards", "Yutuqli, shartli va zararli kartalarni o’zingiz qo’shing yoki o’zgartiring. Hammasini o’chirsangiz, maxsus kartalar bo’lmaydi.": "Add or edit reward, challenge and minus cards. If you delete them all, there will be no special cards.", "Nomi (ixtiyoriy), masalan: Omad kuni!": "Name (optional), e.g. Lucky day!", "Shart, masalan: Javobni 10 soniyada ayting": "Condition, e.g. Answer within 10 seconds", "Nomi (ixtiyoriy), masalan: Tuzoq!": "Name (optional), e.g. Trap!", "O’chirish": "Delete", "Bu darsning o’zingiz tuzgan maxsus kartalari ishlatiladi": "The special cards you made for this lesson are used", "Sirli kartalar uchun": "For Secret Cards", "Savol va javob faqat manbadan, mavzuning eng muhim va esda qolarli joylaridan. Yutuqli, shartli va zararli kartalarni keyin tahrirlaysiz.": "Question and answer only from the source, from the most important and memorable parts. You will edit reward, challenge and minus cards afterwards."};
 [[window.RX,RU],[window.EN,EN]].forEach(function(p){var o=p[0]||{};Object.keys(p[1]).forEach(function(k){if(!(k in o))o[k]=p[1][k]})})})();
+</script>
+<script>
+(function(){var RU={"Test va savollar":"Тесты и вопросы","Taqdimot":"Презентация","Tavsiya":"Рекомендуем","Fayl yuklang — AI savollarni o’zi yozadi":"Загрузите файл — ИИ сам напишет вопросы","Matnni yopishtiring":"Вставьте текст","O’zingiz yozasiz":"Пишете вопросы сами","Mavzu yozing — slaydlar tayyor":"Напишите тему — слайды готовы","Rasmli":"С картинками","Yangi":"Новое"},EN={"Test va savollar":"Tests & questions","Taqdimot":"Presentation","Tavsiya":"Recommended","Fayl yuklang — AI savollarni o’zi yozadi":"Upload a file — AI writes the questions","Matnni yopishtiring":"Paste your text","O’zingiz yozasiz":"Write the questions yourself","Mavzu yozing — slaydlar tayyor":"Type a topic — slides are ready","Rasmli":"Illustrated","Yangi":"New"};
+[[window.RX=window.RX||{},RU],[window.EN=window.EN||{},EN]].forEach(function(p){Object.keys(p[1]).forEach(function(k){if(!(k in p[0]))p[0][k]=p[1][k]})})})();
 </script>
 <script>
 (function(){
