@@ -773,7 +773,7 @@ window.Crossword={
   aiRequest:function(n){return aiHint(n)},
   fromAI:function(qs){var api=window.aiTestApi;return api?convertAI(qs||[],{},api):[]},
   createFrom:function(o){startEdit({m:'cross',title:o.title||'',cw:{words:o.words||[],secret:''}},true);S.chg=1},
-  create:function(){startEdit({m:'cross',title:'',cw:{words:[],secret:''}},true)},
+  create:function(mode){startEdit({m:'cross',title:'',cw:{words:[],secret:''}},true);if(mode==='manual'&&S&&S.v==='edit'){S.manual=true;S.words.push({a:'',q:''});paintEdit();var f0=$('#cw-w input');if(f0)f0.focus()}},
   edit:function(l){if(l&&l.cw)startEdit(l,false)},
   host:function(l){if(!(l&&l.cw))return;if(window.CwRoom)window.CwRoom.choose(l);else playStart(l,clone(l.cw),null)},
   play:function(l,cw,hooks){if(l&&cw)playStart(l,clone(cw),null,hooks||null)},
