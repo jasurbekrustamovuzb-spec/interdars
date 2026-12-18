@@ -387,6 +387,7 @@ var CSS2=`#cw.dark{background:#14123A;color:#fff;color-scheme:dark}
 #cw .pl-h .ic{width:40px;height:40px;background:rgba(255,255,255,.12);color:#fff}
 #cw .pl-t{flex:1;min-width:0;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cw .pl-st{display:flex;gap:6px;flex:none}
+#cw .pl-lb{background:rgba(255,197,61,.2);color:#FFD76A;border-radius:999px;padding:5px 10px;font-weight:800;font-size:13px;white-space:nowrap;border:0;cursor:pointer}
 #cw .pl-st span{background:rgba(255,255,255,.12);border-radius:999px;padding:5px 10px;font-weight:800;font-size:13px;white-space:nowrap}
 #cw .pl-sec{display:flex;align-items:center;gap:6px;justify-content:center;padding:8px 10px;flex:none;flex-wrap:wrap}
 #cw .sl{width:32px;height:38px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:18px;background:rgba(255,255,255,.1);border:2px dashed rgba(255,197,61,.55);color:#FFC53D}
@@ -457,7 +458,7 @@ var CSS2=`#cw.dark{background:#14123A;color:#fff;color-scheme:dark}
 `;
 var BASE=[['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['Z','X','C','V','B','N','M']];
 function ck(r,c){return r+','+c}
-function playStart(l,cw,from){
+function playStart(l,cw,from,hooks){
   open();R.className='dark';
   var ws=(cw.words||[]).filter(okWord);
   if(ws.length<2){close();say('Krossvordda kamida 2 ta so’z bo’lishi kerak');return}
@@ -466,7 +467,7 @@ function playStart(l,cw,from){
   Object.keys(B.grid).forEach(function(k){cells[k]={ch:B.grid[k],v:'',lock:0,hint:0};cc[k]=[]});
   B.clues.forEach(function(q,i){q.cells=[];for(var k=0;k<q.a.length;k++){var key=q.d?ck(q.r+k,q.c):ck(q.r,q.c+k);q.cells.push(key);cc[key].push(i)}q.done=0});
   var sec=units(cw.secret||''),slots=(lay.s||[]).length===sec.length?sec.map(function(u,i){return{u:u,key:ck(lay.s[i][0],lay.s[i][1]),on:0}}):[];
-  PL={l:l,cw:c2,from:from||null,lay:lay,B:B,cells:cells,cc:cc,cur:0,pos:0,found:0,score:0,wrong:0,streak:0,hints:0,t0:Date.now(),el:0,tab:'g',slots:slots,gold:{},guessed:0,end:0,timer:0,chk:0,toast:0,N:B.clues.length};
+  PL={hooks:hooks||null,l:l,cw:c2,from:from||null,lay:lay,B:B,cells:cells,cc:cc,cur:0,pos:0,found:0,score:0,wrong:0,streak:0,hints:0,t0:Date.now(),el:0,tab:'g',slots:slots,gold:{},guessed:0,end:0,timer:0,chk:0,toast:0,N:B.clues.length};
   slots.forEach(function(s){PL.gold[s.key]=1});
   PL.stop=function(){if(PL&&PL.ro)PL.ro.disconnect();clearInterval(PL.timer);clearTimeout(PL.chk);clearTimeout(PL.toast);document.removeEventListener('keydown',onKey,true);window.removeEventListener('resize',fit)};
   PL.timer=setInterval(function(){if(!PL||PL.end)return;PL.el=Math.floor((Date.now()-PL.t0)/1000);var e=$('#pl-tm');if(e)e.textContent=tfmt(PL.el)},1000);
@@ -481,11 +482,11 @@ function kbRows(){
 function plPaint(){
   var P=PL;if(P.zoom==null){try{P.zoom=localStorage.getItem('cwZoom')==='1'}catch(e){P.zoom=false}}
   var h='<div class="pl '+(P.tab==='q'?'tq':'tg')+'" id="pl">';
-  h+='<div class="pl-h"><button class="ic" data-p="x" aria-label="Chiqish">'+ico('x')+'</button><span class="pl-t">'+esc(P.l.title||'Krossvord')+'</span><div class="pl-st"><span id="pl-fd"></span><span id="pl-sc"></span><span id="pl-tm">0:00</span></div></div>';
+  h+='<div class="pl-h"><button class="ic" data-p="x" aria-label="Chiqish">'+ico('x')+'</button><span class="pl-t">'+esc(P.l.title||'Krossvord')+'</span><div class="pl-st">'+(P.hooks?'<button class="pl-lb" id="pl-lb" data-p="lb" aria-label="Reyting">🏆</button>':'')+'<span id="pl-fd"></span><span id="pl-sc"></span><span id="pl-tm">0:00</span></div></div>';
   if(P.slots.length)h+='<div class="pl-sec" id="pl-sec"></div>';
   h+='<div class="pl-tabs"><button data-p="tab" data-t="q" aria-pressed="'+(P.tab==='q')+'">📋 Savollar <span id="pl-tq"></span></button><button data-p="tab" data-t="g" aria-pressed="'+(P.tab==='g')+'">▦ Kataklar</button><button class="zm" data-p="zoom" aria-pressed="'+(!!P.zoom)+'" aria-label="Kataklarni kattalashtirish" title="Kataklarni kattalashtirish">🔍</button></div>';
   h+='<div class="pl-main"><div class="pl-gp"><div class="pl-cur" id="pl-cur"></div><div class="pl-gw" id="pl-gw"><div class="gr" id="pl-gr"></div></div>'+kbHTML()+'</div><div class="pl-cp" id="pl-cp"></div></div></div>';
-  R.innerHTML=h;paintGrid();paintClues();paintCur();paintStat();paintSec();fit();
+  R.innerHTML=h;paintGrid();paintClues();paintCur();paintStat();paintSec();fit();lbBadge();
   if(window.ResizeObserver){if(PL.ro)PL.ro.disconnect();PL.ro=new ResizeObserver(function(){fit()});PL.ro.observe($('#pl-gw'))}
   requestAnimationFrame(fit);setTimeout(fit,250)}
 function kbHTML(){
@@ -541,7 +542,15 @@ function paintClues(){
   e.innerHTML=g.map(function(gg){var items=P.B.clues.map(function(q,i){return q.d===gg[0]?'<button class="qi'+(q.done?' ok':'')+(i===P.cur?' cur':'')+'" data-p="q" data-i="'+i+'"><b>'+(q.done?'✓':q.n)+'</b><span>'+esc(q.q)+'<small>'+q.a.length+' harf'+(q.done?' · '+esc(q.a.join('')):'')+'</small></span></button>':''}).join('');
     return items?'<div class="qg"><h4>'+gg[1]+'</h4>'+items+'</div>':''}).join('');
   var t=$('#pl-tq');if(t)t.textContent=P.found+'/'+P.N}
-function paintStat(){var a=$('#pl-fd'),b=$('#pl-sc');if(a)a.textContent='✅ '+PL.found+'/'+PL.N;if(b)b.textContent='⭐ '+PL.score;var t=$('#pl-tq');if(t)t.textContent=PL.found+'/'+PL.N}
+function paintStat(){var a=$('#pl-fd'),b=$('#pl-sc');if(a)a.textContent='✅ '+PL.found+'/'+PL.N;if(b)b.textContent='⭐ '+PL.score;var t=$('#pl-tq');if(t)t.textContent=PL.found+'/'+PL.N;hookStat()}
+/* ===== xona (cwlive.js) bilan aloqa: faqat PL.hooks bo‘lsa ishlaydi ===== */
+function hookStat(){var h=PL&&PL.hooks;if(!h||!h.stat)return;try{h.stat({f:PL.found,N:PL.N,s:PL.score,d:PL.end?1:0,e:PL.end?PL.el:Math.floor((Date.now()-PL.t0)/1000)})}catch(e){}}
+function lbBadge(){var b=$('#pl-lb'),h=PL&&PL.hooks;if(!b||!h||!h.badge)return;try{b.textContent=h.badge()}catch(e){}}
+function lbHtml(){var h=PL&&PL.hooks;try{return h&&h.boardHtml?h.boardHtml():''}catch(e){return ''}}
+function lbToggle(){var o=$('#pl-lbo');if(o){o.remove();return}
+  o=document.createElement('div');o.className='ov';o.id='pl-lbo';
+  o.innerHTML='<div class="bx"><h2>🏆 Reyting</h2><div id="pl-lbb">'+lbHtml()+'</div><div class="row"><button class="wb wb-p" data-p="lbx">Yopish</button></div></div>';R.appendChild(o)}
+function lbRefresh(){if(!PL||!PL.hooks)return;lbBadge();var b=$('#pl-lbb');if(b)b.innerHTML=lbHtml()}
 function paintSec(){var e=$('#pl-sec');if(!e)return;
   e.innerHTML=PL.slots.map(function(s){return '<span class="sl'+(s.on?' on':'')+'">'+(s.on?esc(s.u):'?')+'</span>'}).join('')+(PL.guessed||PL.end?'':'<button class="sk" data-p="guess">🔑 Topdim!</button>')}
 function selClue(i,keepPos){
@@ -612,7 +621,7 @@ function guessGo(){
     var o=$('#pl-ov');if(o)o.remove();paintStat();toast('🎉 To’g’ri! Yashirin so’z topildi +20');if(window.confetti)try{confetti(innerWidth/2,innerHeight*.3,50)}catch(e){}}
   else{var m=$('#pl-gm');if(m)m.textContent='Bu emas — yana urinib ko’ring';i.select();P.score=Math.max(0,P.score-1);paintStat()}}
 function finish(){
-  var P=PL;if(!P||P.end)return;P.end=1;clearInterval(P.timer);P.el=Math.floor((Date.now()-P.t0)/1000);
+  var P=PL;if(!P||P.end)return;P.end=1;clearInterval(P.timer);P.el=Math.floor((Date.now()-P.t0)/1000);hookStat();
   P.slots.forEach(function(s){s.on=1});paintSec();
   var star=P.wrong<=1&&P.hints===0?3:P.wrong<=4&&P.hints<=2?2:1;
   if(window.confetti)for(var n=0;n<4;n++)(function(n){setTimeout(function(){try{confetti(innerWidth*(.2+.2*n),innerHeight*.25,40)}catch(e){}},n*250)})(n);
@@ -621,15 +630,17 @@ function finish(){
     o.innerHTML='<div class="bx"><div class="big">🏆</div><h2>Krossvord yechildi!</h2><div style="font-size:30px;letter-spacing:6px">'+'⭐'.repeat(star)+'<span style="opacity:.25">'+'⭐'.repeat(3-star)+'</span></div>'
       +(P.slots.length?'<p class="hint" style="margin-top:12px">Yashirin so’z:</p><div class="sc">'+P.slots.map(function(s,i){return '<span style="animation-delay:'+(i*120)+'ms">'+esc(s.u)+'</span>'}).join('')+'</div>':'')
       +'<div class="stt"><div><b>'+P.score+'</b><small>ball</small></div><div><b>'+tfmt(P.el)+'</b><small>vaqt</small></div><div><b>'+P.wrong+' / '+P.hints+'</b><small>xato / maslahat</small></div></div>'
-      +'<div class="row"><button class="wb wb-g" data-p="x">Yopish</button><button class="wb wb-p" data-p="again">🔄 Qayta o’ynash</button></div></div>';
+      +(P.hooks?'<div class="row"><button class="wb wb-p" data-p="x">🏆 Natijalarni ko’rish</button></div></div>':'<div class="row"><button class="wb wb-g" data-p="x">Yopish</button><button class="wb wb-p" data-p="again">🔄 Qayta o’ynash</button></div></div>');
     R.appendChild(o)},900)}
 function exitPlay(){
   var P=PL;if(!P)return;P.stop();PL=null;
   if(P.from){S=P.from;R.className='';paintEdit()}else close()}
 function plClick(e){
   var b=e.target.closest('[data-p]');if(!b)return;var a=b.dataset.p,P=PL;
-  if(a==='x'){exitPlay();return}
-  if(a==='again'){var l=P.l,cw=P.cw,from=P.from;P.stop();PL=null;playStart(l,cw,from);return}
+  if(a==='lb'){lbToggle();return}
+  if(a==='lbx'){var lo=$('#pl-lbo');if(lo)lo.remove();return}
+  if(a==='x'){if(P.hooks&&P.hooks.leave){P.hooks.leave();return}exitPlay();return}
+  if(a==='again'){if(P.hooks)return;var l=P.l,cw=P.cw,from=P.from;P.stop();PL=null;playStart(l,cw,from);return}
   if(a==='cell'){tapCell(b.dataset.k);return}
   if(a==='key'){typeKey(b.dataset.k);return}
   if(a==='bs'){back();return}
@@ -643,7 +654,7 @@ function plClick(e){
   if(a==='gno'){var o=$('#pl-ov');if(o)o.remove();return}
   if(a==='gok'){guessGo();return}}
 function onKey(e){
-  if(!PL||!R||R.hidden)return;var t=e.target;
+  if(!PL||!R||R.hidden||$('#pl-lbo'))return;var t=e.target;
   if(t&&t.id==='pl-gi'){if(e.key==='Enter'){e.preventDefault();guessGo()}else if(e.key==='Escape'){var o=$('#pl-ov');if(o)o.remove()}return}
   if($('#pl-ov')&&PL.end)return;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -712,7 +723,12 @@ window.Crossword={
   createFrom:function(o){startEdit({m:'cross',title:o.title||'',cw:{words:o.words||[],secret:''}},true);S.chg=1},
   create:function(){startEdit({m:'cross',title:'',cw:{words:[],secret:''}},true)},
   edit:function(l){if(l&&l.cw)startEdit(l,false)},
-  host:function(l){if(l&&l.cw)playStart(l,clone(l.cw),null)},
+  host:function(l){if(!(l&&l.cw))return;if(window.CwRoom)window.CwRoom.choose(l);else playStart(l,clone(l.cw),null)},
+  play:function(l,cw,hooks){if(l&&cw)playStart(l,clone(cw),null,hooks||null)},
+  hide:function(){if(R&&PL){R.hidden=true;document.documentElement.style.overflow='';document.documentElement.classList.remove('cw-open')}},
+  show:function(){if(R&&PL){R.hidden=false;document.documentElement.style.overflow='hidden';document.documentElement.classList.add('cw-open');setTimeout(fit,30)}},
+  board:function(){lbRefresh()},
+  stop:function(){if(PL&&PL.hooks)close()},
   docx:function(l,withKey){return makeDocx(l.title||'Krossvord',clone(l.cw),!!withKey).then(function(b){saveBlob(b,fname(l.title)+(withKey?' (javoblar)':'')+'.docx');say('Word fayl yuklab olindi')})},
   answers:function(l){if(l&&l.cw)showAnswers(l)}
 };
