@@ -387,6 +387,7 @@ var CSS2=`#cw.dark{background:#14123A;color:#fff;color-scheme:dark}
 #cw .pl-h .ic{width:40px;height:40px;background:rgba(255,255,255,.12);color:#fff}
 #cw .pl-t{flex:1;min-width:0;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cw .pl-st{display:flex;gap:6px;flex:none}
+#cw .c.pq{box-shadow:inset 0 0 0 2px var(--pe)}#cw .c.pe:not(.k){box-shadow:inset 0 0 0 3px var(--pe),0 0 10px var(--pe)}#cw .c .pt{position:absolute;top:-9px;left:50%;transform:translateX(-50%);z-index:6;font:800 9px/1.3 Nunito,system-ui,sans-serif;background:var(--pe);color:#111;padding:0 5px;border-radius:6px;white-space:nowrap;pointer-events:none;text-decoration:none}
 #cw .pl-lb{background:rgba(255,197,61,.2);color:#FFD76A;border-radius:999px;padding:5px 10px;font-weight:800;font-size:13px;white-space:nowrap;border:0;cursor:pointer}
 #cw .pl-st span{background:rgba(255,255,255,.12);border-radius:999px;padding:5px 10px;font-weight:800;font-size:13px;white-space:nowrap}
 #cw .pl-sec{display:flex;align-items:center;gap:6px;justify-content:center;padding:8px 10px;flex:none;flex-wrap:wrap}
@@ -467,9 +468,9 @@ function playStart(l,cw,from,hooks){
   Object.keys(B.grid).forEach(function(k){cells[k]={ch:B.grid[k],v:'',lock:0,hint:0};cc[k]=[]});
   B.clues.forEach(function(q,i){q.cells=[];for(var k=0;k<q.a.length;k++){var key=q.d?ck(q.r+k,q.c):ck(q.r,q.c+k);q.cells.push(key);cc[key].push(i)}q.done=0});
   var sec=units(cw.secret||''),slots=(lay.s||[]).length===sec.length?sec.map(function(u,i){return{u:u,key:ck(lay.s[i][0],lay.s[i][1]),on:0}}):[];
-  PL={hooks:hooks||null,l:l,cw:c2,from:from||null,lay:lay,B:B,cells:cells,cc:cc,cur:0,pos:0,found:0,score:0,wrong:0,streak:0,hints:0,t0:Date.now(),el:0,tab:'g',slots:slots,gold:{},guessed:0,end:0,timer:0,chk:0,toast:0,N:B.clues.length};
+  PL={sent:{},peers:{},pcol:0,lastCur:'',syncT:0,peerT:0,hooks:hooks||null,l:l,cw:c2,from:from||null,lay:lay,B:B,cells:cells,cc:cc,cur:0,pos:0,found:0,score:0,wrong:0,streak:0,hints:0,t0:Date.now(),el:0,tab:'g',slots:slots,gold:{},guessed:0,end:0,timer:0,chk:0,toast:0,N:B.clues.length};
   slots.forEach(function(s){PL.gold[s.key]=1});
-  PL.stop=function(){if(PL&&PL.ro)PL.ro.disconnect();clearInterval(PL.timer);clearTimeout(PL.chk);clearTimeout(PL.toast);document.removeEventListener('keydown',onKey,true);window.removeEventListener('resize',fit)};
+  PL.stop=function(){clearTimeout(PL.syncT);clearInterval(PL.peerT);if(PL&&PL.ro)PL.ro.disconnect();clearInterval(PL.timer);clearTimeout(PL.chk);clearTimeout(PL.toast);document.removeEventListener('keydown',onKey,true);window.removeEventListener('resize',fit)};
   PL.timer=setInterval(function(){if(!PL||PL.end)return;PL.el=Math.floor((Date.now()-PL.t0)/1000);var e=$('#pl-tm');if(e)e.textContent=tfmt(PL.el)},1000);
   document.addEventListener('keydown',onKey,true);window.addEventListener('resize',fit);
   selClue(0);plPaint()}
@@ -527,12 +528,12 @@ function paintGrid(){
     if(!x){h+='<div class="c e"></div>';continue}
     var cls='c'+(x.lock?' o':'')+(inQ[k]?' s':'')+(k===cur&&!x.lock?' k':'')+(P.gold[k]?' g':'')+(x.hint&&!x.lock?' h':'');
     h+='<button class="'+cls+'" data-p="cell" data-k="'+k+'" aria-label="Katak">'+numH(P.B.num[k])+esc(x.v)+'</button>'}
-  var g=$('#pl-gr');g.style.gridTemplateColumns='repeat('+P.win.w+',var(--cs))';g.innerHTML=h}
+  var g=$('#pl-gr');g.style.gridTemplateColumns='repeat('+P.win.w+',var(--cs))';g.innerHTML=h;paintPeers()}
 function cellEl(k){return $('#pl-gr .c[data-k="'+k+'"]')}
 function paintOne(k){var el=cellEl(k);if(!el)return;var x=PL.cells[k],q=curQ(),cur=q.cells[PL.pos],inQ=q.cells.indexOf(k)>=0;
   el.className='c'+(x.lock?' o':'')+(inQ?' s':'')+(k===cur&&!x.lock?' k':'')+(PL.gold[k]?' g':'')+(x.hint&&!x.lock?' h':'');
   el.innerHTML=numH(PL.B.num[k])+esc(x.v)}
-function paintSel(){var q=curQ(),cur=q.cells[PL.pos];Object.keys(PL.cells).forEach(function(k){paintOne(k)});void cur;if(PL.zoom)centerCur()}
+function paintSel(){var q=curQ(),cur=q.cells[PL.pos];Object.keys(PL.cells).forEach(function(k){paintOne(k)});void cur;if(PL.zoom)centerCur();paintPeers();teamSync()}
 function paintCur(){
   var q=curQ(),e=$('#pl-cur');if(!e)return;
   e.innerHTML='<button data-p="prev" aria-label="Oldingi savol">◀</button><div><b>'+q.n+(q.d?' ↓':' →')+'</b>'+esc(q.q)+' <small style="opacity:.7">('+q.a.length+' harf)</small></div><button data-p="next" aria-label="Keyingi savol">▶</button>';
@@ -543,6 +544,47 @@ function paintClues(){
     return items?'<div class="qg"><h4>'+gg[1]+'</h4>'+items+'</div>':''}).join('');
   var t=$('#pl-tq');if(t)t.textContent=P.found+'/'+P.N}
 function paintStat(){var a=$('#pl-fd'),b=$('#pl-sc');if(a)a.textContent='✅ '+PL.found+'/'+PL.N;if(b)b.textContent='⭐ '+PL.score;var t=$('#pl-tq');if(t)t.textContent=PL.found+'/'+PL.N;hookStat()}
+/* ===== jamoaviy rejim: umumiy to‘r (PL.hooks.team bo‘lsa) ===== */
+var PEC=['#FF6FB1','#27C9E6','#9BE564','#FFB400','#B58CFF','#FF8A5B','#5EEAD4','#F87171'];
+function tsend(o){var h=PL&&PL.hooks&&PL.hooks.team;if(!h)return;o.N=PL.N;try{h.send(o)}catch(e){}}
+/* o‘zgargan kataklar va joriy so‘z — jamoadoshlarga (diff asosida: kod qayerda katakni o‘zgartirmasin) */
+function teamSync(){var P=PL;if(!P||!P.hooks||!P.hooks.team||P.syncT)return;
+  P.syncT=setTimeout(function(){P.syncT=0;if(PL!==P||P.end)return;
+    var ch=[];Object.keys(P.cells).forEach(function(k){var x=P.cells[k];if(x.lock)return;var v=x.v||'';if((P.sent[k]||'')!==v){ch.push([k,v]);P.sent[k]=v}});
+    var q=P.B.clues[P.cur],ck=q&&q.cells[P.pos],key=P.cur+'|'+ck,o={k:'ty'};
+    if(ch.length)o.c=ch;if(key!==P.lastCur){P.lastCur=key;o.ci=P.cur;o.ck=ck}
+    if(o.c||o.ci!=null)tsend(o)},40)}
+function peerOf(id,n){var P=PL,r=P.peers[id];if(!r){r=P.peers[id]={n:n||'',c:PEC[P.pcol++%PEC.length],ci:-1,k:'',ts:0}}if(n)r.n=n;return r}
+function paintPeers(){var P=PL;if(!P||!P.hooks||!P.hooks.team)return;var g=$('#pl-gr');if(!g)return;
+  [].slice.call(g.querySelectorAll('.pe,.pq')).forEach(function(el){el.classList.remove('pe','pq');el.style.removeProperty('--pe');var t=el.querySelector('.pt');if(t)t.remove()});
+  var now=Date.now(),live=0;
+  Object.keys(P.peers).forEach(function(id){var r=P.peers[id];if(now-r.ts>12000)return;live++;
+    var q=P.B.clues[r.ci];if(q)q.cells.forEach(function(k){var el=cellEl(k);if(el&&!P.cells[k].lock){el.classList.add('pq');el.style.setProperty('--pe',r.c)}});
+    var el2=r.k&&cellEl(r.k);if(el2&&!P.cells[r.k].lock){el2.classList.remove('pq');el2.classList.add('pe');el2.style.setProperty('--pe',r.c);var t=document.createElement('s');t.className='pt';t.textContent=String(r.n).slice(0,8);el2.appendChild(t)}});
+  if(live&&!P.peerT)P.peerT=setInterval(function(){if(PL===P)paintPeers()},3000);
+  if(!live&&P.peerT){clearInterval(P.peerT);P.peerT=0}}
+function remoteWin(i,gain){var P=PL;if(!P||P.end)return;var q=P.B.clues[i];if(!q||q.done)return;
+  q.done=1;P.found++;P.score+=gain||0;
+  q.cells.forEach(function(c){var x=P.cells[c];x.lock=1;x.hint=0;x.w=0;x.v=x.ch});
+  P.slots.forEach(function(sl){if(!sl.on&&q.cells.indexOf(sl.key)>=0)sl.on=1});
+  paintStat();paintSec();paintClues();
+  if(P.found>=P.N){paintSel();setTimeout(finish,700);return}
+  if(P.cur===i){var nx=nextOpen(i,1);if(nx>=0){selClue(nx);return}}
+  paintSel();
+  q.cells.forEach(function(c,n){var el=cellEl(c);if(el){el.classList.add('v');setTimeout(function(){el.classList.remove('v')},900+n*70)}})}
+/* jamoadoshdan kelgan hodisa */
+function teamApply(e){var P=PL;if(!P||!e)return;
+  if(e.k==='ty'){var r=peerOf(e.p,e.n);r.ts=Date.now();
+    if(e.ci!=null){r.ci=e.ci;r.k=e.ck||''}
+    (e.c||[]).forEach(function(a){var x=P.cells[a[0]];if(!x||x.lock)return;var v=String(a[1]||'');x.v=v;if(!v)x.hint=0;P.sent[a[0]]=v});
+    paintSel()}
+  else if(e.k==='fd'){peerOf(e.p,e.n).ts=Date.now();remoteWin(+e.ci,+e.g||0)}
+  else if(e.k==='pn'){P.score=Math.max(0,P.score+(+e.d||0));paintStat()}
+  else if(e.k==='gs'){if(!P.guessed){P.guessed=1;P.score+=20;P.slots.forEach(function(sl){sl.on=1});paintSec();paintStat()}}
+  else if(e.k==='tf'){(e.ws||[]).forEach(function(i){remoteWin(+i,0)});if(e.s!=null){P.score=+e.s||0;paintStat()}}
+  else if(e.k==='ts'){var ch=0;(e.c||[]).forEach(function(a){var x=P.cells[a[0]];if(x&&!x.lock&&!x.v&&a[1]){x.v=String(a[1]);P.sent[a[0]]=x.v;ch=1}});if(ch)paintSel()}}
+function teamState(){var P=PL;if(!P)return null;var c=[];Object.keys(P.cells).forEach(function(k){var x=P.cells[k];if(!x.lock&&x.v)c.push([k,x.v])});return c}
+
 /* ===== xona (cwlive.js) bilan aloqa: faqat PL.hooks bo‘lsa ishlaydi ===== */
 function hookStat(){var h=PL&&PL.hooks;if(!h||!h.stat)return;try{h.stat({f:PL.found,N:PL.N,s:PL.score,d:PL.end?1:0,e:PL.end?PL.el:Math.floor((Date.now()-PL.t0)/1000)})}catch(e){}}
 function lbBadge(){var b=$('#pl-lb'),h=PL&&PL.hooks;if(!b||!h||!h.badge)return;try{b.textContent=h.badge()}catch(e){}}
@@ -584,7 +626,7 @@ function check(i){
   var ok=q.cells.every(function(c){return P.cells[c].v===P.cells[c].ch});
   if(ok){win(i)}else{lose(i)}}
 function win(i){
-  var P=PL,q=P.B.clues[i];q.done=1;P.found++;P.streak=0;var gain=10+Math.max(0,q.a.length-5);P.score+=gain;
+  var P=PL,q=P.B.clues[i];if(q.done)return;q.done=1;P.found++;P.streak=0;var gain=10+Math.max(0,q.a.length-5);P.score+=gain;tsend({k:'fd',ci:i,g:gain});
   q.cells.forEach(function(c,n){var x=P.cells[c];x.lock=1;x.hint=0;var el=cellEl(c);if(el){el.classList.remove('s','k','w','h');el.classList.add('o','v');el.style.animationDelay=(n*70)+'ms';setTimeout(function(){el.classList.remove('v');el.style.animationDelay=''},900+n*70)}});
   var first=cellEl(q.cells[0]);floatTxt('+'+gain,first);
   if(window.confetti&&first){var b=first.getBoundingClientRect();try{confetti(b.left+b.width/2,b.top,18)}catch(e){}}
@@ -594,7 +636,7 @@ function win(i){
   if(P.found>=P.N){setTimeout(finish,700);return}
   var nx=nextOpen(i,1);setTimeout(function(){if(PL===P&&!P.end&&nx>=0)selClue(nx)},650)}
 function lose(i){
-  var P=PL,q=P.B.clues[i];P.wrong++;P.streak++;P.score=Math.max(0,P.score-2);
+  var P=PL,q=P.B.clues[i];if(q.done)return;P.wrong++;P.streak++;P.score=Math.max(0,P.score-2);tsend({k:'pn',d:-2});
   q.cells.forEach(function(c){var x=P.cells[c];if(!x.lock){x.w=1;var el=cellEl(c);if(el){el.classList.add('w')}}});
   try{navigator.vibrate&&navigator.vibrate([40,40,40])}catch(e){}
   paintStat();
@@ -605,7 +647,7 @@ function lose(i){
 function hint(){
   var P=PL;if(!P||P.end)return;var q=curQ();if(q.done)return;
   var p=q.cells.findIndex(function(c){var x=P.cells[c];return !x.lock&&x.v!==x.ch});if(p<0)return;
-  var x=P.cells[q.cells[p]];x.v=x.ch;x.hint=1;x.w=0;P.hints++;P.score=Math.max(0,P.score-3);P.pos=p;
+  var x=P.cells[q.cells[p]];x.v=x.ch;x.hint=1;x.w=0;P.hints++;P.score=Math.max(0,P.score-3);tsend({k:'pn',d:-3});P.pos=p;
   var el=cellEl(q.cells[p]);if(el){el.classList.add('v');setTimeout(function(){el.classList.remove('v')},700)}
   paintSel();paintStat();
   if(q.cells.every(function(c){return P.cells[c].v===P.cells[c].ch})){clearTimeout(P.chk);P.chk=setTimeout(function(){if(PL===P&&!P.end)check(P.cur)},500)}}
@@ -617,9 +659,9 @@ function guessBox(){
   R.appendChild(o);setTimeout(function(){var i=$('#pl-gi');if(i)i.focus()},50)}
 function guessGo(){
   var i=$('#pl-gi');if(!i)return;var P=PL;
-  if(normA(i.value)===normA(P.cw.secret)){P.guessed=1;P.score+=20;P.slots.forEach(function(s,n){setTimeout(function(){s.on=1;if(PL===P)paintSec()},n*120)});
+  if(normA(i.value)===normA(P.cw.secret)){P.guessed=1;P.score+=20;tsend({k:'gs'});P.slots.forEach(function(s,n){setTimeout(function(){s.on=1;if(PL===P)paintSec()},n*120)});
     var o=$('#pl-ov');if(o)o.remove();paintStat();toast('🎉 To’g’ri! Yashirin so’z topildi +20');if(window.confetti)try{confetti(innerWidth/2,innerHeight*.3,50)}catch(e){}}
-  else{var m=$('#pl-gm');if(m)m.textContent='Bu emas — yana urinib ko’ring';i.select();P.score=Math.max(0,P.score-1);paintStat()}}
+  else{var m=$('#pl-gm');if(m)m.textContent='Bu emas — yana urinib ko’ring';i.select();P.score=Math.max(0,P.score-1);tsend({k:'pn',d:-1});paintStat()}}
 function finish(){
   var P=PL;if(!P||P.end)return;P.end=1;clearInterval(P.timer);P.el=Math.floor((Date.now()-P.t0)/1000);hookStat();
   P.slots.forEach(function(s){s.on=1});paintSec();
@@ -728,6 +770,8 @@ window.Crossword={
   hide:function(){if(R&&PL){R.hidden=true;document.documentElement.style.overflow='';document.documentElement.classList.remove('cw-open')}},
   show:function(){if(R&&PL){R.hidden=false;document.documentElement.style.overflow='hidden';document.documentElement.classList.add('cw-open');setTimeout(fit,30)}},
   board:function(){lbRefresh()},
+  teamApply:teamApply,teamState:teamState,
+  prep:function(cw){var ws=(cw.words||[]).filter(okWord),c2={words:ws,secret:cw.secret||'',lay:cw.lay||null};ensureLay(c2);return clone(c2)},
   stop:function(){if(PL&&PL.hooks)close()},
   docx:function(l,withKey){return makeDocx(l.title||'Krossvord',clone(l.cw),!!withKey).then(function(b){saveBlob(b,fname(l.title)+(withKey?' (javoblar)':'')+'.docx');say('Word fayl yuklab olindi')})},
   answers:function(l){if(l&&l.cw)showAnswers(l)}

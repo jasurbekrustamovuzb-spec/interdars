@@ -2,7 +2,7 @@
    2-BOSQICH: xona ochish (PIN/QR), ishtirokchilar qo‘shilishi, rejim (individual / jamoaviy), jamoa tuzish
    (tasodifiy / mezbon belgilaydi / o‘quvchi o‘zi tanlaydi), o‘yinni boshlash — hamma krossvordni oladi.
    3-BOSQICH: har bir so‘z topilganda natija mezbonga boradi (jonli reyting), o‘quvchida 🏆 belgisi, yakuniy podium.
-   4-bosqich: jamoaviy umumiy to‘r va jonli harflar.
+   4-BOSQICH: jamoaviy rejimda jamoa BITTA umumiy to‘rni yechadi: harflar, kim qaysi so‘zda ekani va topilgan so‘zlar jonli sinxronlanadi.
    live.js'dan keyin, crossword.js'dan keyin yuklanadi. */
 (function(){
 'use strict';
@@ -92,7 +92,7 @@ var CH=null;
 /* ===== TASHKILOTCHI ===== */
 function hostRoom(l){
   if(!window.sb||!window.sb.channel){say('Jonli rejim uchun internet kerak');return}
-  H={v:1,pin:String(100000+Math.floor(Math.random()*900000)),lid:l.id,title:l.title||'Krossvord',cw:clone(l.cw),mode:'solo',pk:'rand',tc:2,ph:'lobby',pl:{},n:0,ts:Date.now()};
+  H={v:1,pin:String(100000+Math.floor(Math.random()*900000)),lid:l.id,title:l.title||'Krossvord',cw:(window.Crossword&&window.Crossword.prep?window.Crossword.prep(clone(l.cw)):clone(l.cw)),mode:'solo',pk:'rand',tc:2,ph:'lobby',pl:{},n:0,ts:Date.now()};
   hBoot()}
 function hBoot(){openOv();
   netOpen(H.pin,hMsg,function(s){var bad=s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED';conn(bad);if(s==='SUBSCRIBED')bcast()});
@@ -101,7 +101,13 @@ function hBoot(){openOv();
 var persT=0;function persist(now){if(!H)return;clearTimeout(persT);if(now){H.ts=Date.now();lsSet(LSH,H)}else persT=setTimeout(function(){if(H){H.ts=Date.now();lsSet(LSH,H)}},300)}
 function plist(){return Object.keys(H.pl).map(function(k){return H.pl[k]}).sort(function(a,b){return a.i-b.i})}
 function ros(){return plist().map(function(p){return[p.i,p.n,p.a,p.t,p.gone?1:0,p.f||0,p.s||0,p.d?1:0,p.e||0]})}
-function snap(){return{ph:H.ph,mode:H.mode,pk:H.pk,tc:H.tc,ttl:H.title,N:H.N||0,ros:ros()}}
+function tz(){return H.TS?Object.keys(H.TS).map(function(k){var T=H.TS[k];return[+k,Object.keys(T.w).length,T.s,T.d?1:0,T.e||0]}):[]}
+function snap(){return{ph:H.ph,mode:H.mode,pk:H.pk,tc:H.tc,ttl:H.title,N:H.N||0,ros:ros(),tz:tz()}}
+function rankTeams(a){return a.slice().sort(function(x,y){return(y[1]-x[1])||(y[2]-x[2])||((x[3]?x[4]:1e9)-(y[3]?y[4]:1e9))||(x[0]-y[0])})}
+function memLine(S,ti){return S.ros.filter(function(r){return r[3]===ti&&!r[4]}).map(function(r){return esc(r[1])+' <b>'+r[5]+'</b>'}).join(' · ')}
+function teamRowHtml(t,k,S,me){var T=tm(t[0]),pct=S.N?Math.min(100,Math.round(t[1]/S.N*100)):0;
+  return '<div class="cwrow tm'+(t[0]===me?' me':'')+(t[3]?' dn':'')+'" style="--c:'+T.c+'"><span class="cwrk">'+(k+1)+'</span><span class="cwte">'+T.e+'</span><div class="cwrb"><b>'+T.n+'</b><i><u style="width:'+pct+'%"></u></i><small>'+memLine(S,t[0])+'</small></div><em>'+t[1]+(S.N?'/'+S.N:'')+(t[3]?' ✅':'')+'</em></div>'}
+function teamBoardHtml(S,me){return rankTeams(S.tz||[]).map(function(t,k){return teamRowHtml(t,k,S,me)}).join('')||'<p class="cwmut">Hali natija yo‘q</p>'}
 /* reyting: ko‘proq so‘z → ko‘proq ball → tezroq tugatgan → oldin qo‘shilgan */
 function rankRows(rows){return rows.slice().sort(function(a,b){return((b[5]||0)-(a[5]||0))||((b[6]||0)-(a[6]||0))||((a[7]?a[8]:1e9)-(b[7]?b[8]:1e9))||(a[0]-b[0])})}
 function tfmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
@@ -126,14 +132,24 @@ function hMsg(m){if(!H||!m)return;
     if(f<(p2.f||0))return;var s2=Math.max(0,Math.min(+m.s|0,99999)),d=m.d?1:0,e=Math.max(0,Math.min(+m.e|0,86400));
     if(p2.f===f&&p2.s===s2&&!!p2.d===!!d)return;
     p2.f=f;p2.s=s2;p2.d=d;p2.e=e;bcast();hPlayUpdate();persist();if(d)hAllDone()}
+  else if(m.t==='tc'){var pq=H.pl[m.p];if(!pq||H.ph!=='play'||H.mode!=='team'||pq.t!==+m.ti)return;var T=H.TS&&H.TS[pq.t];if(!T)return;
+    var N=Math.max(0,Math.min(+m.N|0,60));if(N>(H.N||0))H.N=N;
+    if(m.k==='fd'){var ci=+m.ci;if(!(ci>=0&&ci<60)||T.w[ci]!=null)return;T.w[ci]=pq.i;T.s+=Math.max(0,Math.min(+m.g|0,60));pq.f=(pq.f||0)+1;
+      if(H.N&&Object.keys(T.w).length>=H.N&&!T.d){T.d=1;T.e=Math.round((Date.now()-H.t0)/1000)}tchg()}
+    else if(m.k==='pn'){var d=+m.d|0;if(d<0&&d>=-5){T.s=Math.max(0,T.s+d);tchg()}}
+    else if(m.k==='gs'){if(!T.gs){T.gs=1;T.s+=20;tchg()}}
+    else if(m.k==='tq'){send({t:'tc',k:'tf',to:pq.id,ti:pq.t,ws:Object.keys(T.w).map(Number),s:T.s})}}
   else if(m.t==='bye'){var z=H.pl[m.p];if(z){if(H.ph==='lobby')delete H.pl[m.p];else z.gone=true;dirty();if(H.ph==='play')hPlayUpdate()}}}
 function hStart(){if(!H||H.ph!=='lobby')return;
   Object.keys(H.pl).forEach(function(k){if(H.pl[k].gone)delete H.pl[k]});
   var n=plist().length;if(n<(H.mode==='team'?2:1)){say(H.mode==='team'?'Jamoaviy rejim uchun kamida 2 ishtirokchi kerak':'Kamida 1 ishtirokchi kerak');return}
   if(H.mode==='team')H.tc=assign(H.pl,H.mode,H.pk,H.tc);else assign(H.pl,'solo');
   plist().forEach(function(p){p.f=0;p.s=0;p.d=0;p.e=0});H.N=0;
+  if(H.mode==='team'){H.TS={};for(var t=0;t<H.tc;t++)H.TS[t]={w:{},s:0,d:0,e:0,gs:0}}else H.TS=null;
   H.ph='play';H.t0=Date.now();persist(1);send(Object.assign({t:'s'},snap()));send({t:'go',cw:H.cw});hRender()}
-function hAllDone(){var l=plist().filter(function(p){return!p.gone});if(l.length&&l.every(function(p){return p.d}))after(2500,function(){if(H&&H.ph==='play')hFinish()})}
+function tchg(){bcast();hPlayUpdate();persist();hAllDone()}
+function hAllDone(){var ok;if(H.mode==='team'){var ks=Object.keys(H.TS||{});ok=ks.length&&ks.every(function(k){return H.TS[k].d})}else{var l=plist().filter(function(p){return!p.gone});ok=l.length&&l.every(function(p){return p.d})}
+  if(ok)after(2500,function(){if(H&&H.ph==='play')hFinish()})}
 function hFinish(){if(!H||H.ph!=='play')return;H.ph='fin';H.tend=Date.now();clearInterval(HC);persist(1);send(Object.assign({t:'s'},snap()));hRender()}
 var HC=0;
 function hRender(){if(!H)return;if(H.ph==='lobby')hLobby();else if(H.ph==='play')hPlay();else hFin()}
@@ -159,16 +175,21 @@ function hLobbyUpdate(){var g=$('#cwgrid');if(!g||!H)return;var l=plist().filter
     else nt.innerHTML='O‘quvchilar jamoasini telefonidan tanlaydi. Tanlamaganlar boshlanganda o‘zi joylashadi'}}
 function hPlay(){var team=H.mode==='team';clearInterval(HC);
   view(topbar('<b class="cwchip">'+(team?'Jamoaviy':'Individual')+'</b><b class="cwchip" id="cwtm">0:00</b>')+'<div class="cwc"><h2 class="cwh">'+esc(H.title)+'</h2><p class="cwmut c" id="cwsub"></p>'+
-    (team?'<p class="cwmut">Hozircha har kim o‘z to‘rini yechadi. Umumiy jamoa to‘ri keyingi bosqichda qo‘shiladi.</p>':'')+
     '<div class="cwbd" id="cwbd"></div><div class="cwfoot"><button class="cwb bad" data-act="finish">⏹ Tugatish</button></div></div>');
   hPlayUpdate();HC=setInterval(function(){var t=$('#cwtm');if(t&&H)t.textContent=tfmt((Date.now()-H.t0)/1000)},1000)}
-function hPlayUpdate(){if(!H||H.ph!=='play')return;var b=$('#cwbd');if(!b)return;var S=snap(),l=S.ros.filter(function(r){return!r[4]}),dn=l.filter(function(r){return r[7]}).length;
-  b.innerHTML=rankRows(S.ros).map(function(r,k){return rowHtml(r,k,S.N,H.mode==='team')}).join('');obs(b);
-  var sub=$('#cwsub');if(sub)sub.textContent=l.length+' ishtirokchi · '+dn+' tasi tugatdi'+(S.N?' · jami '+S.N+' ta so‘z':'')}
-function hFin(){var S=snap(),rk=rankRows(S.ros),team=H.mode==='team',pod=[rk[1],rk[0],rk[2]].filter(Boolean);
-  view(topbar('<b class="cwchip">Yakun</b>')+'<div class="cwc fin"><h2 class="cwh big">🏆 Natijalar</h2><div class="cwpod">'+pod.map(function(r){var pl=rk.indexOf(r)+1;return '<div class="cwpc p'+pl+'">'+av(r[2],pl===1?72:56,r[1])+'<b>'+esc(r[1])+'</b><em>'+r[5]+(S.N?'/'+S.N:'')+'</em><small>'+['🥇','🥈','🥉'][pl-1]+'</small></div>'}).join('')+'</div>'+
-    '<div class="cwbd">'+rk.map(function(r,k){return rowHtml(r,k,S.N,team)}).join('')+'</div><div class="cwfoot"><button class="cwb go" data-act="exitok">Yopish</button></div></div>');
-  void rk}
+function hPlayUpdate(){if(!H||H.ph!=='play')return;var b=$('#cwbd');if(!b)return;var S=snap(),team=H.mode==='team',l=S.ros.filter(function(r){return!r[4]});
+  if(team){b.innerHTML=teamBoardHtml(S,-1);var dt=S.tz.filter(function(t){return t[3]}).length;
+    var sub=$('#cwsub');if(sub)sub.textContent=l.length+' ishtirokchi · '+S.tz.length+' jamoa · '+dt+' tasi tugatdi'+(S.N?' · jami '+S.N+' ta so‘z':'')}
+  else{var dn=l.filter(function(r){return r[7]}).length;
+    b.innerHTML=rankRows(S.ros).map(function(r,k){return rowHtml(r,k,S.N,false)}).join('');
+    var sub2=$('#cwsub');if(sub2)sub2.textContent=l.length+' ishtirokchi · '+dn+' tasi tugatdi'+(S.N?' · jami '+S.N+' ta so‘z':'')}
+  obs(b)}
+function hFin(){var S=snap(),team=H.mode==='team',pod,list;
+  if(team){var rt=rankTeams(S.tz);pod=[rt[1],rt[0],rt[2]].filter(Boolean).map(function(t){var pl=rt.indexOf(t)+1,T=tm(t[0]);return '<div class="cwpc p'+pl+'" style="border-top:4px solid '+T.c+'"><div class="cwte big">'+T.e+'</div><b>'+T.n+'</b><em>'+t[1]+(S.N?'/'+S.N:'')+'</em><small>'+['🥇','🥈','🥉'][pl-1]+'</small></div>'}).join('');
+    list=rt.map(function(t,k){return teamRowHtml(t,k,S,-1)}).join('')}
+  else{var rk=rankRows(S.ros);pod=[rk[1],rk[0],rk[2]].filter(Boolean).map(function(r){var pl=rk.indexOf(r)+1;return '<div class="cwpc p'+pl+'">'+av(r[2],pl===1?72:56,r[1])+'<b>'+esc(r[1])+'</b><em>'+r[5]+(S.N?'/'+S.N:'')+'</em><small>'+['🥇','🥈','🥉'][pl-1]+'</small></div>'}).join('');
+    list=rk.map(function(r,k){return rowHtml(r,k,S.N,false)}).join('')}
+  view(topbar('<b class="cwchip">Yakun</b>')+'<div class="cwc fin"><h2 class="cwh big">🏆 Natijalar</h2><div class="cwpod">'+pod+'</div><div class="cwbd">'+list+'</div><div class="cwfoot"><button class="cwb go" data-act="exitok">Yopish</button></div></div>')}
 
 /* ===== ISHTIROKCHI ===== */
 function join(s){if(H||P)return;
@@ -183,6 +204,9 @@ function pFail(){if(!P)return;view(topbar()+'<div class="cwcd"><div class="em bi
 function pMsg(m){if(!P)return;if(m.to&&m.to!==P.pid)return;
   if(m.t==='s'){if(m.to||P.got)pSnap(m)}
   else if(m.t==='go'){if(m.cw){P.cw=m.cw;if(P.got)pStart()}}
+  else if(m.t==='tc'){if(m.ti!==myTeam()||!P.playing||!window.Crossword)return;
+    if(m.k==='tq'){var st=window.Crossword.teamState&&window.Crossword.teamState();if(st&&st.length)send({t:'tc',k:'ts',to:m.p,ti:m.ti,p:P.pid,c:st});return}
+    if(window.Crossword.teamApply)window.Crossword.teamApply(m)}
   else if(m.t==='h'){if(P.got&&P.S&&m.ph!==P.S.ph)pHello()}
   else if(m.t==='deny')leave(m.why==='full'?'Xona to‘ldi':'Krossvord boshlangan — qo‘shilib bo‘lmaydi');
   else if(m.t==='end'){leave('Tashkilotchi xonani yopdi')}}
@@ -204,17 +228,23 @@ function pStart(){if(!P||P.playing||!P.cw)return;
   if(!window.Crossword||!window.Crossword.play){say('Krossvord yuklanmadi — sahifani yangilang');return}
   P.playing=true;P.view='play';closeOv();
   clearInterval(P.pi);P.pi=setInterval(function(){pushProg(true)},4000);
-  window.Crossword.play({title:(P.S&&P.S.ttl)||'Krossvord'},P.cw,{stat:pStat,leave:pLeave,badge:pBadge,boardHtml:pBoardHtml})}
+  var team=P.S&&P.S.mode==='team',hk={leave:pLeave,badge:pBadge,boardHtml:pBoardHtml};
+  if(team)hk.team={send:pTeamSend};else hk.stat=pStat;
+  window.Crossword.play({title:(P.S&&P.S.ttl)||'Krossvord'},P.cw,hk);
+  if(team){/* jamoadoshlardan hozirgi holatni so‘raymiz (qayta ulanganda ham) */var me=P;after(700,function(){if(P===me)pTeamSend({k:'tq'})});after(3000,function(){if(P===me)pTeamSend({k:'tq'})})}}
+function pTeamSend(o){if(!P)return;var t=myTeam();if(t<0)return;send(Object.assign({t:'tc',ti:t,p:P.pid,n:String(P.n||'').split(' ')[0].slice(0,8)},o))}
 function pStat(o){if(!P)return;P.prog=o;pushProg()}
 function pushProg(force){if(!P||!P.prog)return;var o=P.prog,k=o.f+'|'+o.s+'|'+o.d;if(!force&&k===P.lastK)return;P.lastK=k;send({t:'pg',p:P.pid,f:o.f,N:o.N,s:o.s,d:o.d,e:o.e})}
-function pRank(){if(!P||!P.S)return 0;var rk=rankRows(P.S.ros);for(var k=0;k<rk.length;k++)if(rk[k][0]===P.i)return k+1;return 0}
+function pRank(){if(!P||!P.S)return 0;if(P.S.mode==='team'){var rt=rankTeams(P.S.tz||[]),me=myTeam();for(var q=0;q<rt.length;q++)if(rt[q][0]===me)return q+1;return 0}var rk=rankRows(P.S.ros);for(var k=0;k<rk.length;k++)if(rk[k][0]===P.i)return k+1;return 0}
 function pBadge(){var r=pRank();return r?'🏆 '+r+'-o‘rin':'🏆'}
-function pBoardHtml(){return P&&P.S?boardHtml(P.S,P.i):''}
+function pBoardHtml(){if(!P||!P.S)return '';return P.S.mode==='team'?teamBoardHtml(P.S,myTeam()):boardHtml(P.S,P.i)}
 function pLeave(){if(!P)return;if(window.Crossword&&window.Crossword.hide)window.Crossword.hide();P.view='res';openOv();pResult()}
-function pResult(){if(!P||!P.S)return;var S=P.S,o=P.prog||{f:0,N:S.N,s:0,d:0},fin=S.ph==='fin',r=pRank(),n=S.ros.length;
+function pResult(){if(!P||!P.S)return;var S=P.S,team=S.mode==='team',o=P.prog||{f:0,N:S.N,s:0,d:0},fin=S.ph==='fin',r=pRank(),n=S.ros.length,mine=0;
+  if(team){var my=myTeam(),te=(S.tz||[]).filter(function(t){return t[0]===my})[0];o=te?{f:te[1],N:S.N,s:te[2],d:te[3]}:{f:0,N:S.N,s:0,d:0};n=(S.tz||[]).length;
+    S.ros.forEach(function(x){if(x[0]===P.i)mine=x[5]})}
   view(topbar('<b class="cwchip">'+(fin?'Yakun':'Natijalar')+'</b>')+'<div class="cwc"><div class="cwcd"><div class="em big">'+(fin?(r===1?'🏆':'🏁'):(o.d?'🎉':'🧩'))+'</div><h2>'+(fin?(r===1?'Siz g‘olibsiz!':r+'-o‘rin'):(o.d?'Siz hammasini topdingiz!':r+'-o‘rindasiz'))+'</h2>'+
-    '<p>✅ '+o.f+(S.N?' / '+S.N:'')+' so‘z · ⭐ '+o.s+' ball'+(r?' · '+r+'/'+n+'-o‘rin':'')+'</p></div>'+
-    '<div class="cwbd">'+boardHtml(S,P.i)+'</div>'+
+    '<p>✅ '+o.f+(S.N?' / '+S.N:'')+' so‘z · ⭐ '+o.s+' ball'+(r?' · '+r+'/'+n+'-o‘rin':'')+(team?' · sizning hissangiz: '+mine:'')+'</p></div>'+
+    '<div class="cwbd">'+pBoardHtml()+'</div>'+
     '<div class="cwfoot">'+(fin?'<button class="cwb go" data-act="exitok">Chiqish</button>':(o.d?'<p class="cwmut">Boshqalar tugatishini kuting…</p>':'<button class="cwb go" data-act="back">▶ Krossvordga qaytish</button>'))+'</div></div>')}
 
 /* ===== bosishlar ===== */
@@ -260,6 +290,7 @@ var CSS='.cwr{position:fixed;inset:0;z-index:95;color:#fff;font-family:Nunito,sy
 '.cwmod{position:absolute;inset:0;z-index:20;background:rgba(5,6,24,.6);display:grid;place-items:center;padding:20px}.cwmod[hidden]{display:none}.cwmb{background:#241B5C;border-radius:22px;padding:22px;max-width:360px;width:100%;display:grid;gap:12px;text-align:center}.cwmb h3{font:800 22px "Baloo 2"}.cwconn{position:absolute;left:0;right:0;top:0;z-index:30;background:#E5484D;text-align:center;padding:6px;font-size:13px}.cwconn[hidden]{display:none}'+
 '.cwbd{display:grid;gap:8px;width:100%;max-width:640px;margin:0 auto}.cwrow{display:flex;align-items:center;gap:10px;background:#F4F1FF;color:#1B2340;border-radius:14px;padding:8px 12px;border-left:5px solid var(--c,#B7A6F5);text-align:left;transition:background .25s}.cwrow.me{background:#FFE9A8}.cwrow.gone{opacity:.5}.cwrow.dn{box-shadow:inset 0 0 0 2px #2DD4A7}.cwrk{font:800 18px "Baloo 2";width:22px;text-align:center}.cwrb{flex:1;min-width:0;display:grid;gap:4px}.cwrb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}.cwrb i{display:block;height:8px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden}.cwrb u{display:block;height:100%;background:linear-gradient(90deg,#7A4DFF,#2DD4A7);border-radius:99px;transition:width .5s cubic-bezier(.3,1.2,.4,1)}.cwrow em{font:800 18px "Baloo 2";font-style:normal;white-space:nowrap}'+
 '.cwr .cwrow{background:rgba(255,255,255,.1);color:#fff}.cwr .cwrow.me{background:rgba(255,197,61,.3)}.cwr .cwrb i{background:rgba(255,255,255,.15)}'+
+'.cwte{font-size:26px}.cwte.big{font-size:44px}.cwrow.tm .cwrb b{color:var(--c)}.cwrb small{font-size:11px;opacity:.75;white-space:normal;line-height:1.3}.cwrow.tm{border-left-width:6px}'+
 '.cwpod{display:flex;align-items:flex-end;justify-content:center;gap:12px;flex-wrap:wrap}.cwpc{min-width:120px;background:rgba(255,255,255,.1);border-radius:20px 20px 0 0;padding:12px 10px;display:grid;justify-items:center;gap:4px;text-align:center}.cwpc.p1{background:rgba(255,197,61,.25);padding-bottom:26px}.cwpc b{font:800 17px "Baloo 2"}.cwpc em{font:800 22px "Baloo 2";font-style:normal}.cwpc small{font-size:24px}'+
 '@keyframes cwpop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}@keyframes cwrot{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.cwr *{animation:none!important;transition:none!important}}';
 })();
