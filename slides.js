@@ -21,7 +21,7 @@ var THEMES = {
   bahor: { n: 'Bahor', bg: 'F3FAEF', ink: '1B3A26', dk: '1F7A45', acc: '4CC074', acc2: 'F4B400', soft: 'DCF1D5', lt: 'B7E6BF', tc: '1F7A45', onacc: '0B2E1A', cv: 'light', hf: 'Georgia', bf: 'Calibri', mot: ['leaf', 'hills', 'dots'] },
   shirin: { n: 'Shirin', bg: 'FFF3EA', ink: '4A2A22', dk: 'D9532A', acc: 'FF8A5B', acc2: '2EC4B6', soft: 'FFE0CF', lt: 'FFC2A6', tc: 'C2410C', onacc: '3A1D14', cv: 'center', hf: 'Century Gothic', bf: 'Calibri', mot: ['burst', 'tri', 'slash'] },
   binafsha: { n: 'Binafsha', bg: 'F6F3FF', ink: '2E2354', dk: '6D4FD8', acc: '9B7BFF', acc2: 'FF6FAE', soft: 'E7E0FF', lt: 'CFC3FF', tc: '5B3FC4', onacc: 'FFFFFF', cv: 'light', hf: 'Cambria', bf: 'Calibri', mot: ['rings', 'plus', 'blob'] },
-  fluorescent: { n: 'Fluorescent', bg: 'FFFFFF', ink: '202035', dk: '454677', acc: '8199DF', acc2: '8ED9CD', soft: 'EBE5F8', lt: 'F8D8CB', tc: '48477E', onacc: 'FFFFFF', design: 'fluorescent', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['dots', 'rings', 'wave'] },
+  fluorescent: { n: 'Fluorescent', bg: 'FFFFFF', ink: '101010', dk: '454677', acc: '8199DF', acc2: '8ED9CD', soft: 'EBE5F8', lt: 'F8D8CB', tc: '48477E', onacc: 'FFFFFF', design: 'fluorescent', hf: 'Lilita One', bf: 'Calibri', mot: ['dots', 'rings', 'wave'] },
 };
 var CATS = [['umumiy', 'Umumiy'], ['tarix', 'Tarix'], ['biznes', 'Biznes'], ['sport', 'Sport'], ['iqtisod', 'Iqtisodiyot'], ['aniq', 'Aniq fanlar'], ['tabiat', 'Tabiat'], ['minimal', 'Minimalistik'], ['zamonaviy', 'Zamonaviy'], ['texno', 'Texnologiya']];
 Object.keys(THEMES).forEach(function (k) { THEMES[k].cat = 'umumiy'; });
@@ -67,7 +67,7 @@ var LEGACY = { akademik: 'romanfreska', pastel: 'romanfreska', fotostudiya: 'rom
 function th(d) { var dd = d || S.deck || {}, k = dd.theme || S.theme; k = LEGACY[k] || k; var b = THEMES[k] || THEMES.romanfreska; if (!dd.hf && !dd.bf) return b; var o = {}, x; for (x in b) o[x] = b[x]; if (dd.hf) o.hf = dd.hf; if (dd.bf) o.bf = dd.bf; return o; }
 function rgb(h) { return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }).join(','); }
 function mix(a, b, p) { var A = [0, 2, 4].map(function (i) { return parseInt(a.substr(i, 2), 16); }), B = [0, 2, 4].map(function (i) { return parseInt(b.substr(i, 2), 16); }); return A.map(function (v, i) { return ('0' + Math.round(v * (1 - p) + B[i] * p).toString(16)).slice(-2); }).join('').toUpperCase(); }
-var HFS = { 'Georgia': "Georgia,'Times New Roman',serif", 'Cambria': "Cambria,Georgia,serif", 'Trebuchet MS': "'Trebuchet MS','Segoe UI',Arial,sans-serif" };
+var HFS = { 'Lilita One': "'Lilita One','Arial Rounded MT Bold',Arial,sans-serif", 'Georgia': "Georgia,'Times New Roman',serif", 'Cambria': "Cambria,Georgia,serif", 'Trebuchet MS': "'Trebuchet MS','Segoe UI',Arial,sans-serif" };
 var BFS = "Calibri,'Segoe UI',Arial,sans-serif";
 var FONTS = ['Calibri', 'Arial', 'Verdana', 'Tahoma', 'Trebuchet MS', 'Segoe UI', 'Century Gothic', 'Georgia', 'Cambria', 'Times New Roman', 'Palatino Linotype', 'Garamond', 'Constantia', 'Impact', 'Comic Sans MS', 'Courier New'];
 var SERIF = /^(Georgia|Cambria|Times New Roman|Palatino Linotype|Garamond|Constantia)$/;
@@ -377,11 +377,15 @@ function buildScene(s, t, idx) {
   var items = (s.bullets && s.bullets.length) ? s.bullets : pts(s);
 
   if (t.design === 'fluorescent') {
-    var stops = ['F8D8CB', 'C8B7E3', '8ED9CD'], steps = 48;
+    var stops = ['F8D8CB', 'D3B1DB', 'A798C7'], steps = 48;
     for (var gi = 0; gi < steps; gi++) {
       var gp = gi / (steps - 1) * 2, gc = gp < 1 ? mix(stops[0], stops[1], gp) : mix(stops[1], stops[2], gp - 1);
       R(gi * SW / steps, 0, SW / steps + .003, SH, gc);
     }
+    E(-.65, 4.15, 2.5, 2.5, 'C8E7CE');
+    E(-.05, 4.8, 1.1, 1.1, 'B8DDB6');
+    V('squig', SW - 2.8, .05, 2.7, 2.7, 'E9D5EB', { a: .8 });
+    R(0, SH - .7, SW * .62, .7, 'A6D9D0', { a: .65 });
     var wx = L === 'cover' ? 2 : .28, wy = L === 'cover' ? .8 : .18;
     var ww = SW - 2 * wx, wh = SH - 2 * wy;
     R(wx, wy, ww, wh, '343453');
@@ -390,8 +394,7 @@ function buildScene(s, t, idx) {
     for (var di = 0; di < 3; di++) E(wx + .17 + di * .22, wy + .14, .1, .1, 'FFFFFF');
   }
   if (L === 'cover' && t.design === 'fluorescent') {
-    FT(2.65, 2.0, SW - 5.3, 3.5, 52, 26, HD(title, t.ink), { va: 'm', al: 'c' });
-    FT(3.0, 5.55, SW - 6, .65, 18, 13, BD(lead, t.tc), { al: 'c' });
+    FT((SW - 5.4) / 2, 2.1, 5.4, 3.7, 64, 28, HD(title, t.ink), { va: 'm', al: 'c' });
   } else if (L === 'cover' && t.design === 'macchiato') {
     R(0, 0, SW, SH, t.dk);
     FT(.55, .65, 9.1, 2.6, 50, 25, HD(title, 'F6E9DF'), { va: 'b' });
@@ -724,6 +727,7 @@ function slideHTML(s, t, idx, edit) { return sceneHTML(sceneFor(s, t || th(), id
 
 /* ---------- Mount ---------- */
 var CSS = [
+'@font-face{font-family:"Lilita One";src:url("LilitaOne-Regular.ttf") format("truetype");font-weight:400 700;font-style:normal;font-display:swap}',
 '.sx{max-width:860px;margin:0 auto;padding-bottom:30px}',
 '.sx-boot{margin:60px auto;text-align:center;color:var(--muted);font-weight:800;display:grid;gap:14px;justify-items:center}',
 '.sx-hero{margin-top:16px;border-radius:30px;padding:20px 18px 18px;color:#fff;background:linear-gradient(135deg,#FF7A59 0%,#FF5C8A 55%,#8A63F5 100%);box-shadow:0 8px 0 #C8456B,0 18px 34px rgba(255,92,138,.28);position:relative;overflow:hidden}',
@@ -775,7 +779,7 @@ var CSS = [
 '.sl .tx{display:flex;flex-direction:column;overflow:hidden;word-break:normal;overflow-wrap:normal;hyphens:none}.sl .tx p{margin:0}',
 '.sl img.im{object-fit:cover;object-position:50% 30%;display:block}.sl svg.ln{left:0;top:0;width:100%;height:100%;overflow:visible}',
 '.sx-thumb{flex:none;width:132px;aspect-ratio:16/9;border-radius:8px;border:2px solid var(--line);padding:0;overflow:hidden;position:relative;background:none}.sx-thumb .sl{pointer-events:none;width:100%}.sx-thumb[aria-current=true]{border-color:var(--blue);box-shadow:0 3px 0 var(--blue)}',
-'.sx-th i{display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;position:relative}.sx-th .sl{pointer-events:none}',
+'.sx-th .sx-theme-preview{display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;position:relative}.sx-th .sl{pointer-events:none}',
 '.sx-hint2{font-size:12.5px;color:var(--muted);margin-top:2px}',
 'select.inp{font-weight:800}',
 '.sx-top{position:relative;z-index:5;margin-top:18px;padding:6px 0 4px;isolation:isolate}',
@@ -840,7 +844,7 @@ function chipLabels() {
 /* Uslublar kategoriyalar bo‘yicha: faqat tanlangan kategoriya chiziladi, qolganlari bosilganda yuklanadi */
 function themeCards(cat) {
   return Object.keys(THEMES).filter(function (k) { return THEMES[k].cat === cat; }).map(function (k) {
-    return '<button type="button" class="sx-th" data-t="' + k + '" aria-pressed="' + (S.theme === k) + '"><i>' + slideHTML(MINI, THEMES[k], 0) + '</i>' + T(THEMES[k].n) + '</button>';
+    return '<button type="button" class="sx-th" data-t="' + k + '" aria-pressed="' + (S.theme === k) + '"><span class="sx-theme-preview">' + slideHTML(MINI, THEMES[k], 0) + '</span>' + T(THEMES[k].n) + '</button>';
   }).join('');
 }
 function catChips(cur) {
