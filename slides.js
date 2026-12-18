@@ -24,6 +24,46 @@ var THEMES = {
   binafsha: { n: 'Binafsha', bg: 'F6F3FF', ink: '2E2354', dk: '6D4FD8', acc: '9B7BFF', acc2: 'FF6FAE', soft: 'E7E0FF', lt: 'CFC3FF', tc: '5B3FC4', onacc: 'FFFFFF', cv: 'light', hf: 'Cambria', bf: 'Calibri', mot: ['rings', 'plus', 'blob'] },
   asal: { n: 'Asal', bg: 'FFF9E8', ink: '33280F', dk: 'B45309', acc: 'F5A524', acc2: '2563EB', soft: 'FDEEC0', lt: 'FDE08A', tc: 'B45309', onacc: '33280F', cv: 'center', hf: 'Palatino Linotype', bf: 'Calibri', mot: ['hills', 'tri', 'squig'] },
 };
+var CATS = [['umumiy', 'Umumiy'], ['tarix', 'Tarix'], ['biznes', 'Biznes'], ['sport', 'Sport'], ['iqtisod', 'Iqtisodiyot'], ['aniq', 'Aniq fanlar'], ['tabiat', 'Tabiat'], ['minimal', 'Minimalistik'], ['zamonaviy', 'Zamonaviy'], ['texno', 'Texnologiya']];
+Object.keys(THEMES).forEach(function (k) { THEMES[k].cat = 'umumiy'; });
+function addT(cat, k, o) { o.cat = cat; THEMES[k] = o; }
+/* Tarix */
+addT('tarix', 'qadimiy', { n: 'Qadimiy', bg: 'F4EAD5', ink: '2B2118', dk: '4A2F18', acc: 'B07D2B', acc2: '8C2F28', soft: 'EBDDBF', lt: 'E3C98A', tc: '7A2A22', onacc: 'FFFFFF', cv: 'frame', hf: 'Palatino Linotype', bf: 'Constantia', mot: ['columns', 'rings', 'dots'] });
+addT('tarix', 'registon', { n: 'Registon', bg: 'F6F2E7', ink: '10252B', dk: '0E5E6F', acc: 'D4A017', acc2: 'C2572B', soft: 'E6EFEC', lt: 'F0D98A', tc: '0E5E6F', onacc: '10252B', cv: 'photo', pbg: 1, hf: 'Georgia', bf: 'Calibri', mot: ['rings', 'quarter', 'dots'] });
+addT('tarix', 'arxiv', { n: 'Arxiv', bg: '1E1A17', ink: 'EFE6D6', dk: '2A2420', acc: 'C9A15B', acc2: '8F5B3F', soft: '2D2722', lt: 'E3C98A', tc: 'D8B26E', onacc: '1E1A17', cv: 'minimal', dc: 'min', hf: 'Garamond', bf: 'Georgia', mot: ['columns', 'dots', 'rings'] });
+/* Biznes */
+addT('biznes', 'korporativ', { n: 'Korporativ', bg: 'F7F8FA', ink: '0F172A', dk: '0B2545', acc: '1AA6B7', acc2: 'F2A33A', soft: 'E6EBF2', lt: 'B7E4EA', tc: '0B2545', onacc: 'FFFFFF', cv: 'split', hf: 'Segoe UI', bf: 'Calibri', mot: ['bars', 'grid', 'dots'] });
+addT('biznes', 'startap', { n: 'Startap', bg: 'FFFFFF', ink: '111827', dk: '3730A3', acc: 'F43F5E', acc2: 'FBBF24', soft: 'EEF0FF', lt: 'C7CBFF', tc: '3730A3', onacc: 'FFFFFF', cv: 'band', hf: 'Century Gothic', bf: 'Calibri', mot: ['tri', 'dots', 'plus'] });
+addT('biznes', 'premium', { n: 'Premium', bg: '14120F', ink: 'F5EFE0', dk: '0B0A08', acc: 'C8A24B', acc2: '8A6D2B', soft: '26221B', lt: 'E8CF86', tc: 'E0BE6A', onacc: '14120F', cv: 'frame', hf: 'Georgia', bf: 'Calibri', mot: ['rings', 'dots', 'quarter'] });
+/* Sport */
+addT('sport', 'stadion', { n: 'Stadion', bg: 'F2F7F0', ink: '0B1F17', dk: '0B3D2E', acc: '22C55E', acc2: 'FACC15', soft: 'DDEFD9', lt: 'A7E3B6', tc: '0B3D2E', onacc: '0B1F17', cv: 'photo', pbg: 1, hf: 'Impact', bf: 'Arial', mot: ['stripes', 'burst', 'dots'] });
+addT('sport', 'energiya', { n: 'Energiya', bg: '111111', ink: 'FFFFFF', dk: '1B1B1B', acc: 'FF5A1F', acc2: 'FFD400', soft: '232323', lt: 'FFB07A', tc: 'FF7A3D', onacc: '111111', cv: 'photo', pbg: 1, hf: 'Impact', bf: 'Arial', mot: ['stripes', 'slash', 'tri'] });
+addT('sport', 'chempion', { n: 'Chempion', bg: 'FFFFFF', ink: '0B1B3F', dk: '0B2A6F', acc: 'E11D48', acc2: 'FACC15', soft: 'E8EDFA', lt: 'F8B4C2', tc: 'C81540', onacc: 'FFFFFF', cv: 'split', hf: 'Century Gothic', bf: 'Calibri', mot: ['slash', 'tri', 'dots'] });
+/* Iqtisodiyot */
+addT('iqtisod', 'moliya', { n: 'Moliya', bg: 'F4F7F5', ink: '0B2620', dk: '0F3D33', acc: '2E9E6B', acc2: 'D9A441', soft: 'E0EEE7', lt: 'B5E0C8', tc: '0F5C46', onacc: 'FFFFFF', cv: 'split', hf: 'Cambria', bf: 'Calibri', mot: ['bars', 'grid', 'dots'] });
+addT('iqtisod', 'bozor', { n: 'Bozor', bg: 'FFFBF2', ink: '1B2A3F', dk: '1E3A5F', acc: 'E8833A', acc2: '2A9D8F', soft: 'FBEBD3', lt: 'F7CFA0', tc: 'B85A17', onacc: '1B2A3F', cv: 'band', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['bars', 'wave', 'plus'] });
+addT('iqtisod', 'kapital', { n: 'Kapital', bg: '0C1B2E', ink: 'E8EEF7', dk: '08121F', acc: 'F5B942', acc2: '4ADE80', soft: '14283F', lt: 'FFD98A', tc: 'F5B942', onacc: '0C1B2E', cv: 'minimal', dc: 'min', hf: 'Cambria', bf: 'Calibri', mot: ['bars', 'grid', 'dots'] });
+/* Aniq fanlar */
+addT('aniq', 'formula', { n: 'Formula', bg: 'F7F9FC', ink: '1B2430', dk: '24408E', acc: '3B82F6', acc2: 'F59E0B', soft: 'E4ECF9', lt: 'BFD6FB', tc: '24408E', onacc: 'FFFFFF', cv: 'minimal', hf: 'Cambria', bf: 'Calibri', mot: ['grid', 'rings', 'quarter'] });
+addT('aniq', 'laboratoriya', { n: 'Laboratoriya', bg: 'F1FAF8', ink: '0C2F2E', dk: '0F5C5A', acc: '14B8A6', acc2: 'F97316', soft: 'D8F0EC', lt: 'A5E6DC', tc: '0F5C5A', onacc: '0C2F2E', cv: 'center', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['rings', 'dots', 'plus'] });
+addT('aniq', 'kosmos', { n: 'Kosmos', bg: '0B1026', ink: 'E6E9FF', dk: '060A1A', acc: '7C83FF', acc2: '22D3EE', soft: '161D44', lt: 'C3C7FF', tc: 'A5ABFF', onacc: '0B1026', cv: 'photo', pbg: 1, hf: 'Century Gothic', bf: 'Calibri', mot: ['rings', 'dots', 'burst'] });
+/* Tabiat */
+addT('tabiat', 'ormon', { n: 'O’rmon', bg: 'EEF4E8', ink: '14281A', dk: '1D4D2B', acc: '5E9C4B', acc2: 'C98F3E', soft: 'DCE9D0', lt: 'B9D8A8', tc: '1D4D2B', onacc: 'FFFFFF', cv: 'photo', pbg: 1, hf: 'Georgia', bf: 'Calibri', mot: ['leaf', 'hills', 'topo'] });
+addT('tabiat', 'toglar', { n: 'Tog’lar', bg: 'F4F1EC', ink: '232C32', dk: '3B4A54', acc: '6B8E9B', acc2: 'D98E5A', soft: 'E7E2D9', lt: 'C5D3D8', tc: '3B4A54', onacc: 'FFFFFF', cv: 'photo', pbg: 1, hf: 'Palatino Linotype', bf: 'Calibri', mot: ['hills', 'topo', 'tri'] });
+addT('tabiat', 'sahro', { n: 'Sahro', bg: 'FBF1E1', ink: '3A2412', dk: '7A4A22', acc: 'D9893B', acc2: '4F7F4B', soft: 'F4E0C2', lt: 'EDC48F', tc: '8A4F1D', onacc: '3A2412', cv: 'band', hf: 'Georgia', bf: 'Calibri', mot: ['hills', 'wave', 'dots'] });
+/* Minimalistik */
+addT('minimal', 'oq', { n: 'Oq varaq', bg: 'FFFFFF', ink: '111111', dk: '111111', acc: 'E5484D', acc2: '9CA3AF', soft: 'F3F4F6', lt: 'D1D5DB', tc: '111111', onacc: 'FFFFFF', cv: 'minimal', dc: 'min', hf: 'Georgia', bf: 'Calibri', mot: ['dots', 'plus', 'wave'] });
+addT('minimal', 'grafit', { n: 'Grafit', bg: 'F2F2F0', ink: '1F1F1F', dk: '2B2B2B', acc: '4B5563', acc2: 'A3A3A3', soft: 'E4E4E1', lt: 'C9C9C5', tc: '2B2B2B', onacc: 'FFFFFF', cv: 'minimal', dc: 'min', hf: 'Century Gothic', bf: 'Calibri', mot: ['dots', 'plus', 'wave'] });
+addT('minimal', 'qum', { n: 'Sokin', bg: 'F5EFE6', ink: '3B332B', dk: '3B332B', acc: 'A67C52', acc2: 'CBB79B', soft: 'EBE2D3', lt: 'DCCDB5', tc: '6B4F33', onacc: 'FFFFFF', cv: 'frame', dc: 'min', hf: 'Palatino Linotype', bf: 'Calibri', mot: ['dots', 'wave', 'plus'] });
+/* Zamonaviy */
+addT('zamonaviy', 'aurora', { n: 'Aurora', bg: '100B2B', ink: 'F3F0FF', dk: '1A1240', acc: 'FF4D8D', acc2: '5B8DEF', soft: '21184F', lt: 'FFB3D0', tc: 'FF8DB7', onacc: 'FFFFFF', cv: 'photo', pbg: 1, hf: 'Century Gothic', bf: 'Calibri', mot: ['blob', 'rings', 'dots'] });
+addT('zamonaviy', 'neo', { n: 'Neo', bg: 'FFF4D6', ink: '111111', dk: '111111', acc: 'FF5C39', acc2: '2D6BFF', soft: 'FFE7A3', lt: 'FFC933', tc: '111111', onacc: 'FFFFFF', cv: 'band', hf: 'Impact', bf: 'Arial', mot: ['tri', 'plus', 'slash'] });
+addT('zamonaviy', 'yalpiz', { n: 'Yalpiz', bg: 'F2FBF7', ink: '0B2B27', dk: '0F766E', acc: '2DD4BF', acc2: 'FB7185', soft: 'D6F3EA', lt: '9DE8D8', tc: '0F766E', onacc: '0B2B27', cv: 'split', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['blob', 'wave', 'plus'] });
+/* Texnologiya */
+addT('texno', 'kiber', { n: 'Kiber', bg: '0A0F1A', ink: 'DDE7F5', dk: '05080F', acc: '22D3EE', acc2: 'A3E635', soft: '111A2B', lt: '9CEBF7', tc: '67E8F9', onacc: '0A0F1A', cv: 'photo', pbg: 1, hf: 'Segoe UI', bf: 'Calibri', mot: ['grid', 'circuit', 'dots'] });
+addT('texno', 'dasturchi', { n: 'Dasturchi', bg: 'F6F8FA', ink: '1F2328', dk: '0D1117', acc: '2F81F7', acc2: '3FB950', soft: 'E6EBF1', lt: 'B6D4FA', tc: '1F5FBF', onacc: 'FFFFFF', cv: 'split', hf: 'Segoe UI', bf: 'Calibri', mot: ['grid', 'circuit', 'plus'] });
+addT('texno', 'neyron', { n: 'Neyron', bg: '0D1424', ink: 'E6EAF7', dk: '080C18', acc: '8B5CF6', acc2: '06B6D4', soft: '172036', lt: 'CDB8FF', tc: 'B79CFF', onacc: 'FFFFFF', cv: 'minimal', hf: 'Century Gothic', bf: 'Calibri', mot: ['rings', 'circuit', 'dots'] });
+function catOf(k) { var t = THEMES[LEGACY[k] || k]; return (t && t.cat) || 'umumiy'; }
 var LEGACY = { okean: 'akademik', qum: 'asal', tun: 'binafsha', orman: 'bahor', jurnal: 'shirin', neon: 'binafsha', tabiat: 'bahor', quyosh: 'asal' };
 function th(d) { var dd = d || S.deck || {}, k = dd.theme || S.theme; k = LEGACY[k] || k; var b = THEMES[k] || THEMES.akademik; if (!dd.hf && !dd.bf) return b; var o = {}, x; for (x in b) o[x] = b[x]; if (dd.hf) o.hf = dd.hf; if (dd.bf) o.bf = dd.bf; return o; }
 function rgb(h) { return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }).join(','); }
@@ -37,7 +77,7 @@ var FPAIRS = [['Georgia', 'Calibri'], ['Trebuchet MS', 'Calibri'], ['Cambria', '
 var PAL = ['000000', '404040', '7F7F7F', 'BFBFBF', 'FFFFFF', 'C00000', 'FF0000', 'FF9900', 'FFD400', '92D050', '00B050', '00B0F0', '0070C0', '7030A0', 'FF5C8A', '8C7CFF'];
 var GRADS = [['FF9A8B', 'FF6A88', 135], ['A18CD1', 'FBC2EB', 135], ['84FAB0', '8FD3F4', 135], ['FDE68A', 'FCA5A5', 135], ['0F172A', '334155', 160], ['134E5E', '71B280', 135], ['F6D365', 'FDA085', 135], ['667EEA', '764BA2', 135]];
 var SHAPES = [['rect', 'Kvadrat'], ['roundRect', 'Yumaloq to’rtburchak'], ['ellipse', 'Aylana'], ['triangle', 'Uchburchak'], ['diamond', 'Romb'], ['hexagon', 'Oltiburchak'], ['star5', 'Yulduz'], ['rightArrow', 'Strelka'], ['chevron', 'Chevron']];
-var MOTIFS = [['blob', 'Dog’'], ['rings', 'Halqalar'], ['dots', 'Nuqtalar'], ['wave', 'To’lqin'], ['hills', 'Tepaliklar'], ['quarter', 'Chorak doira'], ['burst', 'Nurlar'], ['tri', 'Uchburchaklar'], ['slash', 'Yo’llar'], ['squig', 'Ilon izi'], ['plus', 'Plyuslar'], ['leaf', 'Barglar']];
+var MOTIFS = [['blob', 'Dog’'], ['rings', 'Halqalar'], ['dots', 'Nuqtalar'], ['wave', 'To’lqin'], ['hills', 'Tepaliklar'], ['quarter', 'Chorak doira'], ['burst', 'Nurlar'], ['tri', 'Uchburchaklar'], ['slash', 'Yo’llar'], ['squig', 'Ilon izi'], ['plus', 'Plyuslar'], ['leaf', 'Barglar'], ['grid', 'Katak'], ['circuit', 'Sxema'], ['stripes', 'Yo’l-yo’l'], ['topo', 'Topografiya'], ['columns', 'Ustunlar'], ['bars', 'Ustunchalar']];
 
 /* ---------- Vektor bezaklar: ko'rinish ham, PPTX ham shundan chiziladi ---------- */
 var VID = 0;
@@ -69,6 +109,40 @@ function vbody(o, W, H, id) {
   else if (m === 'slash') { for (i = 0; i < 3; i++) { var x0 = W * (.04 + .3 * i), bw = W * .14; b += '<path d="M' + n1(x0 + W * .3) + ',0L' + n1(x0 + W * .3 + bw) + ',0L' + n1(x0 + bw) + ',' + H + 'L' + n1(x0) + ',' + H + 'Z" fill="' + (i % 2 ? c2 : c) + '" opacity="' + [1, .7, .5][i] + '"/>'; } }
   else if (m === 'squig') { for (i = 0; i < 3; i++) { var yy = H * (.2 + .3 * i); d = 'M0,' + n1(yy); for (x = 0; x <= W + 1; x += W / 24) d += 'L' + n1(x) + ',' + n1(yy + Math.sin(x / W * Math.PI * 5 + i) * H * .09); b += '<path d="' + d + '" fill="none" stroke="' + (i === 1 ? c2 : c) + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="' + [1, .7, .5][i] + '"/>'; } }
   else if (m === 'leaf') { var L = [[W * .18, H * .92, -20, 1, c], [W * .5, H * .88, 12, .82, c2], [W * .78, H * .96, -48, .66, c]]; L.forEach(function (q, k) { b += '<path transform="translate(' + n1(q[0]) + ',' + n1(q[1]) + ') rotate(' + q[2] + ') scale(' + (q[3] * Math.min(W, H) * .0045).toFixed(2) + ')" d="M0,0C0,-60 50,-100 100,-100C100,-45 55,0 0,0Z" fill="' + q[4] + '" opacity="' + [.95, .75, .85][k] + '"/>'; }); }
+  else if (m === 'grid') {
+    d = ''; for (x = 0; x <= W; x += 40) d += 'M' + x + ',0V' + H; for (y = 0; y <= H; y += 40) d += 'M0,' + y + 'H' + W;
+    b = '<path d="' + d + '" stroke="' + c + '" stroke-width="1.6" fill="none" opacity=".6"/>';
+    for (i = 0; i < 5; i++) b += '<circle cx="' + (Math.floor(r() * (W / 40)) * 40) + '" cy="' + (Math.floor(r() * (H / 40)) * 40) + '" r="6" fill="' + c2 + '"/>';
+  }
+  else if (m === 'circuit') {
+    for (i = 0; i < 6; i++) {
+      y = 24 + i * (H - 48) / 5; var x1 = W * (.15 + r() * .3), y1 = y + (r() < .5 ? -1 : 1) * 40, x2 = x1 + W * (.15 + r() * .3);
+      d = 'M0,' + n1(y) + 'H' + n1(x1) + 'L' + n1(x1 + 40) + ',' + n1(y1) + 'H' + n1(x2);
+      b += '<path d="' + d + '" stroke="' + (i % 2 ? c2 : c) + '" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="' + n1(x2) + '" cy="' + n1(y1) + '" r="7" fill="none" stroke="' + (i % 2 ? c2 : c) + '" stroke-width="3"/>';
+    }
+  }
+  else if (m === 'stripes') {
+    for (i = 0; i < 6; i++) { x = i * W / 6; b += '<path d="M' + n1(x) + ',' + H + 'L' + n1(x + W * .12) + ',' + H + 'L' + n1(x + W * .12 + W * .22) + ',0L' + n1(x + W * .22) + ',0Z" fill="' + (i % 3 === 2 ? c2 : c) + '" opacity="' + (i % 2 ? .55 : 1) + '"/>'; }
+  }
+  else if (m === 'topo') {
+    var ph0 = r() * 6;
+    for (i = 1; i <= 7; i++) {
+      var kk = i / 7; d = '';
+      for (var q = 0; q <= 40; q++) { var aa = q / 40 * Math.PI * 2, rr = kk * (1 + .12 * Math.sin(3 * aa + i * .6 + ph0) + .07 * Math.sin(5 * aa + ph0 * 2)); d += (q ? 'L' : 'M') + n1(W / 2 + Math.cos(aa) * W / 2 * rr * .92) + ',' + n1(H / 2 + Math.sin(aa) * H / 2 * rr * .92); }
+      b += '<path d="' + d + 'Z" fill="none" stroke="' + (i % 3 === 0 ? c2 : c) + '" stroke-width="2.6" stroke-linejoin="round"/>';
+    }
+  }
+  else if (m === 'columns') {
+    var nc = 5, cw = W / (nc * 1.8), gp2 = (W - cw * nc) / (nc + 1);
+    b = '<path d="M0,' + n1(H * .16) + 'L' + n1(W / 2) + ',0L' + W + ',' + n1(H * .16) + 'Z" fill="' + c2 + '" opacity=".7"/><rect x="0" y="' + n1(H * .16) + '" width="' + W + '" height="' + n1(H * .07) + '" fill="' + c + '"/>';
+    for (i = 0; i < nc; i++) b += '<rect x="' + n1(gp2 + i * (cw + gp2)) + '" y="' + n1(H * .27) + '" width="' + n1(cw) + '" height="' + n1(H * .6) + '" fill="' + f + '"/>';
+    b += '<rect x="0" y="' + n1(H * .9) + '" width="' + W + '" height="' + n1(H * .1) + '" fill="' + c + '"/>';
+  }
+  else if (m === 'bars') {
+    var nb2 = 6, bw = W / (nb2 * 1.5), pts = '';
+    for (i = 0; i < nb2; i++) { var bh = H * (.25 + .6 * (i + r() * .6) / nb2), bx = bw * .25 + i * bw * 1.5; b += '<rect x="' + n1(bx) + '" y="' + n1(H - bh) + '" width="' + n1(bw) + '" height="' + n1(bh) + '" rx="' + n1(bw * .15) + '" fill="' + c + '" opacity="' + (i % 2 ? .7 : 1) + '"/>'; pts += (i ? 'L' : 'M') + n1(bx + bw / 2) + ',' + n1(H - bh - H * .1); }
+    b += '<path d="' + pts + '" fill="none" stroke="' + c2 + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
   else b = '<rect width="' + W + '" height="' + H + '" fill="' + f + '"/>';
   return defs + b;
 }
@@ -238,9 +312,9 @@ function buildScene(s, t, idx) {
   function BD(str, c, f, i) { return function (pt) { return [P(str, { pt: pt, c: c, f: f || 'b', i: i })]; }; }
   var dv = s.dv != null ? s.dv : (idx || 0), v3 = ((dv % 3) + 3) % 3, sd = dv * 13 + 5, mt = t.mot || ['blob', 'dots', 'wave'];
   function V(m, x, y, w, h, c, o) { o = o || {}; ops.push({ k: 'v', m: m, x: x, y: y, w: w, h: h, c: c, c2: o.c2 || '', a: o.a == null ? 1 : o.a, seed: o.seed || sd, fl: o.fl || '' }); }
-  var FLP = { TL: 'v', TR: 'hv', BL: '', BR: 'h' }, SZ = { rings: [5.4, 5.4], blob: [5.0, 4.6], leaf: [4.6, 3.6], burst: [4.4, 4.4], quarter: [1.9, 1.9], hills: [SW, 1.5], wave: [SW, 1.3], tri: [2.4, 2.0], dots: [2.2, 1.3], plus: [2.2, 1.3], squig: [2.6, 1.2], slash: [3.0, 1.6] };
+  var FLP = { TL: 'v', TR: 'hv', BL: '', BR: 'h' }, SZ = { rings: [5.4, 5.4], blob: [5.0, 4.6], leaf: [4.6, 3.6], burst: [4.4, 4.4], quarter: [1.9, 1.9], hills: [SW, 1.5], wave: [SW, 1.3], tri: [2.4, 2.0], dots: [2.2, 1.3], plus: [2.2, 1.3], squig: [2.6, 1.2], slash: [3.0, 1.6], grid: [4.6, 3.6], circuit: [4.4, 3.2], stripes: [3.4, SH * .5], topo: [5.2, 3.6], columns: [3.2, 2.4], bars: [2.8, 2.1] }, HEAVY = { grid: 1, circuit: 1, stripes: 1, topo: 1, columns: 1, bars: 1 };
   function put(m, pos, k, c, o) {
-    o = o || {}; var z = SZ[m] || [3, 3], w = z[0] * k, h = z[1] * k, full = (m === 'hills' || m === 'wave'), off = o.off != null ? o.off : .12;
+    o = o || {}; if (HEAVY[m]) { o.a = Math.min(o.a == null ? 1 : o.a, .3); } var z = SZ[m] || [3, 3], w = z[0] * k, h = z[1] * k, full = (m === 'hills' || m === 'wave'), off = o.off != null ? o.off : .12;
     if (full) { pos = 'B' + pos.charAt(1); off = 0; h *= .55; }
     var x = full ? 0 : (pos.charAt(1) === 'L' ? -w * off : SW - w * (1 - off)), y = pos.charAt(0) === 'T' ? -h * off : SH - h * (1 - off);
     if (full) { w = SW; y = SH - h * .98; }
@@ -253,6 +327,7 @@ function buildScene(s, t, idx) {
     for (var q = 0; q < n; q++) { var d = (q - (n - 1) / 2) * st; E(cx + d * Math.cos(ra) - .06, cy + d * Math.sin(ra) - .06, .12, .12, 'FFFFFF', { a: .85 }); }
   }
   function deco(nt) {
+    if (t.dc === 'min') { R(.9, .3, .9, .08, t.acc); return; }
     if (t.fr) {
       var tcl = [t.acc2, t.dk, t.acc][v3];
       if (!nt) tape(11.7, .5, 1.7, v3 === 1 ? -9 : 9, tcl);
@@ -323,6 +398,40 @@ function buildScene(s, t, idx) {
       else { E(9.5, 1.2, 3.0, 3.0, t.acc); E(10.9, 4.1, 2.0, 2.0, t.acc2); E(9.4, 5.6, 1.1, 1.1, t.lt); }
       FT(.9, 1.6, 7.0, 3.2, 50, 28, HD(title, W), { va: 'b' });
       FT(.9, 5.3, 6.8, 1.6, 20, 15, BD(lead, mix(W, t.dk, .25)));
+    } else if (t.cv === 'minimal') {
+      var hr = mix(ink, t.bg, .78), tw0 = ph ? 7.4 : 10.4;
+      R(.9, 1.35, 1.1, .1, t.acc);
+      if (ph) IM(8.9, 0, SW - 8.9, SH, ph, { sh: 'rect' });
+      FT(.9, 1.7, tw0, 3.0, 56, 28, HD(title, tcol), { va: 'b' });
+      LN(.9, 5.0, ph ? 8.3 : SW - .9, 5.0, hr, 1);
+      FT(.9, 5.2, ph ? 7.2 : 8.6, 1.4, 20, 15, BD(lead, mut));
+    } else if (t.cv === 'frame') {
+      var m0 = .45, fw2 = .05;
+      R(m0, m0, SW - 2 * m0, fw2, t.acc); R(m0, SH - m0 - fw2, SW - 2 * m0, fw2, t.acc); R(m0, m0, fw2, SH - 2 * m0, t.acc); R(SW - m0 - fw2, m0, fw2, SH - 2 * m0, t.acc);
+      [[m0, m0], [SW - m0, m0], [m0, SH - m0], [SW - m0, SH - m0]].forEach(function (q) { ops.push({ k: 'g', sh: 'diamond', x: q[0] - .17, y: q[1] - .17, w: .36, h: .36, c: t.acc, a: 1 }); });
+      if (ph) {
+        IM(8.7, 1.2, 3.6, 5.0, ph, { sh: 'arch' });
+        FT(1.2, 1.5, 6.9, 3.2, 50, 28, HD(title, tcol), { va: 'b' }); LN(1.2, 5.0, 3.2, 5.0, t.acc, 2); FT(1.2, 5.25, 6.6, 1.3, 20, 15, BD(lead, mut));
+      } else {
+        FT(1.8, 1.5, 9.7, 3.1, 52, 28, HD(title, tcol), { va: 'b', al: 'c' }); LN(5.7, 4.95, 7.6, 4.95, t.acc, 2); FT(2.4, 5.25, 8.5, 1.3, 20, 15, BD(lead, mut), { al: 'c' });
+      }
+    } else if (t.cv === 'split') {
+      R(0, 0, 7.9, SH, t.dk);
+      if (ph) IM(7.9, 0, SW - 7.9, SH, ph, { sh: 'rect' });
+      else { R(7.9, 0, SW - 7.9, SH, t.soft); put(mt[0], 'BR', 1.1, t.acc, { c2: t.acc2, a: .5, off: .3 }); put(mt[1], 'TR', .9, t.acc2, { a: .5, off: .3 }); }
+      R(.9, 1.5, .9, .09, t.acc);
+      FT(.9, 1.85, 6.4, 3.0, 48, 26, HD(title, W), { va: 'b' }); FT(.9, 5.2, 6.2, 1.5, 20, 15, BD(lead, mix(W, t.dk, .25)));
+    } else if (t.cv === 'band') {
+      put(mt[0], 'TR', .9, t.acc2, { a: .4, off: .3 }); put(mt[1], 'BL', .9, t.acc, { a: .45 });
+      R(0, 2.05, SW, 3.0, t.dk); R(0, 2.05, .35, 3.0, t.acc);
+      if (ph) { IM(9.0, 1.5, 3.6, 4.1, ph, { sh: 'round' }); FT(.9, 2.2, 7.6, 2.7, 46, 26, HD(title, W), { va: 'm' }); FT(.9, 5.35, 7.6, 1.3, 19, 15, BD(lead, mut)); }
+      else { FT(.9, 2.2, 10.6, 2.7, 50, 28, HD(title, W), { va: 'm' }); FT(.9, 5.35, 9.6, 1.3, 20, 15, BD(lead, mut)); }
+    } else if (t.cv === 'photo') {
+      R(0, 0, SW, SH, t.dk);
+      if (ph) { IM(0, 0, SW, SH, ph, { sh: 'rect' }); R(0, 0, SW, SH, t.dk, { a: .6 }); R(0, 0, 8.6, SH, t.dk, { a: .3 }); }
+      else { put(mt[0], 'TR', 1.4, t.acc, { c2: t.acc2, a: .5, off: .3 }); put(mt[1], 'BL', 1.1, t.acc2, { a: .4, off: .3 }); }
+      R(.9, 1.45, 1.1, .1, t.acc);
+      FT(.9, 1.7, 9.2, 3.1, 54, 28, HD(title, W), { va: 'b' }); FT(.9, 5.1, 8.2, 1.5, 20, 15, BD(lead, mix(W, t.dk, .25)));
     } else if (t.cv === 'center') {
       R(0, 0, SW, .5, t.acc); 
       put(mt[0], 'BL', 1.1, t.acc, { c2: t.lt, a: .3, off: .4 }); put(mt[1], 'TR', 1.0, t.acc2, { c2: t.lt, a: .5 });
@@ -598,6 +707,7 @@ var CSS = [
 '.sx-switch{display:flex;align-items:center;gap:12px;width:100%;text-align:left;position:relative;padding:12px 64px 12px 14px;border-radius:18px;background:var(--bg);border:2px solid var(--line);color:var(--ink)}.sx-switch b{font-size:15px;display:block}.sx-switch small{color:var(--muted);font-size:12.5px}.sx-switch .sx-sw{top:50%;margin-top:-11px}',
 '.sx-switch[aria-checked=true]{border-color:var(--blue)}',
 '.sx-themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}',
+'.sx-cats{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sx-cats::-webkit-scrollbar{display:none}.sx-cat{flex:none;padding:7px 14px;border-radius:99px;background:#F3F4FC;color:#4A5180;font-weight:800;font-size:13px;white-space:nowrap}.sx-cat[aria-pressed=true]{background:var(--blue);color:#fff}.sx-dots{display:contents}.sx-pop .sx-cats{max-width:min(560px,86vw)}',
 '.sx-th{border:2px solid var(--line);border-radius:16px;padding:6px;background:var(--bg);display:grid;gap:5px;font-weight:800;font-size:12.5px;color:var(--muted);text-align:center}',
 '.sx-th[aria-pressed=true]{border-color:var(--blue);color:var(--ink);box-shadow:0 3px 0 var(--blue)}',
 '.sx-more summary{cursor:pointer;font-weight:800;color:var(--blue);list-style:none;display:flex;align-items:center;gap:8px}.sx-more summary::-webkit-details-marker{display:none}.sx-more summary span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:rgba(75,107,255,.12);transition:transform .2s}.sx-more[open] summary span{transform:rotate(45deg)}.sx-more textarea{margin-top:10px;min-height:70px;resize:vertical}',
@@ -689,10 +799,18 @@ function chipLabels() {
   if (ca) ca.innerHTML = '<span>' + a[1] + '</span>' + esc(T(a[2])) + '<b class="cv">▾</b>';
   if (cc) cc.innerHTML = '<span>▦</span>' + S.count + ' ' + T('slayd') + '<b class="cv">▾</b>';
 }
-function formHTML() {
-  var th2 = Object.keys(THEMES).map(function (k) {
+/* Uslublar kategoriyalar bo‘yicha: faqat tanlangan kategoriya chiziladi, qolganlari bosilganda yuklanadi */
+function themeCards(cat) {
+  return Object.keys(THEMES).filter(function (k) { return THEMES[k].cat === cat; }).map(function (k) {
     return '<button type="button" class="sx-th" data-t="' + k + '" aria-pressed="' + (S.theme === k) + '"><i>' + slideHTML(MINI, THEMES[k], 0) + '</i>' + T(THEMES[k].n) + '</button>';
   }).join('');
+}
+function catChips(cur) {
+  return CATS.map(function (c) { return '<button type="button" class="sx-cat" data-cat="' + c[0] + '" aria-pressed="' + (cur === c[0]) + '">' + T(c[1]) + '</button>'; }).join('');
+}
+function formHTML() {
+  if (!S.cat) S.cat = catOf(S.theme);
+  var th2 = themeCards(S.cat);
   return '<div id="sx-form">' +
     '<section class="sx-top"><div class="sx-aur" aria-hidden="true"></div><h2>' + orb('sm') + '<span>' + T('Qanday taqdimot tayyorlaymiz?') + '</span></h2>' +
     '<div class="sx-box" id="sx-box"><textarea id="sx-topic" rows="1" maxlength="180" autocomplete="off" placeholder="' + esc(T('Masalan: ' + EX[Math.floor(Math.random() * EX.length)])) + '"></textarea>' +
@@ -701,7 +819,7 @@ function formHTML() {
     '<div class="sx-menu" id="sx-menu" hidden></div></div></section>' +
     '<section class="sx-card"><h3>' + T('Manba') + '</h3><div class="sx-src"><button type="button" class="sx-tile" id="sx-web" role="switch" aria-checked="' + S.web + '"><span class="em">🌐</span><b>' + T('Internetdan izlash') + '</b><small>' + T('Dolzarb ma’lumot va manbalarni tekshiradi') + '</small><i class="sx-sw"></i></button><button type="button" class="sx-tile" id="sx-attach"><span class="em">📎</span><b>' + T('Fayl biriktirish') + '</b><small>' + T('PDF, Word yoki PowerPoint asosida') + '</small></button></div><div class="ax-files" id="sx-files"></div><input id="sx-file" type="file" multiple hidden accept=".pdf,.doc,.docx,.ppt,.pptx"></section>' +
     '<section class="sx-card"><h3>' + T('Sozlamalar') + '</h3>' +
-    '<div class="sx-row"><span class="lab">' + T('Dizayn uslubi') + '</span><div class="sx-themes" id="sx-themes">' + th2 + '</div></div>' +
+    '<div class="sx-row"><span class="lab">' + T('Dizayn uslubi') + '</span><div class="sx-cats" id="sx-cats" role="group" aria-label="' + T('Kategoriya') + '">' + catChips(S.cat) + '</div><div class="sx-themes" id="sx-themes">' + th2 + '</div></div>' +
     '<div class="sx-row"><button type="button" class="sx-switch" id="sx-img" role="switch" aria-checked="true"><span class="em" style="font-size:24px">🖼️</span><span><b>' + T('Mavzuga mos rasmlar') + '</b><small>' + T('Slaydlarga internetdan rasm topib qo’yadi') + '</small></span><i class="sx-sw"></i></button></div>' +
     '<div class="sx-row"><details class="sx-more"><summary><span>+</span>' + T('Qo’shimcha istak') + '</summary><textarea class="inp" id="sx-req" maxlength="600" placeholder="' + esc(T('Masalan: ko’proq sanalar va misollar keltiring')) + '"></textarea></details></div></section>' +
     '<div class="sx-draft" id="sx-draft"></div></div>' +
@@ -776,6 +894,11 @@ function bindForm() {
   tp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); generate(); } });
   $('#sx-web').onclick = function () { S.web = !S.web; this.setAttribute('aria-checked', String(S.web)); };
   $('#sx-img').onclick = function () { S.imgs = !S.imgs; this.setAttribute('aria-checked', String(S.imgs)); };
+  $('#sx-cats').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cat]'); if (!b || S.cat === b.dataset.cat) return; S.cat = b.dataset.cat;
+    $$('#sx-cats .sx-cat').forEach(function (p) { p.setAttribute('aria-pressed', p === b); });
+    $('#sx-themes').innerHTML = themeCards(S.cat);
+  });
   $('#sx-themes').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (!b) return; S.theme = b.dataset.t; $$('#sx-themes .sx-th').forEach(function (p) { p.setAttribute('aria-pressed', p === b); }); });
   $('#sx-attach').onclick = function () { $('#sx-file').click(); };
   $('#sx-file').addEventListener('change', function () { addFiles(this.files); this.value = ''; });
@@ -1391,7 +1514,7 @@ function remap(a, b) {
 }
 function setTheme(k) {
   var d = S.deck, oldT = th(); if (d.theme === k) return; snap(); d.theme = k; remap(oldT, th()); S.blob = null;
-  $$('#sx-ed .sx-td').forEach(function (p) { p.setAttribute('aria-pressed', p.dataset.t === k); }); paintAll(); touch();
+  var dots = $('#sx-dots'); if (dots) dots.innerHTML = dotsHTML(d); paintAll(); touch();
   if (th().fr) themeImgs();
 }
 /* Rangli sinf uslubida reja slaydi ham mavzuga mos rasm oladi (faqat rasmi yo'q bo'lsa) */
@@ -1405,15 +1528,25 @@ async function themeImgs() {
     paintAll(); saveDraft();
   } catch (e) { }
 }
+function dotsHTML(d) {
+  var cat = catOf(d.theme);
+  return Object.keys(THEMES).filter(function (k) { return THEMES[k].cat === cat; }).map(function (k) { var t = THEMES[k]; return '<button type="button" class="sx-td" data-t="' + k + '" style="--a:#' + t.dk + ';--b:#' + t.acc + '" aria-label="' + esc(T(t.n)) + '" aria-pressed="' + (d.theme === k) + '"></button>'; }).join('');
+}
 function setFonts(hf, bf) { snap(); if (hf) { S.deck.hf = hf; S.deck.bf = bf; } else { delete S.deck.hf; delete S.deck.bf; } S.blob = null; paintAll(); touch(); }
 function popDesign(btn) {
-  var d = S.deck, s = cur(), h = '<h4>' + T('Dizayn uslubi') + '</h4><div class="sx-gal">' + Object.keys(THEMES).map(function (k) {
-    var c = clone(s); delete c.objs; delete c.bgc; delete c.cands; delete c.bgo;
-    return '<button type="button" data-th="' + k + '" class="' + (d.theme === k ? 'on' : '') + '">' + slideHTML(c, THEMES[k], S.cur) + '<em>' + T(THEMES[k].n) + '</em></button>';
-  }).join('') + '</div><h4>' + T('Shrift juftligi') + '</h4><div class="sx-pops"><button type="button" data-fp="-1">' + T('Uslubning o’z shrifti') + '</button>' + FPAIRS.map(function (f, i) { return '<button type="button" data-fp="' + i + '"><span style="font-family:' + esc(fstack(f[0])) + ';font-weight:700">' + esc(f[0]) + '</span> <small style="font-family:' + esc(fstack(f[1])) + '">+ ' + esc(f[1]) + '</small></button>'; }).join('') + '</div>' +
+  var d = S.deck, s = cur(), pc = catOf(d.theme);
+  function gal(cat) {
+    return Object.keys(THEMES).filter(function (k) { return THEMES[k].cat === cat; }).map(function (k) {
+      var c = clone(s); delete c.objs; delete c.bgc; delete c.cands; delete c.bgo;
+      return '<button type="button" data-th="' + k + '" class="' + (d.theme === k ? 'on' : '') + '">' + slideHTML(c, THEMES[k], S.cur) + '<em>' + T(THEMES[k].n) + '</em></button>';
+    }).join('');
+  }
+  var h = '<h4>' + T('Dizayn uslubi') + '</h4><div class="sx-cats" data-pc="1">' + catChips(pc) + '</div><div class="sx-gal" id="sx-pgal">' + gal(pc) + '</div><h4>' + T('Shrift juftligi') + '</h4><div class="sx-pops"><button type="button" data-fp="-1">' + T('Uslubning o’z shrifti') + '</button>' + FPAIRS.map(function (f, i) { return '<button type="button" data-fp="' + i + '"><span style="font-family:' + esc(fstack(f[0])) + ';font-weight:700">' + esc(f[0]) + '</span> <small style="font-family:' + esc(fstack(f[1])) + '">+ ' + esc(f[1]) + '</small></button>'; }).join('') + '</div>' +
     (s.objs ? '' : '<div class="sx-acts"><button type="button" class="sx-mini" data-dv="1">🎲 ' + T('Shu slayd bezagini almashtirish') + '</button></div>');
   openPop(btn, h, function (p) {
     p.addEventListener('click', function (e) {
+      var cb = e.target.closest('[data-cat]');
+      if (cb) { $$('.sx-cat', p).forEach(function (q) { q.setAttribute('aria-pressed', q === cb); }); $('#sx-pgal', p).innerHTML = gal(cb.dataset.cat); return; }
       var x = e.target.closest('[data-th],[data-fp],[data-dv]'); if (!x) return;
       if (x.dataset.th) { setTheme(x.dataset.th); closePop(); }
       else if (x.dataset.fp != null) { var i = +x.dataset.fp; if (i < 0) setFonts(null); else setFonts(FPAIRS[i][0], FPAIRS[i][1]); }
@@ -1432,7 +1565,7 @@ function showEditor() {
   S.sel = []; S.hist = []; S.redo = []; S.editing = null; S.guides = null; S.ld = null;
   $('#sx-form').hidden = true; $('#sx-wait').hidden = true; ed.hidden = false; var sx = $('.sx', root); if (sx) sx.classList.add('wide');
   ed.innerHTML = '<div class="sx-etop"><input class="inp" id="sx-title" maxlength="120" aria-label="' + T('Taqdimot nomi') + '" value="' + esc(d.title) + '"><div class="sx-tl"><span class="lab">' + T('Uslub') + '</span>' +
-    Object.keys(THEMES).map(function (k) { var t = THEMES[k]; return '<button type="button" class="sx-td" data-t="' + k + '" style="--a:#' + t.dk + ';--b:#' + t.acc + '" aria-label="' + esc(T(t.n)) + '" aria-pressed="' + (d.theme === k) + '"></button>'; }).join('') +
+    '<span class="sx-dots" id="sx-dots">' + dotsHTML(d) + '</span><button type="button" class="sx-mini" data-act="pop-design" aria-label="' + T('Barcha uslublar') + '">' + T('Barchasi') + ' ▾</button>' +
     '<span class="sx-chip" id="sx-chip" hidden><i class="axspin"></i>' + T('Rasmlar qidirilmoqda…') + '</span></div></div>' +
     '<div class="sx-rib" id="sx-rib">' + ribHTML() + '</div><div class="sx-ctx" id="sx-ctx"></div>' +
     '<div class="sx-work"><div class="sx-thumbs" id="sx-thumbs"></div><div class="sx-stagew"><button class="sx-nav p" data-a="prev" aria-label="' + T('Oldingi') + '">‹</button><div class="sx-stage" id="sx-stage"></div><button class="sx-nav n" data-a="next" aria-label="' + T('Keyingi') + '">›</button></div></div>' +
