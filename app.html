@@ -1947,7 +1947,7 @@ function mysView(){var c=MY.cards[MY.open],K=MYK[c.k],q=c.k==='q'||c.k==='c',rev
   if(q&&!rev)h+='<div class="my-brow"><button class="my-b alt" data-my="back">↩ '+T('Orqaga')+'</button><button class="my-b big" data-my="rev">👁 '+T('Javobni ko’rsatish')+'</button></div>';
   else{h+='<span class="my-wl">'+T(q?(c.k==='c'?'Kim javob berdi? To’g’ri javob va shart bajarilsa ball beriladi.':'Kim to’g’ri javob berdi?'):c.k==='b'?'Kim oladi?':'Kimdan ayiramiz?')+'</span>'+mysWho();
     if(q)h+='<div class="my-brow"><button class="my-b ok big" data-my="yes">✅ '+T(c.k==='c'?'Bajardi':'To’g’ri')+' '+fpt(c.p)+'</button><button class="my-b no big" data-my="no">❌ '+T(c.k==='c'?'Bajara olmadi':'Noto’g’ri')+' · '+fpt(-(MYS.pt.w||0))+'</button></div>';
-    else h+='<div class="my-brow"><button class="my-b alt" data-my="back">↩ '+T('Orqaga')+'</button><button class="my-b big" data-my="yes">'+(c.k==='b'?'🎉 '+T('Ballni berish'):'😬 '+T('Ballni ayirish'))+' '+fpt(c.p)+'</button></div>'}
+    else h+='<div class="my-brow"><button class="my-b alt" data-my="back">↩ '+T('Orqaga')+'</button><button class="my-b big" data-my="yes">'+(c.k==='b'?'🎉 '+T('Ballni berish'):T('Ballni ayirish'))+' '+fpt(c.p)+'</button></div>'}
   h+='</div></div>';$('#my-ov').innerHTML=h;MY.fresh=false;mysTmrUi();mysFitOv()}
 function stopTmr(){if(MY){if(MY.ti){clearInterval(MY.ti);MY.ti=null}MY.tl=null}}
 function mysTmr(){if(!MY)return;if(MY.ti){stopTmr();mysTmrUi();return}MY.tl=30;mysTmrUi();MY.ti=setInterval(function(){if(!MY){return}MY.tl--;mysTmrUi();if(MY.tl<=0){clearInterval(MY.ti);MY.ti=null}},1000)}
