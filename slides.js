@@ -62,12 +62,13 @@ addT('zamonaviy', 'yalpiz', { n: 'Yalpiz', bg: 'F2FBF7', ink: '0B2B27', dk: '0F7
 addT('texno', 'kiber', { n: 'Kiber', bg: '0A0F1A', ink: 'DDE7F5', dk: '05080F', acc: '22D3EE', acc2: 'A3E635', soft: '111A2B', lt: '9CEBF7', tc: '67E8F9', onacc: '0A0F1A', cv: 'photo', pbg: 1, hf: 'Segoe UI', bf: 'Calibri', mot: ['grid', 'circuit', 'dots'] });
 addT('texno', 'dasturchi', { n: 'Dasturchi', bg: 'F6F8FA', ink: '1F2328', dk: '0D1117', acc: '2F81F7', acc2: '3FB950', soft: 'E6EBF1', lt: 'B6D4FA', tc: '1F5FBF', onacc: 'FFFFFF', cv: 'split', hf: 'Segoe UI', bf: 'Calibri', mot: ['grid', 'circuit', 'plus'] });
 addT('texno', 'neyron', { n: 'Neyron', bg: '0D1424', ink: 'E6EAF7', dk: '080C18', acc: '8B5CF6', acc2: '06B6D4', soft: '172036', lt: 'CDB8FF', tc: 'B79CFF', onacc: 'FFFFFF', cv: 'minimal', hf: 'Century Gothic', bf: 'Calibri', mot: ['rings', 'circuit', 'dots'] });
+addT('texno', 'futuristika', { n: 'Futuristik AI', bg: '0F1A38', ink: 'FFFFFF', dk: '0B1428', acc: '71CBEF', acc2: '319DD3', soft: '192D4B', lt: 'A9DEFA', tc: '71CBEF', onacc: '0F1A38', design: 'futuristika', preview: 'template-tech-preview.jpg', hf: 'Archivo Black', bf: 'Calibri', mot: ['circuit', 'rings', 'bars'] });
 function catOf(k) { var t = THEMES[LEGACY[k] || k]; return (t && t.cat) || 'umumiy'; }
 var LEGACY = { akademik: 'romanfreska', pastel: 'romanfreska', fotostudiya: 'romanfreska', okean: 'romanfreska', dengiz: 'fluorescent', asal: 'macchiato', tun: 'binafsha', orman: 'bahor', jurnal: 'shirin', neon: 'binafsha', tabiat: 'bahor', quyosh: 'macchiato' };
 function th(d) { var dd = d || S.deck || {}, k = dd.theme || S.theme; k = LEGACY[k] || k; var b = THEMES[k] || THEMES.romanfreska; if (!dd.hf && !dd.bf) return b; var o = {}, x; for (x in b) o[x] = b[x]; if (dd.hf) o.hf = dd.hf; if (dd.bf) o.bf = dd.bf; return o; }
 function rgb(h) { return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }).join(','); }
 function mix(a, b, p) { var A = [0, 2, 4].map(function (i) { return parseInt(a.substr(i, 2), 16); }), B = [0, 2, 4].map(function (i) { return parseInt(b.substr(i, 2), 16); }); return A.map(function (v, i) { return ('0' + Math.round(v * (1 - p) + B[i] * p).toString(16)).slice(-2); }).join('').toUpperCase(); }
-var HFS = { 'Lilita One': "'Lilita One','Arial Rounded MT Bold',Arial,sans-serif", 'Georgia': "Georgia,'Times New Roman',serif", 'Cambria': "Cambria,Georgia,serif", 'Trebuchet MS': "'Trebuchet MS','Segoe UI',Arial,sans-serif" };
+var HFS = { 'Archivo Black': "'Archivo Black','Arial Black',Arial,sans-serif", 'Lilita One': "'Lilita One','Arial Rounded MT Bold',Arial,sans-serif", 'Georgia': "Georgia,'Times New Roman',serif", 'Cambria': "Cambria,Georgia,serif", 'Trebuchet MS': "'Trebuchet MS','Segoe UI',Arial,sans-serif" };
 var BFS = "Calibri,'Segoe UI',Arial,sans-serif";
 var FONTS = ['Calibri', 'Arial', 'Verdana', 'Tahoma', 'Trebuchet MS', 'Segoe UI', 'Century Gothic', 'Georgia', 'Cambria', 'Times New Roman', 'Palatino Linotype', 'Garamond', 'Constantia', 'Impact', 'Comic Sans MS', 'Courier New'];
 var SERIF = /^(Georgia|Cambria|Times New Roman|Palatino Linotype|Garamond|Constantia)$/;
@@ -326,6 +327,11 @@ function buildScene(s, t, idx) {
     for (var q = 0; q < n; q++) { var d = (q - (n - 1) / 2) * st; E(cx + d * Math.cos(ra) - .06, cy + d * Math.sin(ra) - .06, .12, .12, 'FFFFFF', { a: .85 }); }
   }
   function deco(nt) {
+    if (t.design === 'futuristika') {
+      V('circuit', SW - 2.5, SH - 1.5, 2.5, 1.5, t.acc, { a: .22 });
+      R(.9, .34, .65, .06, t.acc);
+      return;
+    }
     if (t.design === 'macchiato') {
       R(0, 0, SW, .13, t.dk);
       R(0, SH - .42, SW, .42, t.dk);
@@ -393,7 +399,15 @@ function buildScene(s, t, idx) {
     R(wx + .035, wy + .035, ww - .07, .37, t.acc);
     for (var di = 0; di < 3; di++) E(wx + .17 + di * .22, wy + .14, .1, .1, 'FFFFFF');
   }
-  if (L === 'cover' && t.design === 'fluorescent') {
+  if (L === 'cover' && t.design === 'futuristika') {
+    R(0, 0, SW, SH, t.bg);
+    IM(11.97, 0, 1.36, 7.5, 'template-tech-edge.jpg', { sh: 'rect' });
+    IM(6.46, 4.36, 4.68, 2.48, 'template-tech-arrows.png', { sh: 'rect' });
+    IM(7.57, 0, 6.62, 7.68, 'template-tech-robot.png', { sh: 'rect' });
+    FT(.75, .93, 6.74, 3.05, 52, 24, HD(title, 'FFFFFF'), { va: 't' });
+    FT(.75, 4.1, 3.0, .65, 27, 15, BD(lead, t.acc));
+    IM(.75, 5.82, .58, .58, 'template-tech-mark.png', { sh: 'rect' });
+  } else if (L === 'cover' && t.design === 'fluorescent') {
     FT((SW - 5.4) / 2, 2.1, 5.4, 3.7, 64, 28, HD(title, t.ink), { va: 'm', al: 'c' });
   } else if (L === 'cover' && t.design === 'macchiato') {
     R(0, 0, SW, SH, t.dk);
@@ -727,6 +741,7 @@ function slideHTML(s, t, idx, edit) { return sceneHTML(sceneFor(s, t || th(), id
 
 /* ---------- Mount ---------- */
 var CSS = [
+'@font-face{font-family:"Archivo Black";src:url("ArchivoBlack-Regular.ttf") format("truetype");font-weight:400 700;font-style:normal;font-display:swap}',
 '@font-face{font-family:"Lilita One";src:url("LilitaOne-Regular.ttf") format("truetype");font-weight:400 700;font-style:normal;font-display:swap}',
 '.sx{max-width:860px;margin:0 auto;padding-bottom:30px}',
 '.sx-boot{margin:60px auto;text-align:center;color:var(--muted);font-weight:800;display:grid;gap:14px;justify-items:center}',
@@ -780,6 +795,7 @@ var CSS = [
 '.sl img.im{object-fit:cover;object-position:50% 30%;display:block}.sl svg.ln{left:0;top:0;width:100%;height:100%;overflow:visible}',
 '.sx-thumb{flex:none;width:132px;aspect-ratio:16/9;border-radius:8px;border:2px solid var(--line);padding:0;overflow:hidden;position:relative;background:none}.sx-thumb .sl{pointer-events:none;width:100%}.sx-thumb[aria-current=true]{border-color:var(--blue);box-shadow:0 3px 0 var(--blue)}',
 '.sx-th .sx-theme-preview{display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;position:relative}.sx-th .sl{pointer-events:none}',
+'.sx-theme-preview > img,.sx-gal .sx-theme-cover{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}',
 '.sx-hint2{font-size:12.5px;color:var(--muted);margin-top:2px}',
 'select.inp{font-weight:800}',
 '.sx-top{position:relative;z-index:5;margin-top:18px;padding:6px 0 4px;isolation:isolate}',
@@ -844,7 +860,8 @@ function chipLabels() {
 /* Uslublar kategoriyalar bo‘yicha: faqat tanlangan kategoriya chiziladi, qolganlari bosilganda yuklanadi */
 function themeCards(cat) {
   return Object.keys(THEMES).filter(function (k) { return THEMES[k].cat === cat; }).map(function (k) {
-    return '<button type="button" class="sx-th" data-t="' + k + '" aria-pressed="' + (S.theme === k) + '"><span class="sx-theme-preview">' + slideHTML(MINI, THEMES[k], 0) + '</span>' + T(THEMES[k].n) + '</button>';
+    var t = THEMES[k], preview = t.preview ? '<img src="' + esc(t.preview) + '" alt="" loading="lazy" decoding="async">' : slideHTML(MINI, t, 0);
+    return '<button type="button" class="sx-th" data-t="' + k + '" aria-pressed="' + (S.theme === k) + '"><span class="sx-theme-preview">' + preview + '</span>' + T(t.n) + '</button>';
   }).join('');
 }
 function catChips(cur) {
@@ -1571,7 +1588,8 @@ function popDesign(btn) {
   function gal(cat) {
     return Object.keys(THEMES).filter(function (k) { return THEMES[k].cat === cat; }).map(function (k) {
       var c = clone(s); delete c.objs; delete c.bgc; delete c.cands; delete c.bgo;
-      return '<button type="button" data-th="' + k + '" class="' + (d.theme === k ? 'on' : '') + '">' + slideHTML(c, THEMES[k], S.cur) + '<em>' + T(THEMES[k].n) + '</em></button>';
+      var t = THEMES[k], preview = t.preview ? '<img class="sx-theme-cover" src="' + esc(t.preview) + '" alt="" loading="lazy" decoding="async">' : slideHTML(c, t, S.cur);
+      return '<button type="button" data-th="' + k + '" class="' + (d.theme === k ? 'on' : '') + '">' + preview + '<em>' + T(t.n) + '</em></button>';
     }).join('');
   }
   var h = '<h4>' + T('Dizayn uslubi') + '</h4><div class="sx-cats" data-pc="1">' + catChips(pc) + '</div><div class="sx-gal" id="sx-pgal">' + gal(pc) + '</div><h4>' + T('Shrift juftligi') + '</h4><div class="sx-pops"><button type="button" data-fp="-1">' + T('Uslubning o’z shrifti') + '</button>' + FPAIRS.map(function (f, i) { return '<button type="button" data-fp="' + i + '"><span style="font-family:' + esc(fstack(f[0])) + ';font-weight:700">' + esc(f[0]) + '</span> <small style="font-family:' + esc(fstack(f[1])) + '">+ ' + esc(f[1]) + '</small></button>'; }).join('') + '</div>' +
@@ -2070,7 +2088,8 @@ async function cropData(url, w, h, shp, fx, fy) {
     x.clip();
   }
   x.drawImage(bmp, cx, cy, cw, ch, 0, 0, tw, thh);
-  return imgCache[key] = c.toDataURL(shaped ? 'image/png' : 'image/jpeg', .85);
+  var keepAlpha = shaped || /template-tech-(robot|arrows|mark)\.png(?:[?#]|$)/i.test(url);
+  return imgCache[key] = c.toDataURL(keepAlpha ? 'image/png' : 'image/jpeg', .85);
 }
 function gradPng(b) {
   var W = 1600, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), a = (b.ang == null ? 135 : b.ang) * Math.PI / 180, L = Math.abs(W * Math.sin(a)) + Math.abs(H * Math.cos(a)), mx = W / 2, my = H / 2;
