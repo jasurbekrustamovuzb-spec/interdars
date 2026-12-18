@@ -17,11 +17,11 @@ var THEMES = {
   eskiz: { n: 'Eskiz', bg: 'FBF5E9', ink: '2E2A35', dk: 'D95F45', acc: 'F08A5D', acc2: '3FA796', soft: 'F3E7D3', lt: 'F6C98B', tc: 'C4492F', onacc: '2E2A35', cv: 'hand', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['blob', 'squig', 'dots'] },
   yorqin: { n: 'Yorqin', bg: 'FFFFFF', ink: '1F1B3A', dk: 'D81B60', acc: 'FF5C8D', acc2: 'FFB300', soft: 'FDE4EC', lt: 'FFC2D6', tc: 'C2185B', onacc: 'FFFFFF', cv: 'block', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['tri', 'dots', 'burst'] },
   romanfreska: { n: 'Roman fresco', bg: 'EFE8DB', ink: '182342', dk: '152D6B', acc: 'E8B52C', acc2: '263E7B', soft: 'E5D7C0', lt: 'F8F2E7', tc: '334777', hf: 'Georgia', bf: 'Calibri', art: 'template-roman-fresco.png', mot: ['columns', 'dots', 'rings'] },
-  dengiz: { n: 'Dengiz', bg: 'EEF9FC', ink: '0B3A4A', dk: '0E7490', acc: '0891B2', acc2: 'F59E0B', soft: 'D3EEF6', lt: 'A5E1EE', tc: '0E7490', onacc: 'FFFFFF', cv: 'light', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['wave', 'dots', 'rings'] },
+  macchiato: { n: 'Muted macchiato', bg: 'F5E9E1', ink: '40231F', dk: '692F29', acc: 'A85E48', acc2: 'CC9875', soft: 'EBD5C8', lt: 'F6E2D5', tc: '74392F', onacc: 'FFFFFF', art: 'template-macchiato.png', design: 'macchiato', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['bars', 'stripes', 'dots'] },
   bahor: { n: 'Bahor', bg: 'F3FAEF', ink: '1B3A26', dk: '1F7A45', acc: '4CC074', acc2: 'F4B400', soft: 'DCF1D5', lt: 'B7E6BF', tc: '1F7A45', onacc: '0B2E1A', cv: 'light', hf: 'Georgia', bf: 'Calibri', mot: ['leaf', 'hills', 'dots'] },
   shirin: { n: 'Shirin', bg: 'FFF3EA', ink: '4A2A22', dk: 'D9532A', acc: 'FF8A5B', acc2: '2EC4B6', soft: 'FFE0CF', lt: 'FFC2A6', tc: 'C2410C', onacc: '3A1D14', cv: 'center', hf: 'Century Gothic', bf: 'Calibri', mot: ['burst', 'tri', 'slash'] },
   binafsha: { n: 'Binafsha', bg: 'F6F3FF', ink: '2E2354', dk: '6D4FD8', acc: '9B7BFF', acc2: 'FF6FAE', soft: 'E7E0FF', lt: 'CFC3FF', tc: '5B3FC4', onacc: 'FFFFFF', cv: 'light', hf: 'Cambria', bf: 'Calibri', mot: ['rings', 'plus', 'blob'] },
-  asal: { n: 'Asal', bg: 'FFF9E8', ink: '33280F', dk: 'B45309', acc: 'F5A524', acc2: '2563EB', soft: 'FDEEC0', lt: 'FDE08A', tc: 'B45309', onacc: '33280F', cv: 'center', hf: 'Palatino Linotype', bf: 'Calibri', mot: ['hills', 'tri', 'squig'] },
+  fluorescent: { n: 'Fluorescent', bg: 'FFFFFF', ink: '202035', dk: '454677', acc: '8199DF', acc2: '8ED9CD', soft: 'EBE5F8', lt: 'F8D8CB', tc: '48477E', onacc: 'FFFFFF', design: 'fluorescent', hf: 'Trebuchet MS', bf: 'Calibri', mot: ['dots', 'rings', 'wave'] },
 };
 var CATS = [['umumiy', 'Umumiy'], ['tarix', 'Tarix'], ['biznes', 'Biznes'], ['sport', 'Sport'], ['iqtisod', 'Iqtisodiyot'], ['aniq', 'Aniq fanlar'], ['tabiat', 'Tabiat'], ['minimal', 'Minimalistik'], ['zamonaviy', 'Zamonaviy'], ['texno', 'Texnologiya']];
 Object.keys(THEMES).forEach(function (k) { THEMES[k].cat = 'umumiy'; });
@@ -63,7 +63,7 @@ addT('texno', 'kiber', { n: 'Kiber', bg: '0A0F1A', ink: 'DDE7F5', dk: '05080F', 
 addT('texno', 'dasturchi', { n: 'Dasturchi', bg: 'F6F8FA', ink: '1F2328', dk: '0D1117', acc: '2F81F7', acc2: '3FB950', soft: 'E6EBF1', lt: 'B6D4FA', tc: '1F5FBF', onacc: 'FFFFFF', cv: 'split', hf: 'Segoe UI', bf: 'Calibri', mot: ['grid', 'circuit', 'plus'] });
 addT('texno', 'neyron', { n: 'Neyron', bg: '0D1424', ink: 'E6EAF7', dk: '080C18', acc: '8B5CF6', acc2: '06B6D4', soft: '172036', lt: 'CDB8FF', tc: 'B79CFF', onacc: 'FFFFFF', cv: 'minimal', hf: 'Century Gothic', bf: 'Calibri', mot: ['rings', 'circuit', 'dots'] });
 function catOf(k) { var t = THEMES[LEGACY[k] || k]; return (t && t.cat) || 'umumiy'; }
-var LEGACY = { akademik: 'romanfreska', pastel: 'romanfreska', fotostudiya: 'romanfreska', okean: 'romanfreska', qum: 'asal', tun: 'binafsha', orman: 'bahor', jurnal: 'shirin', neon: 'binafsha', tabiat: 'bahor', quyosh: 'asal' };
+var LEGACY = { akademik: 'romanfreska', pastel: 'romanfreska', fotostudiya: 'romanfreska', okean: 'romanfreska', dengiz: 'fluorescent', asal: 'macchiato', tun: 'binafsha', orman: 'bahor', jurnal: 'shirin', neon: 'binafsha', tabiat: 'bahor', quyosh: 'macchiato' };
 function th(d) { var dd = d || S.deck || {}, k = dd.theme || S.theme; k = LEGACY[k] || k; var b = THEMES[k] || THEMES.romanfreska; if (!dd.hf && !dd.bf) return b; var o = {}, x; for (x in b) o[x] = b[x]; if (dd.hf) o.hf = dd.hf; if (dd.bf) o.bf = dd.bf; return o; }
 function rgb(h) { return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }).join(','); }
 function mix(a, b, p) { var A = [0, 2, 4].map(function (i) { return parseInt(a.substr(i, 2), 16); }), B = [0, 2, 4].map(function (i) { return parseInt(b.substr(i, 2), 16); }); return A.map(function (v, i) { return ('0' + Math.round(v * (1 - p) + B[i] * p).toString(16)).slice(-2); }).join('').toUpperCase(); }
@@ -326,6 +326,13 @@ function buildScene(s, t, idx) {
     for (var q = 0; q < n; q++) { var d = (q - (n - 1) / 2) * st; E(cx + d * Math.cos(ra) - .06, cy + d * Math.sin(ra) - .06, .12, .12, 'FFFFFF', { a: .85 }); }
   }
   function deco(nt) {
+    if (t.design === 'macchiato') {
+      R(0, 0, SW, .13, t.dk);
+      R(0, SH - .42, SW, .42, t.dk);
+      IM(SW - 1.55, SH - .35, 1.25, .28, t.art, { sh: 'rect' });
+      return;
+    }
+    if (t.design === 'fluorescent') return;
     if (t.art) {
       R(.9, .35, .65, .07, t.acc);
       R(SW - 1.15, SH - .35, .25, .07, t.acc2);
@@ -369,10 +376,31 @@ function buildScene(s, t, idx) {
   }
   var items = (s.bullets && s.bullets.length) ? s.bullets : pts(s);
 
-  if (L === 'cover' && t.art) {
+  if (t.design === 'fluorescent') {
+    var stops = ['F8D8CB', 'C8B7E3', '8ED9CD'], steps = 48;
+    for (var gi = 0; gi < steps; gi++) {
+      var gp = gi / (steps - 1) * 2, gc = gp < 1 ? mix(stops[0], stops[1], gp) : mix(stops[1], stops[2], gp - 1);
+      R(gi * SW / steps, 0, SW / steps + .003, SH, gc);
+    }
+    var wx = L === 'cover' ? 2 : .28, wy = L === 'cover' ? .8 : .18;
+    var ww = SW - 2 * wx, wh = SH - 2 * wy;
+    R(wx, wy, ww, wh, '343453');
+    R(wx + .035, wy + .035, ww - .07, wh - .07, L === 'takeaway' ? t.dk : 'FFFFFF');
+    R(wx + .035, wy + .035, ww - .07, .37, t.acc);
+    for (var di = 0; di < 3; di++) E(wx + .17 + di * .22, wy + .14, .1, .1, 'FFFFFF');
+  }
+  if (L === 'cover' && t.design === 'fluorescent') {
+    FT(2.65, 2.0, SW - 5.3, 3.5, 52, 26, HD(title, t.ink), { va: 'm', al: 'c' });
+    FT(3.0, 5.55, SW - 6, .65, 18, 13, BD(lead, t.tc), { al: 'c' });
+  } else if (L === 'cover' && t.design === 'macchiato') {
+    R(0, 0, SW, SH, t.dk);
+    FT(.55, .65, 9.1, 2.6, 50, 25, HD(title, 'F6E9DF'), { va: 'b' });
+    FT(9.8, 1.1, 2.9, 1.4, 17, 12, BD(lead, 'F6E9DF'));
+    IM(.3, 3.65, SW - .6, 3.38, t.art, { sh: 'rect' });
+  } else if (L === 'cover' && t.art) {
     R(0, 0, SW, SH, t.bg);
     R(.55, 1.0, SW - 1.1, 5.5, t.soft);
-    IM(6.65, 1.0, 6.14, 5.5, ph || t.art, { sh: 'rect' });
+    IM(6.65, 1.0, 6.14, 5.5, t.art, { sh: 'rect' });
     FT(1.05, 2.25, 5.4, 2.65, 46, 24, HD(title, t.ink), { va: 'm' });
     FT(1.05, 5.15, 5.4, 1.05, 19, 13, BD(lead, t.tc));
   } else if (L === 'cover' && t.cv) {
