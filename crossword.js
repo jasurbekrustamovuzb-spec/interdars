@@ -253,11 +253,13 @@ function paintEdit(){
   if(!S||S.v!=='edit')return;var A=S.ai,hasW=S.words.length>0||S.manual;
   var h='<div class="ch"><button class="ic" data-a="x" aria-label="Yopish">'+ico('x')+'</button><b>🧩 '+T('Krossvord')+'</b><button class="wb wb-p sm" data-a="save">'+ico('save')+' Saqlash</button></div><div class="tb"><button class="wb wb-s sm" data-a="play">'+ico('play')+' O’ynash</button><button class="wb wb-s sm" data-a="doc">'+ico('dl')+' Word</button><button class="wb wb-s sm" data-a="key">'+ico('dl')+' Javoblar</button><button class="wb wb-s sm" data-a="share">'+ico('share')+' Ulashish</button></div><div class="cb" id="cw-b">';
   h+='<div class="cd cd-n"><input class="wi" id="cw-t" value="'+esc(S.title)+'" maxlength="80" placeholder="Krossvord nomi" aria-label="Nomi"></div>';
-  h+='<div class="cd"><h3>✨ AI bilan tuzish</h3>'
+  var aiShut=hasW&&!S.aiOpen&&!A.busy&&!A.files.length;
+  if(aiShut)h+='<button class="ghost" data-a="aiopen" aria-expanded="false"><span>✨</span><div><b>AI bilan tuzish</b><small>Fayl yuklang — AI atama va ta’riflarni o’zi yozadi</small></div><i aria-hidden="true" style="margin-left:auto;font-style:normal;opacity:.6">▾</i></button>';
+  else{h+='<div class="cd"><h3>✨ AI bilan tuzish'+(hasW&&!A.busy&&!A.files.length?'<button class="wb wb-s sm" data-a="aiclose" aria-expanded="true" aria-label="Yig’ish" style="margin-left:auto">▴</button>':'')+'</h3>'
    +'<label class="drop" id="cw-drop" for="cw-file"><b>📄 Fayl yuklang</b><small>PDF · Word · PowerPoint · 3 MB gacha</small></label><input type="file" id="cw-file" hidden multiple accept=".pdf,.doc,.docx,.ppt,.pptx"><div id="cw-fl"></div>'
    +'<div class="ns" id="cw-ns" role="group" aria-label="So’zlar soni"><span class="nl">So’zlar:</span>'+CNTS.map(function(n){return '<button data-a="cnt" data-n="'+n+'" aria-pressed="'+(A.count===n)+'">'+n+'</button>'}).join('')+'</div>'
    +'<div class="row"><button class="wb wb-p" data-a="agen" id="cw-go">✨ Tuzish</button></div><p class="msg" id="cw-am"></p>'
-   +'<p class="hint sm">🔒 Fayl saqlanmaydi: u qurilmangizda o’qiladi, faqat matni Google AI’ga yuboriladi. Bepul rejimda Google bu matndan xizmatni yaxshilash uchun foydalanishi mumkin.</p></div>';
+   +'<p class="hint sm">🔒 Fayl saqlanmaydi: u qurilmangizda o’qiladi, faqat matni Google AI’ga yuboriladi. Bepul rejimda Google bu matndan xizmatni yaxshilash uchun foydalanishi mumkin.</p></div>'}
   if(hasW){
     h+='<div class="cd"><h3>Atamalar <span class="bdg" id="cw-n"></span></h3><div id="cw-w">'+S.words.map(wrow).join('')+'</div>'
      +'<div class="row"><button class="wb wb-s sm" data-a="addw">'+ico('plus')+' So’z qo’shish</button></div><p class="msg" id="cw-m"></p></div>'}
@@ -756,6 +758,8 @@ function onClick(e){
   if(a==='key'){download(true);return}
   if(a==='share'){if(S.isNew||S.chg||!S.l.code){if(!save(false))return}var ap=App();if(ap.share)ap.share(S.l);return}
   if(a==='manual'){S.manual=true;S.words.push({a:'',q:''});paintEdit();var f0=$('#cw-w input');if(f0)f0.focus();return}
+  if(a==='aiopen'){S.aiOpen=true;paintEdit();var dz=$('#cw-drop');if(dz&&dz.scrollIntoView)dz.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  if(a==='aiclose'){S.aiOpen=false;paintEdit();return}
   if(a==='secopen'){S.secOpen=true;paintEdit();var f1=$('#cw-s');if(f1)f1.focus();return}
   if(a==='addw'){if(S.words.length>=MAXW){msg('#cw-m','Ko’pi bilan '+MAXW+' ta so’z',1);return}S.words.push({a:'',q:''});var w=$('#cw-w');if(w){w.insertAdjacentHTML('beforeend',wrow(S.words[S.words.length-1],S.words.length-1));var ins=w.querySelectorAll('.wr');ins[ins.length-1].querySelector('input').focus()}paintCnt();return}
   if(a==='rmw'){var i=+b.dataset.i;S.words.splice(i,1);S.lay=null;S.chg=1;
