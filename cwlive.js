@@ -26,7 +26,7 @@ function obs(r){if(LQ().observe&&r)LQ().observe(r)}
 function pinFmt(p){return p.slice(0,3)+' '+p.slice(3)}
 function tm(i){return TMS[((i%TMS.length)+TMS.length)%TMS.length]}
 function clone(o){return JSON.parse(JSON.stringify(o))}
-function otherActive(){return (LQ().active&&LQ().active())||(window.League&&window.League.active&&window.League.active())||(window.TeamRace&&window.TeamRace.active&&window.TeamRace.active())}
+function otherActive(){return (LQ().active&&LQ().active())||(window.League&&window.League.active&&window.League.active())||(window.TeamRace&&window.TeamRace.active&&window.TeamRace.active())||(window.WsRoom&&window.WsRoom.active&&window.WsRoom.active())}
 
 /* ===== sof mantiq (sinash uchun _t orqali ochiq) ===== */
 function minTeams(n,want){return Math.max(2,Math.min(+want||2,5,n))}
@@ -328,7 +328,7 @@ function onClick(e){var m=$('#cwmod');if(e.target===m){modalClose();return}
 /* ===== ochiq API ===== */
 window.CwRoom={choose:choose,host:hostRoom,join:function(s){setTimeout(function(){join(s)},0)},active:function(){return !!(H||P)},
   open:function(){if(H||P)openOv()},_t:{assign:assign,minTeams:minTeams,rankRows:rankRows}};
-function boot(){if(otherActive())return;var h=ls(LSH),p=ls(LSP);
+function boot(){if(H||P||otherActive())return;var h=ls(LSH),p=ls(LSP);
   if(h&&h.pin&&Date.now()-h.ts<STALE){H=h;hBoot();return}else if(h)lsDel(LSH);
   if(p&&p.pin&&Date.now()-p.ts<STALE){pResume(p);return}else if(p)lsDel(LSP)}
 if(typeof document!=='undefined'&&document.body)setTimeout(boot,500);
