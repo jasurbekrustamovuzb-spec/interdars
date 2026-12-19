@@ -179,8 +179,8 @@ html.ws-open body>*:not(#ws){visibility:hidden!important}
 #ws .msg{font-weight:700;font-size:13px;margin-top:8px;color:var(--bl2);line-height:1.4}#ws .msg:empty{display:none}#ws .msg.err{color:#D2432F}
 #ws .nm{padding:12px 14px}#ws .nm .lb{margin-bottom:4px}
 #ws .nm input{background:transparent;border:0;padding:4px 0;font-family:"Baloo 2",Nunito,sans-serif;font-size:19px;font-weight:700;border-radius:0;box-shadow:none}#ws .nm input:focus{box-shadow:none;background:transparent}
-#ws .ai{padding:0;overflow:hidden;border-color:#D9D2FA}
-#ws .aih:disabled{opacity:1}#ws .aih{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;background:linear-gradient(135deg,rgba(91,124,255,.09),rgba(138,99,245,.11) 60%,rgba(255,122,182,.09))}
+#ws .ai{padding:0;overflow:hidden}
+#ws .aih2{display:flex;align-items:center;gap:12px;padding:14px 14px 0}#ws .aih2 .orb{width:36px;height:36px}#ws .aih2 .aht b{font-family:"Baloo 2",Nunito,sans-serif;font-size:17px;font-weight:700}#ws .aih:disabled{opacity:1}#ws .aih{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;background:linear-gradient(135deg,rgba(91,124,255,.09),rgba(138,99,245,.11) 60%,rgba(255,122,182,.09))}
 #ws .orb{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--ai);animation:wsorb 2.6s ease-out infinite}#ws .orb .sv{stroke:none}
 #ws .aht{flex:1;min-width:0}#ws .aht b{display:block;font-size:15.5px}#ws .aht small{display:block;color:var(--mu);font-size:12.5px;font-weight:600;line-height:1.3}
 #ws .cv{color:var(--mu);transition:transform .2s;width:18px;height:18px}
@@ -398,10 +398,11 @@ function miniG(){
 function fileChips(){return S.ai.files.map(function(f,i){return '<span class="fc'+(f.st==='err'?' err':'')+'">'+esc(f.name)+(f.st==='ok'?' ✓':f.st==='read'?' …':' ✕')+'<button data-a="fdel" data-i="'+i+'" aria-label="Olib tashlash">'+ic('x')+'</button></span>'}).join('')}
 function aiH(){
   var A=S.ai,o=S.aiOpen||A.busy;
-  var h='<button class="aih" data-a="aitg" aria-expanded="'+o+'"'+(A.busy?' disabled':'')+'><span class="orb">'+ic('spark')+'</span><span class="aht"><b>'+(A.busy?'AI ishlamoqda…':'AI yordamida tuzish')+'</b><small>'+(A.busy?'Bir oz sabr qiling':'Mavzu yoki darslik faylidan atama, ta’rif va savollar')+'</small></span>'+(A.busy?'':ic('chev','cv'))+'</button>';
-  if(!o)return h;
-  if(A.busy)return h+'<div class="aib"><div class="aig" aria-hidden="true">'+miniG()+'</div><div class="aibar"><i id="ws-pb"></i></div><ul class="ais">'+STG.map(function(s){return '<li><span class="s"></span>'+s+'</li>'}).join('')+'</ul></div>';
-  return h+'<div class="aib2">'
+  var h='<div class="aih2"><span class="orb">'+ic('spark')+'</span><span class="aht"><b>'+(A.busy?'AI ishlamoqda…':'AI yordamida tuzish')+'</b><small>'+(A.busy?'Bir oz sabr qiling':'Atama, ta’rif va savollarni AI tayyorlaydi')+'</small></span></div>';
+  var nm='<div><label class="lb" for="ws-t">Mavzu nomi</label><input id="ws-t" value="'+esc(S.title)+'" maxlength="80" placeholder="Mavzu nomini kiriting"'+(A.busy?' disabled':'')+'></div>';
+  if(A.busy)return h+'<div class="aib2">'+nm+'</div><div class="aib"><div class="aig" aria-hidden="true">'+miniG()+'</div><div class="aibar"><i id="ws-pb"></i></div><ul class="ais">'+STG.map(function(s){return '<li><span class="s"></span>'+s+'</li>'}).join('')+'</ul></div>';
+  if(!o)return h+'<div class="aib2">'+nm+'<div><button class="tb" data-a="aitg">'+ic('spark')+' AI bilan atama qo’shish</button></div></div>';
+  return h+'<div class="aib2">'+nm
    +'<div><div class="lb">Darslik fayli<em>ixtiyoriy</em></div><label class="dz"><span class="di">'+ic('clip')+'</span><span><b>Fayl yuklash</b><small>Atamalar fayl mazmunidan tuziladi · PDF, Word, PPT · 3 MB gacha</small></span><input id="ws-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" hidden multiple></label><div class="chips" id="ws-fl">'+fileChips()+'</div></div>'
    +'<div class="g2"><div><div class="lb">Atamalar soni</div><div class="sg" id="ws-cnt">'+CNTS.map(function(n){return '<button data-a="cnt" data-n="'+n+'"'+(A.count===n?' class="on"':'')+'>'+n+'</button>'}).join('')+'</div></div>'
    +'<div><div class="lb">Qiyinlik</div><div class="sg" id="ws-lv">'+['Oson','O’rtacha','Qiyin'].map(function(n,i){return '<button data-a="lv" data-n="'+(i+1)+'"'+(A.level===i+1?' class="on"':'')+'>'+n+'</button>'}).join('')+'</div></div></div>'
@@ -427,7 +428,6 @@ function paintEdit(){
   if(!R)return;R.className='';
   R.innerHTML='<div class="hd"><button class="ic" data-a="close" aria-label="Yopish">'+ic('x')+'</button><b>'+esc(S.isNew?'Yangi so’z qidiruv':'So’z qidiruvni tahrirlash')+'</b><button class="pri" data-a="save">Saqlash</button></div>'
   +'<div class="bd">'
-  +'<div class="cd nm"><label class="lb" for="ws-t">Mavzu nomi</label><input id="ws-t" value="'+esc(S.title)+'" maxlength="80" placeholder="Mavzu nomini kiriting"></div>'
   +'<div class="cd ai" id="ws-ai"></div>'
   +'<div><div class="sh"><h3>Atamalar <span id="ws-n" class="chip"></span></h3><button class="tb" data-a="add">'+ic('plus')+' Qo’shish</button></div><div id="ws-nt"></div><div id="ws-w"></div><div class="msg" id="ws-m"></div></div>'
   +'<div class="cd" id="ws-pc" hidden><div class="pch"><h3>Ko’rinishi<small id="ws-pi"></small></h3><div class="ib2"><button class="ib" data-a="pvk" id="ws-pk"></button><button class="ib" data-a="pv" title="Aralashtirish" aria-label="Aralashtirish">'+ic('shuf')+'</button></div></div><div class="pv" id="ws-pv"></div><div id="ws-set"></div><div class="acts"><div class="wm"><button class="sec" data-a="wm" aria-haspopup="true">'+ic('dl')+' Word</button><div class="pop" id="ws-pop" hidden><button data-a="dl"><b>O’quvchilar uchun</b><small>Javobsiz varaq</small></button><button data-a="dlk"><b>O’qituvchi uchun</b><small>Javoblar bilan</small></button></div></div><button class="pri" data-a="try">'+ic('play')+' Sinab ko’rish</button></div></div>'
