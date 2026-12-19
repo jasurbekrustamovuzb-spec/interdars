@@ -402,8 +402,8 @@ function aiH(){
   if(!o)return h;
   if(A.busy)return h+'<div class="aib"><div class="aig" aria-hidden="true">'+miniG()+'</div><div class="aibar"><i id="ws-pb"></i></div><ul class="ais">'+STG.map(function(s){return '<li><span class="s"></span>'+s+'</li>'}).join('')+'</ul></div>';
   return h+'<div class="aib2">'
-   +'<div><div class="lb">Mavzu<em>nima haqida atamalar kerak?</em></div><input id="ws-topic" value="'+esc(A.topic)+'" maxlength="120" placeholder="Masalan: Hujayra tuzilishi"></div>'
-   +'<div><div class="lb">Darslik fayli<em>ixtiyoriy — mavzu o’rniga ham bo’ladi</em></div><label class="dz"><span class="di">'+ic('clip')+'</span><span><b>Fayl yuklash</b><small>PDF, Word yoki PowerPoint · 3 MB gacha. Fayl bo’lsa atamalar shu fayldan olinadi.</small></span><input id="ws-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" hidden multiple></label><div class="chips" id="ws-fl">'+fileChips()+'</div></div>'
+   +'<div><div class="lb">Mavzu nomi</div><input id="ws-topic" value="'+esc(A.topic)+'" maxlength="120" placeholder="Mavzu nomini kiriting"></div>'
+   +'<div><div class="lb">Darslik fayli<em>ixtiyoriy</em></div><label class="dz"><span class="di">'+ic('clip')+'</span><span><b>Fayl yuklash</b><small>Atamalar fayl mazmunidan tuziladi · PDF, Word, PPT · 3 MB gacha</small></span><input id="ws-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" hidden multiple></label><div class="chips" id="ws-fl">'+fileChips()+'</div></div>'
    +'<div class="g2"><div><div class="lb">Atamalar soni</div><div class="sg" id="ws-cnt">'+CNTS.map(function(n){return '<button data-a="cnt" data-n="'+n+'"'+(A.count===n?' class="on"':'')+'>'+n+'</button>'}).join('')+'</div></div>'
    +'<div><div class="lb">Qiyinlik</div><div class="sg" id="ws-lv">'+['Oson','O’rtacha','Qiyin'].map(function(n,i){return '<button data-a="lv" data-n="'+(i+1)+'"'+(A.level===i+1?' class="on"':'')+'>'+n+'</button>'}).join('')+'</div></div></div>'
    +'<div><button class="pri ai-go" id="ws-go" data-a="ai">'+ic('spark')+' AI bilan tuzish</button><div class="msg" id="ws-am"></div></div></div>'}
@@ -428,7 +428,7 @@ function paintEdit(){
   if(!R)return;R.className='';
   R.innerHTML='<div class="hd"><button class="ic" data-a="close" aria-label="Yopish">'+ic('x')+'</button><b>'+esc(S.isNew?'Yangi so’z qidiruv':'So’z qidiruvni tahrirlash')+'</b><button class="pri" data-a="save">Saqlash</button></div>'
   +'<div class="bd">'
-  +'<div class="cd nm"><label class="lb" for="ws-t">Nomi</label><input id="ws-t" value="'+esc(S.title)+'" maxlength="80" placeholder="Nom (bo’sh qolsa mavzu nomi olinadi)"></div>'
+  +'<div class="cd nm"><label class="lb" for="ws-t">Nomi</label><input id="ws-t" value="'+esc(S.title)+'" maxlength="80" placeholder="Nomini kiriting (bo’sh qolsa mavzu nomi olinadi)"></div>'
   +'<div class="cd ai" id="ws-ai"></div>'
   +'<div><div class="sh"><h3>Atamalar <span id="ws-n" class="chip"></span></h3><button class="tb" data-a="add">'+ic('plus')+' Qo’shish</button></div><div id="ws-nt"></div><div id="ws-w"></div><div class="msg" id="ws-m"></div></div>'
   +'<div class="cd" id="ws-pc" hidden><div class="pch"><h3>Ko’rinishi<small id="ws-pi"></small></h3><div class="ib2"><button class="ib" data-a="pvk" id="ws-pk"></button><button class="ib" data-a="pv" title="Aralashtirish" aria-label="Aralashtirish">'+ic('shuf')+'</button></div></div><div class="pv" id="ws-pv"></div><div id="ws-set"></div><div class="acts"><div class="wm"><button class="sec" data-a="wm" aria-haspopup="true">'+ic('dl')+' Word</button><div class="pop" id="ws-pop" hidden><button data-a="dl"><b>O’quvchilar uchun</b><small>Javobsiz varaq</small></button><button data-a="dlk"><b>O’qituvchi uchun</b><small>Javoblar bilan</small></button></div></div><button class="pri" data-a="try">'+ic('play')+' Sinab ko’rish</button></div></div>'
