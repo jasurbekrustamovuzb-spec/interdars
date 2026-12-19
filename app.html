@@ -875,15 +875,13 @@ html{background:var(--bg)}
 .qe.bad{border-color:var(--coral)}.qe.nt{opacity:.7}
 .qe-h{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
 .qe-n{width:30px;height:30px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-weight:800;flex:none}
-.qe-kind-menu{position:relative;flex:none}
-.qe-kind-menu summary{list-style:none;cursor:pointer}
-.qe-kind-menu summary::-webkit-details-marker{display:none}
-.qe-kind-current{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;gap:2px;font-weight:900;color:var(--blue)}
-.qe-kind-current span{font-size:15px;line-height:1}
-.qe-kind-current i{font-style:normal;font-size:10px;color:var(--muted)}
-.qe-kind-options{position:absolute;top:calc(100% + 5px);left:0;z-index:20;display:flex;gap:4px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 8px 24px #1b255022}
-.qe-kind-options button{width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-weight:900;color:var(--ink)}
-.qe-kind-options button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.qe-kinds{flex:1;min-width:0;display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.qe-kinds button{flex:1 1 0;min-width:0;min-height:34px;display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 8px;border:0;border-radius:9px;background:transparent;font:inherit;font-weight:800;font-size:13px;line-height:1.15;color:var(--muted);cursor:pointer;text-align:center}
+.qe-kinds button:hover{background:var(--card)}
+.qe-kinds .qk-e{font-weight:900;font-size:14px;flex:none}
+.qe-kinds button[aria-pressed=true]{color:#fff;box-shadow:0 2px 6px #1b255026}
+.qe-kinds .qk-mcq[aria-pressed=true]{background:var(--blue)}.qe-kinds .qk-text[aria-pressed=true]{background:var(--violet)}.qe-kinds .qk-tf[aria-pressed=true]{background:var(--mint)}
+@media(max-width:560px){.qe-h{flex-wrap:wrap}.qe-kinds{order:3;flex-basis:100%}.qe-x{margin-left:auto}.qe-kinds button{font-size:12px;padding:4px 5px}}
 .qe-x{width:34px;height:34px;border-radius:10px;background:var(--bg);font-weight:800;flex:none}
 .qe-t,.qe-a{width:100%;margin-top:10px;border:2px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-weight:700;background:var(--bg);color:inherit;resize:none;overflow:hidden;display:block}
 .qe-o{display:grid;gap:8px;margin-top:10px}.qe-op{display:flex;gap:8px;align-items:center}
@@ -1556,6 +1554,7 @@ function bp(){return{t:'',d:''}}
 var TFA=['To’g’ri','Noto’g’ri'];
 var QK={mcq:{n:'Test',e:'A',h:'4 variant, bittasi to’g’ri'},text:{n:'Savol-javob',e:'✎',h:'Variantsiz, qisqa javob'},tf:{n:'To’g’ri/Noto’g’ri',e:'✓✕',h:'Tasdiq to’g’rimi yoki yo’qmi'}};
 var QKO=['mcq','text','tf'];
+function qeKinds(x){return '<div class="qe-kinds" role="group" aria-label="'+T('Savol turini tanlang')+'">'+QKO.map(function(k){return '<button type="button" class="qk-'+k+'" data-qek="'+k+'" aria-pressed="'+(x.k===k)+'" title="'+T(QK[k].h)+'"><span class="qk-e" aria-hidden="true">'+QK[k].e+'</span><span class="qk-n">'+T(QK[k].n)+'</span></button>'}).join('')+'</div>'}
 function nq(k){k=QK[k]?k:'mcq';return{k:k,q:'',a:k==='mcq'?['','','','']:k==='tf'?TFA.slice():[],c:0,ans:'',ev:''}}
 function qk(x){return x.k==='tf'?'tf':x.k==='text'?'text':'mcq'}
 var QE={
@@ -1583,7 +1582,7 @@ var QE={
   h+='<div class="qe-sum">'+QKO.map(function(k){return '<span class="qe-chip k-'+k+(cn[k]?'':' z')+'"><i>'+QK[k].e+'</i>'+cn[k]+' '+T(QK[k].n)+'</span>'}).join('')+'</div>';
   if(!list.length)h+='<p class="qe-empty">'+T('Hali savol yo’q. Pastdagi tugmalar bilan qo’shing.')+'</p>';
   h+=list.map(function(x,i){var bd=o.bad===i,nt=o.noText&&x.k==='text';
-    var b='<article class="qe k-'+x.k+(bd?' bad':'')+(nt?' nt':'')+'" data-qe="'+i+'"><div class="qe-h"><span class="qe-n">'+(i+1)+'</span><details class="qe-kind-menu"><summary class="qe-kind-current" title="'+T('Savol turini o’zgartirish')+'" aria-label="'+T('Savol turi')+': '+T(QK[x.k].n)+'"><span aria-hidden="true">'+QK[x.k].e+'</span><i aria-hidden="true">⌄</i></summary><div class="qe-kind-options" role="group" aria-label="'+T('Savol turini tanlang')+'">'+QKO.map(function(k){return '<button type="button" data-qek="'+k+'" aria-pressed="'+(x.k===k)+'" title="'+T(QK[k].n)+'" aria-label="'+T(QK[k].n)+'">'+QK[k].e+'</button>'}).join('')+'</div></details><button type="button" class="qe-x" data-qerm="'+i+'" aria-label="'+T('O’chirish')+'">✕</button></div>';
+    var b='<article class="qe k-'+x.k+(bd?' bad':'')+(nt?' nt':'')+'" data-qe="'+i+'"><div class="qe-h"><span class="qe-n">'+(i+1)+'</span>'+qeKinds(x)+'<button type="button" class="qe-x" data-qerm="'+i+'" aria-label="'+T('O’chirish')+'">✕</button></div>';
     b+='<textarea class="qe-t" data-qef="q" rows="2" maxlength="500" placeholder="'+T(x.k==='tf'?'Tasdiq matni (to’g’ri yoki noto’g’ri bo’lishi mumkin)':'Savol matni')+'" aria-label="'+T('Savol matni')+'">'+esc(x.q)+'</textarea>';
     if(x.k==='mcq')b+='<div class="qe-o">'+x.a.map(function(t,j){var on=x.c===j,L='ABCD'.charAt(j);return '<div class="qe-op'+(on?' ok':'')+'"><button type="button" class="qe-l" data-qec="'+j+'" aria-pressed="'+on+'" aria-label="'+T('To’g’ri javob')+' '+L+'">'+(on?'✓':L)+'</button><input data-qeo="'+j+'" maxlength="300" value="'+esc(t)+'" placeholder="'+T('Variant')+' '+L+'" aria-label="'+T('Variant')+' '+L+'"></div>'}).join('')+'</div><p class="qe-tip">'+T('Harfni bosib to’g’ri variantni belgilang.')+'</p>';
     else if(x.k==='tf')b+='<div class="qe-tf" role="group">'+TFA.map(function(t,j){return '<button type="button" class="'+(j?'no':'ok')+'" data-qetf="'+j+'" aria-pressed="'+(x.c===j)+'"><i>'+(j?'✕':'✓')+'</i>'+T(t)+'</button>'}).join('')+'</div><p class="qe-tip">'+T('Yozilgan tasdiq to’g’rimi yoki noto’g’rimi — shuni belgilang.')+'</p>';
