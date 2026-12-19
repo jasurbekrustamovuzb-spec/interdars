@@ -134,22 +134,13 @@ function qrPng(){
 function kindsOf(W){var m=0,t=0;W.forEach(function(w){if(w.t){if(w.t.k==='mcq')m++;else t++}});return{m:m,t:t}}
 function kindLab(K){return K.m&&K.t?'test + to’g’ri / noto’g’ri':K.m?'test':K.t?'to’g’ri / noto’g’ri':'savolsiz'}
 
-/* sahifa tepasidagi brend lentasi */
-function bandX(hasLogo){
-  var lw=hasLogo?1080:200;
-  return tbl([lw,5700,PW-lw-5700],[[
-    {w:lw,fill:VI,mar:[150,230,150,0],in:para(hasLogo?'<w:r>'+rp({})+drw('rId3',3,'Metodify',430000,430000)+'</w:r>':'',{a:0})},
-    {w:5700,fill:VI,mar:[150,0,150,0],in:para(run('Metodify',{bold:1,sz:36,col:'FFFFFF'}),{a:0})+para(run('Interaktiv darslar va metodlar platformasi',{sz:18,col:SOFT}),{a:0})},
-    {w:PW-lw-5700,fill:VI,mar:[150,0,150,230],in:para(link(SITE,{bold:1,sz:30,col:'FFFFFF',u:1,uc:'FFFFFF'}),{r:1,a:0})+para(run('O’qituvchilar uchun',{sz:18,col:SOFT}),{r:1,a:0})}
-  ]])}
-
 /* oxirgi sahifadagi reklama bloki: matn + QR */
 function promoX(hasQr){
   var tw=hasQr?7000:PW,t=
     para(run('Bunday topshiriqlarni o’zingiz tuzing',{bold:1,sz:19,col:GOLD,caps:1,sp:20}),{a:30})
    +para(run('Darslarni interaktiv metodlar bilan',{bold:1,sz:30,col:'FFFFFF'})+'<w:r><w:br/></w:r>'+run('samarali o’tkazing',{bold:1,sz:30,col:'FFFFFF'}),{a:50})
    +para(run('So’z qidiruv  ·  Krossvord  ·  Jonli viktorina  ·  AI test  ·  AI taqdimot',{sz:20,col:SOFT}),{a:110})
-   +para(link(' '+SITE+' ',{bold:1,sz:30,col:INK,shd:GOLD},'rId5')+run('    Google akkaunt bilan kirish kifoya',{sz:19,col:SOFT}),{a:0});
+   +para(link(' '+SITE+' ',{bold:1,sz:30,col:INK,shd:GOLD},'rId5'),{a:0});
   var cells=[{w:tw,fill:VI,mar:[170,320,170,200],in:t}];
   if(hasQr)cells.push({w:PW-tw,fill:VI,mar:[130,100,130,100],in:para('<w:r>'+rp({})+drw('rId4',4,'metodify.uz QR',900000,900000)+'</w:r>',{c:1,a:20})+para(run('Skanerlang',{bold:1,sz:17,col:SOFT}),{c:1,a:0})});
   return tbl(hasQr?[tw,PW-tw]:[tw],[cells])}
@@ -167,12 +158,9 @@ function bankX(W,withKey){
 
 function docxXml(title,ws,withKey,G){
   var body=[],W=ws.words,nq=W.filter(function(w){return w.t}).length,K=kindsOf(W),defs=ws.show!=='a',bank=ws.show==='qa'||ws.show==='a';
-  body.push(bandX(G.logo));body.push(para('',{a:100,tiny:1}));
-  body.push(para(run(title,{bold:1,sz:42,col:VI}),{c:1,a:40,b:60}));
-  body.push(para(run('So’z qidiruv',{bold:1,sz:20,col:INK})+run('   •   '+W.length+' ta atama   •   Nazorat: '+kindLab(K)+'   •   '+(defs?'Ta’rifli':'Ta’rifsiz')+(withKey?'   •   Javoblar bilan':''),{sz:20,col:GR}),{c:1,a:140}));
+  body.push(para(run(title,{bold:1,sz:42,col:VI}),{c:1,a:120,b:0}));
+  if(withKey)body.push(para(run('Javoblar bilan  ·  o’qituvchi uchun',{sz:20,col:GR}),{c:1,a:140}));
   if(!withKey)body.push(para(run('Ism: ______________________   Sinf: ________   Ball: ________',{sz:22}),{c:1,a:120}));
-  var how=(defs?'Ta’rifga qarab atamani toping':'Ro’yxatdagi atamalarni katakdan toping')+' va ustidan chizing (gorizontal, vertikal'+(ws.dirs==='b'?'':', diagonal')+(ws.dirs==='r'?', teskari':'')+'). '+(nq?'Atamani topsangiz 0,5 ball, nazorat savoliga to’g’ri javob bersangiz 1 ball.':'Har bir topilgan atama 1 ball.');
-  body.push(para(run(how,{sz:20,col:'4B5578'}),{shd:TINT,bdrL:VI,il:200,ir:120,b:20,a:140}));
   body.push(para('<w:r>'+rp({})+drw('rId2',1,'So’z qidiruv',G.gm.cx,G.gm.cy)+'</w:r>',{c:1,b:40,a:140}));
   if(defs){
     body.push(para(run('Ta’riflar',{bold:1,sz:28,col:VI}),{b:140,a:100,keep:1,bdrB:LINE,bdrBs:6}));
@@ -186,7 +174,6 @@ function docxXml(title,ws,withKey,G){
   if(nq){
     body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
     body.push(para(run('Nazorat savollari',{bold:1,sz:34,col:VI})+run('   '+kindLab(K).toUpperCase()+'  ',{bold:1,sz:17,col:VI,shd:'E4EAFF',sp:10}),{a:40,bdrB:VI,bdrBs:12,keep:1}));
-    body.push(para(run('Har bir atamani topgach, shu atamaga oid savolga javob bering.',{sz:20,col:GR}),{b:60,a:160}));
     var first=true;
     W.forEach(function(w,i){var t=w.t;if(!t)return;
       body.push(para(run((i+1)+'.',{bold:1,sz:23,col:VI})+'<w:r>'+rp({sz:23})+'<w:tab/></w:r>'+run(t.q,{bold:1,sz:23}),{tab:520,a:50,keep:1,b:first?0:90,bdr:first?0:1,bdrS:6}));
@@ -213,12 +200,12 @@ function getLogo(){
   var ld=function(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})};
   return ld('/icon-192.png').catch(function(){return ld(SITEURL+'/icon-192.png')}).catch(function(){return null})}
 async function makeDocx(title,ws,withKey){
-  var Z=await jszip(),z=new Z(),G=gridCanvas(ws,withKey),sz=Math.min(520,Math.floor(4400000/(635*G.n))),gm={cx:G.n*sz*635,cy:G.n*sz*635};
+  var Z=await jszip(),z=new Z(),G=gridCanvas(ws,withKey),hasQ=ws.words.some(function(w){return w.t}),sz=Math.min(hasQ?640:520,Math.floor((hasQ?5000000:4400000)/(635*G.n))),gm={cx:G.n*sz*635,cy:G.n*sz*635};
   var png=await new Promise(function(ok){G.cv.toBlob(ok,'image/png')});if(!png)throw new Error('png');
   var gbuf=await png.arrayBuffer(),logo=await getLogo(),qr=await qrPng(),RT='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
   z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>');
   z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+RT+'officeDocument" Target="word/document.xml"/></Relationships>');
-  z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+RT+'footer" Target="footer1.xml"/><Relationship Id="rId2" Type="'+RT+'image" Target="media/grid.png"/>'+(logo?'<Relationship Id="rId3" Type="'+RT+'image" Target="media/logo.png"/>':'')+(qr?'<Relationship Id="rId4" Type="'+RT+'image" Target="media/qr.png"/>':'')+'<Relationship Id="rId5" Type="'+RT+'hyperlink" Target="'+SITEURL+'" TargetMode="External"/></Relationships>');
+  z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+RT+'footer" Target="footer1.xml"/><Relationship Id="rId2" Type="'+RT+'image" Target="media/grid.png"/>'+(qr?'<Relationship Id="rId4" Type="'+RT+'image" Target="media/qr.png"/>':'')+'<Relationship Id="rId5" Type="'+RT+'hyperlink" Target="'+SITEURL+'" TargetMode="External"/></Relationships>');
   z.file('word/_rels/footer1.xml.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+(logo?'<Relationship Id="rId1" Type="'+RT+'image" Target="media/logo.png"/>':'')+'<Relationship Id="rId2" Type="'+RT+'hyperlink" Target="'+SITEURL+'" TargetMode="External"/></Relationships>');
   z.file('word/media/grid.png',gbuf);if(logo)z.file('word/media/logo.png',logo);if(qr)z.file('word/media/qr.png',qr);
   z.file('word/document.xml',docxXml(title,ws,withKey,{gm:gm,logo:!!logo,qr:!!qr}));
@@ -348,9 +335,10 @@ html.ws-open body>*:not(#ws){visibility:hidden!important}
 #ws .pm{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:10px;overflow:auto;align-items:center}
 @media(min-width:900px){#ws .pm{flex-direction:row;align-items:flex-start;justify-content:center;gap:22px;padding:16px}}
 #ws .gw{position:relative;flex:none;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(max-width:899px){#ws .gw{position:sticky;top:0;z-index:3;box-shadow:0 0 0 10px #10142F}}
 #ws .wg{display:grid;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.35);cursor:crosshair}
 #ws .wc{display:grid;place-items:center;color:var(--ink);font-weight:800;border:1px solid #ECEFFC;box-sizing:border-box;font-size:calc(var(--s)*.52);line-height:1}
-#ws .wc.m{font-size:calc(var(--s)*.34)}
+#ws .wc.wml{font-size:calc(var(--s)*.34)}
 #ws .wc.f{color:var(--ink)}
 #ws svg.ov2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:14px}
 #ws .cl{flex:1 1 auto;min-width:0;width:100%;max-width:560px;display:flex;flex-direction:column;gap:7px}
@@ -624,7 +612,7 @@ function playStart(l,ws,from){
   PL={l:l,ws:ws,L:ws.lay,n:ws.lay.n,us:ws.words.map(function(w){return units(w.a)}),fd:{},score:0,right:0,asked:0,miss:[],t0:Date.now(),el:0,end:0,sel:null,busy:0,from:from||null,s:30};
   PL.timer=setInterval(function(){var e=$('#ws-tm');if(e&&PL&&!PL.end)e.textContent='⏱ '+tfmt(Math.floor((Date.now()-PL.t0)/1000))},1000);
   paintPlay()}
-function cellH(r,c){var ch=PL.L.g[r][c];return '<div class="wc'+(ch.length>1?' m':'')+'" data-r="'+r+'" data-c="'+c+'">'+esc(ch)+'</div>'}
+function cellH(r,c){var ch=PL.L.g[r][c];return '<div class="wc'+(ch.length>1?' wml':'')+'" data-r="'+r+'" data-c="'+c+'">'+esc(ch)+'</div>'}
 function paintPlay(){
   var P=PL,n=P.n,h='';for(var r=0;r<n;r++)for(var c=0;c<n;c++)h+=cellH(r,c);
   R.innerHTML='<div class="pl"><div class="hd"><button class="ic" data-a="exit" aria-label="Chiqish">✕</button><b>'+esc(P.l.title||'So’z qidiruv')+'</b><div class="pst"><span id="ws-fd"></span><span id="ws-sc"></span><span id="ws-tm">⏱ 0:00</span></div></div>'
