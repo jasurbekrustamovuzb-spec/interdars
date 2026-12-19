@@ -988,11 +988,13 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
 .bnr{position:relative;margin-top:18px;border-radius:28px;overflow:hidden;color:#fff;background:#6B68F8;box-shadow:0 8px 0 var(--blue-d),0 18px 36px rgba(75,107,255,.3);transition:box-shadow .4s}
 .bnr.cw{background:#0FB574;box-shadow:0 8px 0 #078650,0 18px 36px rgba(15,181,116,.32)}
 .bnr.deck{background:#E8609F;box-shadow:0 8px 0 #B8457F,0 18px 36px rgba(255,92,138,.3)}
+.bnr.ws{background:#F05A55;box-shadow:0 8px 0 #B83A47,0 18px 36px rgba(229,69,111,.34)}
 .bnr-track{display:grid;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
 .bnr-track.drag{cursor:grabbing}
 .bnr-track .bs{grid-area:1/1}
 .bnr-track .bs-cw{transform:translateX(100%)}
 .bnr-track .bs-deck{transform:translateX(200%)}
+.bnr-track .bs-ws{transform:translateX(300%)}
 .bnr-track .bs.mv{transition:transform .55s cubic-bezier(.3,.7,.2,1)}
 .bs{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 28px 46px;min-height:236px}
 .bs::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:32px 32px;-webkit-mask-image:linear-gradient(100deg,transparent 35%,#000);mask-image:linear-gradient(100deg,transparent 35%,#000)}
@@ -1060,6 +1062,45 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
 @keyframes cwkey{0%,6%{background:#fff}14%,100%{background:#FFC53D}}
 @keyframes cwclue{0%,52%{transform:translateX(-14px) rotate(-3deg);opacity:0}60%,88%{transform:rotate(-3deg);opacity:1}96%,100%{transform:translateX(-14px) rotate(-3deg);opacity:0}}
 @media(max-width:640px){.bs-art.a-cw{position:absolute;right:10px;top:16px;margin:0;scale:.55;transform-origin:top right}}
+
+/* so'z qidiruv banneri */
+.bs-ws{background:radial-gradient(circle at 80% 16%,rgba(255,200,150,.5),transparent 44%),radial-gradient(circle at 6% 96%,rgba(190,30,90,.3),transparent 50%),linear-gradient(120deg,#E5456F 0%,#F05A55 30%,#F67A3A 62%,#FC9440 100%)}
+.bs-ws::before{background-size:26px 26px}
+.bs-art.a-ws{width:240px;height:178px;margin-right:6px}
+.wsb{position:absolute;left:4px;top:4px;padding:10px;border-radius:20px;background:#fff;box-shadow:0 8px 0 #B83A47,0 18px 30px rgba(120,40,0,.32);transform:rotate(-3deg);animation:bfl 6s ease-in-out infinite}
+.wsg{position:relative;display:grid;grid-template-columns:repeat(9,21px);grid-template-rows:repeat(6,21px);gap:3px}
+.wsc{position:relative;z-index:1;display:grid;place-items:center;border-radius:6px;background:#EEF1FF;color:#4B5BD6;font:800 13px/1 "Baloo 2",sans-serif}
+.wsc.h{color:#1B2150}
+.wsp{position:absolute;z-index:2;border-radius:99px;pointer-events:none;mix-blend-mode:multiply}
+.wsp1{left:189px;top:21px;width:27px;height:123px;background:rgba(138,99,245,.5);box-shadow:inset 0 0 0 2px #6B45D8;transform-origin:center top}
+.wsp2{left:117px;top:-3px;width:27px;height:147px;background:rgba(39,201,154,.62);box-shadow:inset 0 0 0 2px #17996F;transform-origin:center top}
+.wsp3{left:-3px;top:21px;width:219px;height:27px;background:rgba(255,111,174,.5);box-shadow:inset 0 0 0 2px #E0508F;transform-origin:left center}
+.wsw{position:absolute;z-index:3;right:-12px;top:-20px;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 5px;border-radius:99px;background:#fff;color:#1B2150;font:800 13px "Baloo 2",sans-serif;box-shadow:0 3px 0 #C45E00,0 7px 14px rgba(120,40,0,.32);white-space:nowrap;pointer-events:none}
+.wsw i{font-style:normal;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#27C99A;color:#fff;font-size:11px}
+.wsw.w2,.wsw.w3{opacity:0}
+.wslp{position:absolute;z-index:4;right:-4px;bottom:-6px;display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:#7B5CF0;font-size:24px;box-shadow:0 5px 0 #5237C0;transform:rotate(10deg);translate:4px 12px;pointer-events:none;animation:bfl 4.2s ease-in-out infinite reverse}
+@media(prefers-reduced-motion:no-preference){
+.wsp1{animation:wsp1 12s cubic-bezier(.5,0,.2,1) infinite}
+.wsp2{animation:wsp2 12s cubic-bezier(.5,0,.2,1) infinite}
+.wsp3{animation:wsp3 12s cubic-bezier(.5,0,.2,1) infinite}
+.wsc.h1{animation:wsh1 12s ease-in-out infinite;animation-delay:var(--d,0s)}
+.wsc.h2{animation:wsh2 12s ease-in-out infinite;animation-delay:var(--d,0s)}
+.wsc.h3{animation:wsh3 12s ease-in-out infinite;animation-delay:var(--d,0s)}
+.wsw.w1{animation:wsw1 12s ease-in-out infinite}
+.wsw.w2{animation:wsw2 12s ease-in-out infinite}
+.wsw.w3{animation:wsw3 12s ease-in-out infinite}
+.wslp{animation:wslp 12s ease-in-out infinite}}
+@keyframes wsp1{0%,5%{transform:scaleY(0);opacity:1}20%,86%{transform:scaleY(1);opacity:1}95%,100%{transform:scaleY(1);opacity:0}}
+@keyframes wsp2{0%,30%{transform:scaleY(0);opacity:1}48%,87%{transform:scaleY(1);opacity:1}96%,100%{transform:scaleY(1);opacity:0}}
+@keyframes wsp3{0%,58%{transform:scaleX(0);opacity:1}74%,88%{transform:scaleX(1);opacity:1}97%,100%{transform:scaleX(1);opacity:0}}
+@keyframes wsh1{0%,6%{color:#4B5BD6;transform:none}11%{color:#1B2150;transform:scale(1.3)}16%,86%{color:#1B2150;transform:none}96%,100%{color:#4B5BD6;transform:none}}
+@keyframes wsh2{0%,32%{color:#4B5BD6;transform:none}38%{color:#1B2150;transform:scale(1.3)}43%,87%{color:#1B2150;transform:none}97%,100%{color:#4B5BD6;transform:none}}
+@keyframes wsh3{0%,60%{color:#4B5BD6;transform:none}65%{color:#1B2150;transform:scale(1.3)}70%,88%{color:#1B2150;transform:none}98%,100%{color:#4B5BD6;transform:none}}
+@keyframes wsw1{0%,20%{transform:translateY(10px) scale(.7);opacity:0}25%{transform:translateY(-3px) scale(1.06);opacity:1}28%,36%{transform:none;opacity:1}40%,100%{transform:translateY(-8px);opacity:0}}
+@keyframes wsw2{0%,48%{transform:translateY(10px) scale(.7);opacity:0}53%{transform:translateY(-3px) scale(1.06);opacity:1}56%,64%{transform:none;opacity:1}68%,100%{transform:translateY(-8px);opacity:0}}
+@keyframes wsw3{0%,74%{transform:translateY(10px) scale(.7);opacity:0}79%{transform:translateY(-3px) scale(1.06);opacity:1}82%,90%{transform:none;opacity:1}95%,100%{transform:translateY(-8px);opacity:0}}
+@keyframes wslp{0%{translate:4px 12px;rotate:0deg}5%{translate:-5px -112px;rotate:-10deg}20%{translate:-5px -17px;rotate:8deg}30%{translate:-76px -136px;rotate:-6deg}48%{translate:-76px -17px;rotate:8deg}58%{translate:-196px -112px;rotate:-8deg}74%{translate:-5px -112px;rotate:8deg}88%,100%{translate:4px 12px;rotate:0deg}}
+@media(max-width:640px){.bs-art.a-ws{position:absolute;right:10px;top:16px;margin:0;scale:.55;transform-origin:top right}}
 
 .ap,.ap *,.ap *::before,.ap *::after{animation-play-state:paused!important}
 
@@ -1142,8 +1183,13 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
         <div class="hero-acts"><button class="cta" data-go="slides"><span class="orb xs" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path class="s2" d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/><path class="s3" d="M5 17l.6 1.4L7 19l-1.4.6L5 21l-.6-1.4L3 19l1.4-.6z"/></svg></span>Taqdimot tayyorlash</button></div></div>
         <div class="bs-art a-deck" aria-hidden="true"><div class="sl s3"></div><div class="sl s2"></div><div class="sl s1"><i class="ln"></i><i class="ln sm"></i><span class="pic"></span><span class="gr"><i></i><i></i><i></i></span></div><span class="chip">✦ AI</span></div>
       </div>
+      <div class="bs bs-ws">
+        <div class="bs-t"><h2>So’z qidiruv tuzing</h2><p>Atamalarni yozing — Metodify ularni harflar katagiga yashiradi.</p>
+        <div class="hero-acts"><button class="cta" data-wsnew="ai" type="button"><span class="orb xs" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path class="s2" d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/><path class="s3" d="M5 17l.6 1.4L7 19l-1.4.6L5 21l-.6-1.4L3 19l1.4-.6z"/></svg></span>AI bilan</button><button class="cta ghost" data-wsnew="manual" type="button">✍️ Qo’lda</button></div></div>
+        <div class="bs-art a-ws" aria-hidden="true"><div class="wsb"><div class="wsg"><span class="wsc">S</span><span class="wsc">R</span><span class="wsc">E</span><span class="wsc">D</span><span class="wsc">I</span><span class="wsc h h2" style="--d:0.00s">T</span><span class="wsc">H</span><span class="wsc">O</span><span class="wsc">Q</span><span class="wsc h h3" style="--d:0.00s">M</span><span class="wsc h h3" style="--d:0.20s">U</span><span class="wsc h h3" style="--d:0.40s">V</span><span class="wsc h h3" style="--d:0.60s">O</span><span class="wsc h h3" style="--d:0.80s">Z</span><span class="wsc h h2" style="--d:0.25s">A</span><span class="wsc h h3" style="--d:1.20s">N</span><span class="wsc h h3" style="--d:1.40s">A</span><span class="wsc h h1" style="--d:0.00s">T</span><span class="wsc">G</span><span class="wsc">X</span><span class="wsc">D</span><span class="wsc">E</span><span class="wsc">U</span><span class="wsc h h2" style="--d:0.50s">K</span><span class="wsc">Y</span><span class="wsc">R</span><span class="wsc h h1" style="--d:0.30s">A</span><span class="wsc">N</span><span class="wsc">B</span><span class="wsc">S</span><span class="wsc">U</span><span class="wsc">Q</span><span class="wsc h h2" style="--d:0.75s">L</span><span class="wsc">E</span><span class="wsc">M</span><span class="wsc h h1" style="--d:0.60s">L</span><span class="wsc">H</span><span class="wsc">Y</span><span class="wsc">G</span><span class="wsc">D</span><span class="wsc">R</span><span class="wsc h h2" style="--d:1.00s">I</span><span class="wsc">W</span><span class="wsc">U</span><span class="wsc h h1" style="--d:0.90s">A</span><span class="wsc">K</span><span class="wsc">E</span><span class="wsc">O</span><span class="wsc">S</span><span class="wsc">N</span><span class="wsc h h2" style="--d:1.25s">F</span><span class="wsc">Z</span><span class="wsc">X</span><span class="wsc h h1" style="--d:1.20s">B</span><span class="wsp wsp1"></span><span class="wsp wsp2"></span><span class="wsp wsp3"></span></div><span class="wsw w1"><i>✓</i>TALAB</span><span class="wsw w2"><i>✓</i>TAKLIF</span><span class="wsw w3"><i>✓</i>MUVOZANAT</span></div><span class="wslp">🔍</span></div>
+      </div>
     </div>
-    <div class="bnr-dots"><button type="button" aria-label="Test tuzish" aria-current="true"><i></i></button><button type="button" aria-label="Krossvord tuzish"><i></i></button><button type="button" aria-label="Taqdimot tayyorlash"><i></i></button></div>
+    <div class="bnr-dots"><button type="button" aria-label="Test tuzish" aria-current="true"><i></i></button><button type="button" aria-label="Krossvord tuzish"><i></i></button><button type="button" aria-label="Taqdimot tayyorlash"><i></i></button><button type="button" aria-label="So’z qidiruv tuzish"><i></i></button></div>
   </section>
 
   <section class="join" aria-label="Jonli quiz ID bilan kirish"><span class="key" aria-hidden="true">🔴</span><input class="inp code" id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Jonli quiz ID" aria-label="Jonli quiz ID, 6 raqam"><button class="go" id="join" disabled>Qo’shilish</button><p class="jerr" id="jerr" role="alert">Bunday jonli quiz topilmadi — ID ni tekshirib, qayta kiriting.</p></section>
@@ -1428,6 +1474,7 @@ Object.assign(window.RX,{'Yangi daraja':'Новый уровень','Avval mavzu
 [[window.RX=window.RX||{},RU],[window.EN=window.EN||{},EN]].forEach(function(p){Object.keys(p[1]).forEach(function(k){if(!(k in p[0]))p[0][k]=p[1][k]})})})();
 </script>
 <script>(function(){var RU={"Taqdimot tayyorlash":"Подготовить презентацию","Krossvord tuzing":"Составьте кроссворд","Atama va ta’riflarni yozing — yashirin so’zli krossvord tayyor.":"Напишите термины и определения — кроссворд с тайным словом готов.","Krossvord tuzish":"Составить кроссворд","🧩 Tayyorlari":"🧩 Готовые","Krossvord tuzish ":"Составить кроссворд"},EN={"Taqdimot tayyorlash":"Make a presentation","Krossvord tuzing":"Create a crossword","Atama va ta’riflarni yozing — yashirin so’zli krossvord tayyor.":"Add terms and clues — a crossword with a hidden word is ready.","Krossvord tuzish":"Build a crossword","🧩 Tayyorlari":"🧩 Ready-made"};[[window.RX=window.RX||{},RU],[window.EN=window.EN||{},EN]].forEach(function(p){Object.keys(p[1]).forEach(function(k){if(!(k in p[0]))p[0][k]=p[1][k]})})})();</script>
+<script>(function(){var RU={"So’z qidiruv tuzing":"Составьте поиск слов","Atamalarni yozing — Metodify ularni harflar katagiga yashiradi.":"Напишите термины — Metodify спрячет их в сетке букв.","So’z qidiruv tuzish":"Составить поиск слов"},EN={"So’z qidiruv tuzing":"Create a word search","Atamalarni yozing — Metodify ularni harflar katagiga yashiradi.":"Add your terms — Metodify hides them in the letter grid.","So’z qidiruv tuzish":"Build a word search"};[[window.RX=window.RX||{},RU],[window.EN=window.EN||{},EN]].forEach(function(p){Object.keys(p[1]).forEach(function(k){if(!(k in p[0]))p[0][k]=p[1][k]})})})();</script>
 <script>
 (function(){
 var R={'Maxfiylik siyosati':'Политика конфиденциальности','Xush kelibsiz':'Добро пожаловать','Salom,':'Привет,','Daraja:':'Уровень:','Ustoz':'Наставник','Yangi dars tayyorlaymiz':'Создаём новый урок','Darslikni yuklang, mavzuni tanlang — qolganini Metodify tayyorlaydi.':'Загрузите учебник, выберите тему — остальное подготовит Metodify.','Dars tayyorlash':'Создать урок','Yuklash':'Загрузка','Mavzu':'Тема','Metod':'Метод','Boshlash':'Начать','Bugungi darslar':'Уроки на сегодня','Hammasi':'Все','Barchasi':'Все','Batafsil':'Подробнее','Kasrlar va ularning amallari':'Дроби и действия с ними','6-A sinf · 09:00':'6-А класс · 09:00','7-B sinf · 10:40':'7-Б класс · 10:40','8-A sinf · 13:20':'8-А класс · 13:20','Viktorina':'Викторина','O’zbekiston tabiati':'Природа Узбекистана','Xotira kartalari':'Карточки на память','Fotosintez':'Фотосинтез','Jamoaviy jang':'Командный бой','Tahrirlash':'Изменить','Bu hafta':'На этой неделе','Sinflar':'Классы','O’tilgan darslar':'Проведено уроков','O’rtacha natija':'Средний результат','Davomat':'Посещаемость','Dars metodlari':'Методы уроков','Jonli reyting':'Живой рейтинг','Jamoa bilan':'Командой','Telefonlarda jamoalar poygasi':'Командная гонка на телефонах','Poygani boshlash':'Начать гонку','Ishtirokchilar telefondan qo’shilib, jamoalarga bo’linadi. To’g’ri javob faqat bir jamoadoshda bor — gaplashib toping. Xato variant bosilsa jamoa 0 ga tushadi. Marraga birinchi yetgan jamoa yutadi.':'Участники заходят с телефонов и делятся на команды. Правильный ответ только у одного из команды — договоритесь и найдите его. Неверный вариант обнуляет команду. Побеждает первая команда на финише.','Juftlarni top':'Найди пары','Krossvord':'Кроссворд','So’z topish':'Найди слова','Kim millioner':'Миллионер','Yordam bilan':'С подсказками','Oxirgi natijalar':'Последние результаты','6-A sinf, o’rtacha ball':'6-А класс, средний балл','▲ 6% o’tgan haftadan':'▲ 6% к прошлой неделе','Du':'Пн','Se':'Вт','Ch':'Ср','Pa':'Чт','Ju':'Пт','Bosh':'Главная','Kutubxona':'Библиотека','Tayyorlash':'Создать','Profil':'Профиль','Bildirishnomalar':'Уведомления','Daraja':'Уровень','Haftalik natijalar':'Результаты за неделю','Asosiy navigatsiya':'Главная навигация','Ketma-ket kunlar':'Дней подряд','Tilni almashtirish':'Сменить язык','Rejimni almashtirish':'Сменить тему','Yangi bildirishnoma yo’q':'Новых уведомлений нет','Tuzish bo’limi ochiladi':'Открывается раздел создания','Dars boshlandi — kod: 482193':'Урок начат — код: 4821','Dars boshlandi — kod: 730518':'Урок начат — код: 7305','Dars tahrirlash uchun ochildi':'Урок открыт для редактирования','Viktorina tanlandi':'Выбрана викторина','Jamoaviy jang tanlandi':'Выбран командный бой','Xotira kartalari tanlandi':'Выбраны карточки на память','Krossvord tanlandi':'Выбран кроссворд','Kim millioner tanlandi':'Выбран «Миллионер»','Kutubxona bo’limi tayyorlanmoqda':'Раздел «Библиотека» в разработке','Sinflar bo’limi tayyorlanmoqda':'Раздел «Классы» в разработке','Tuzish bo’limi tayyorlanmoqda':'Раздел «Создать» в разработке','Profil bo’limi tayyorlanmoqda':'Раздел «Профиль» в разработке'};
@@ -2325,7 +2372,7 @@ window.confetti=function(x,y,n){if(matchMedia('(prefers-reduced-motion: reduce)'
 (function(){var r=document.getElementById('bnr');if(!r)return;var t=r.querySelector('.bnr-track'),sl=t.children,d=r.querySelectorAll('.bnr-dots button'),n=sl.length,cur=0,x=null,y=0,dx=0,drag=false,block=false,CLS=['','cw','deck'];
 function W(){return t.clientWidth||2000}
 function lay(off,anim){var w=W();for(var i=0;i<n;i++){sl[i].classList.toggle('mv',!!anim);sl[i].style.transform='translateX('+((i-cur)*w+off)+'px)'}}
-function mark(){r.classList.toggle('cw',cur===1);r.classList.toggle('deck',cur===2);for(var i=0;i<n;i++){sl[i].inert=i!==cur;if(d[i])d[i].setAttribute('aria-current',i===cur)}}
+function mark(){r.classList.toggle('cw',cur===1);r.classList.toggle('deck',cur===2);r.classList.toggle('ws',cur===3);for(var i=0;i<n;i++){sl[i].inert=i!==cur;if(d[i])d[i].setAttribute('aria-current',i===cur)}}
 function goTo(i,from){if(i<0||i>=n||i===cur){lay(0,true);return}lay(from||0,false);void t.offsetWidth;cur=i;lay(0,true);mark()}
 function hold(v){r.classList.toggle('hold',v)}
 function rub(v){return (v>0&&cur===0)||(v<0&&cur===n-1)?v*.3:v}
@@ -2347,6 +2394,9 @@ t.addEventListener('click',function(e){if(block){e.preventDefault();e.stopPropag
 /* krossvord tuzish: krossvord.js allaqachon yuklangan, qo'shimcha so'rov yo'q */
 function cwOpen(m){if(window.Crossword){window.Crossword.create(m);return}var k=0,iv=setInterval(function(){if(window.Crossword){clearInterval(iv);window.Crossword.create(m)}else if(++k>40)clearInterval(iv)},150)}
 [].forEach.call(r.querySelectorAll('[data-cwnew]'),function(b){b.addEventListener('click',function(){cwOpen(b.dataset.cwnew)})});
+/* so'z qidiruv tuzish: wordsearch.js allaqachon yuklangan */
+function wsOpen(m){var k=0,iv=setInterval(function(){if(window.WordSearch){clearInterval(iv);window.WordSearch.create();if(m==='manual'){var j=0,iv2=setInterval(function(){var b=document.querySelector('#ws-w [data-a="add"]');if(b){clearInterval(iv2);b.click()}else if(++j>20)clearInterval(iv2)},100)}}else if(++k>40)clearInterval(iv)},150)}
+[].forEach.call(r.querySelectorAll('[data-wsnew]'),function(b){b.addEventListener('click',function(){wsOpen(b.dataset.wsnew)})});
 lay(0,false);mark();
 window.addEventListener('resize',function(){lay(0,false)})})();
 </script>
