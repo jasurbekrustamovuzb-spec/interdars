@@ -333,7 +333,8 @@ body.typing nav{display:flex}
 .eg{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .eg button{aspect-ratio:1;border-radius:14px;background:var(--bg);border:2px solid var(--line);font-size:22px;font-weight:800;font-family:"Baloo 2"}
 .eg button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 3px 0 var(--blue-d)}
-.eg.sw{grid-template-columns:repeat(8,1fr)}.eg.sw button{border:3px solid transparent;border-radius:50%}.eg.sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:none}
+.eg.swc{grid-template-columns:repeat(8,1fr)}.eg.swc button{border:3px solid transparent;border-radius:50%}.eg.swc button[aria-pressed=true]{border-color:var(--ink);box-shadow:none}
+@media(max-width:420px){.eg{gap:6px}.eg button{border-radius:12px;font-size:20px}.eg.swc{gap:5px}.eg.swc button{border-width:2px}}
 .pc .ava.em{font-size:36px}.pc>div:nth-child(2){flex:1;min-width:0}.pc .ue{display:block;opacity:.85;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pe{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:20px;transition:transform .12s}.pe:active{transform:scale(.92)}
 .sr .si{font-style:normal;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:var(--bg);flex:none}
@@ -403,7 +404,8 @@ body.typing nav{display:flex}
 .eg{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .eg button{aspect-ratio:1;border-radius:14px;background:var(--bg);border:2px solid var(--line);font-size:22px;font-weight:800;font-family:"Baloo 2"}
 .eg button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 3px 0 var(--blue-d)}
-.eg.sw{grid-template-columns:repeat(8,1fr)}.eg.sw button{border:3px solid transparent;border-radius:50%}.eg.sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:none}
+.eg.swc{grid-template-columns:repeat(8,1fr)}.eg.swc button{border:3px solid transparent;border-radius:50%}.eg.swc button[aria-pressed=true]{border-color:var(--ink);box-shadow:none}
+@media(max-width:420px){.eg{gap:6px}.eg button{border-radius:12px;font-size:20px}.eg.swc{gap:5px}.eg.swc button{border-width:2px}}
 .pc .ava.em{font-size:36px}.pc>div:nth-child(2){flex:1;min-width:0}.pc .ue{display:block;opacity:.85;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pe{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:20px;transition:transform .12s}.pe:active{transform:scale(.92)}
 .sr .si{font-style:normal;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:var(--bg);flex:none}
@@ -1774,7 +1776,7 @@ function editL(id){var l=find(id);if(!l||l.id.charAt(0)!=='u')return;if(l.cw){if
   $('#topic').value=W.topic;
   renderOpts();wizTitle();wizNext=true;go('yaratish');step(1)}
 /* profil tahriri */
-var EMO=['😀','😎','🦊','🐼','🦁','🐯','🐸','🐵','🦄','🐙','🚀','⭐','🎓','📚','🧠','🎮','🏆'];
+var EMO=['😀','😎','🦊','🐼','🦁','🐯','🐧','🐵','🦄','🐙','🚀','⭐','🎓','📚','🧠','🎮','🏆'];
 var BGS=['linear-gradient(135deg,#8A63F5,#4B6BFF)','linear-gradient(135deg,#FFC53D,#FF6F61)','linear-gradient(135deg,#27C99A,#4B6BFF)','linear-gradient(135deg,#FF3B5C,#FF8A5B)','linear-gradient(135deg,#1AA9CC,#27C99A)','linear-gradient(135deg,#E94F9A,#8A63F5)','linear-gradient(135deg,#F2A516,#FFC53D)','linear-gradient(135deg,#1B2150,#4B6BFF)'];
 var E={name:'',emoji:'',bg:BGS[0]};
 function epPrev(){var p=$('#ep');if(!p)return;var nm=E.name.trim()||uinfo().name||'?';p.textContent=E.emoji||nm.charAt(0).toUpperCase();p.style.background=E.bg}
@@ -1783,7 +1785,7 @@ function openEdit(){var u=uinfo();E={name:u.name||'',emoji:u.avatar||'',bg:u.bg|
   +'<div class="ep" id="ep"></div>'
   +'<span class="lab">'+T('Ism')+'</span><input class="inp" id="ename" maxlength="40" value="'+esc(E.name)+'" placeholder="'+T('Ismingizni kiriting')+'" aria-label="'+T('Ism')+'">'
   +'<span class="lab">'+T('Avatar')+'</span><div class="eg" id="eemo"><button aria-pressed="'+(!E.emoji)+'" data-ee="">Aa</button>'+EMO.map(function(x){return '<button aria-pressed="'+(E.emoji===x)+'" data-ee="'+x+'">'+x+'</button>'}).join('')+'</div>'
-  +'<span class="lab">'+T('Rang')+'</span><div class="eg sw" id="ebg">'+BGS.map(function(x,i){return '<button aria-pressed="'+(E.bg===x)+'" data-eb="'+i+'" style="background:'+x+'" aria-label="'+(i+1)+'"></button>'}).join('')+'</div>'
+  +'<span class="lab">'+T('Rang')+'</span><div class="eg swc" id="ebg">'+BGS.map(function(x,i){return '<button aria-pressed="'+(E.bg===x)+'" data-eb="'+i+'" style="background:'+x+'" aria-label="'+(i+1)+'"></button>'}).join('')+'</div>'
   +'<div class="drow"><button class="go alt" data-dx>'+T('Bekor qilish')+'</button><button class="cta" data-esave>'+T('Saqlash')+'</button></div>';
   $('#dsh').innerHTML=h;$('#dlg').hidden=false;syncOv();epPrev()}
 function saveEdit(){var nm=E.name.trim().slice(0,40);if(!nm){say('Ismingizni kiriting');return}
