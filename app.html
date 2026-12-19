@@ -1077,6 +1077,22 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
 .lq-o i{padding:6px 9px;font-size:12.5px;border-radius:11px}
 .lq-o i u{font-size:11px}
 }
+/* Inline "Qanday o’tkazamiz?" paneli (So’z qidiruv, Krossvord): alohida sahifa o’rniga karta ostida ochiladi */
+.lesson.hasxp{flex-wrap:wrap}.lesson.hasxp .lbody{flex:1 1 0}
+.xp{flex:0 0 100%;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s ease,opacity .2s ease}
+.xp.open{grid-template-rows:1fr;opacity:1}
+.xpi{overflow:hidden;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xp.open .xpi{padding-top:12px}
+.xb{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);transition:transform .12s}
+.xb:active{transform:scale(.97)}
+.xb .xe{font-size:22px;flex:none}
+.xb b{display:block;font-size:14px;line-height:1.2}
+.xb small{display:block;color:var(--muted);font-size:12px;line-height:1.3;margin-top:2px}
+.xb.room{background:linear-gradient(135deg,#1FC8A9,#4B6BFF);border-color:transparent;color:#fff}
+.xb.room small{color:rgba(255,255,255,.88)}
+.lplay[aria-expanded="true"]{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+@media(max-width:520px){.xpi{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.xp{transition:none}}
 </style>
 </head>
 <body>
@@ -2188,6 +2204,31 @@ document.addEventListener('click',function(e){var t=e.target,b;
   if(b=t.closest('[data-mk2]')){setM(b.dataset.mk2);return}
   if(b=t.closest('[data-go2]')){go(b.dataset.go2)}});
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(!$('#play').hidden)closePlay();else if(!$('#dlg').hidden)closeDlg();else if(!sov.hidden)closeS()});
+
+/* ===== inline o’tkazish paneli (So’z qidiruv / Krossvord) ===== */
+var XM={wsearch:{e:'🔎',R:'WsRoom',G:'WordSearch',f:'ws'},cross:{e:'🧩',R:'CwRoom',G:'Crossword',f:'cw'},live:{e:'🎯',q:1,rl:'Jonli o’tkazish',rs:'Sinfda birgalikda: o’quvchilar telefondan qo’shiladi'},class:{e:'🎯',q:1,rl:'Jonli o’tkazish',rs:'Sinfda birgalikda: o’quvchilar telefondan qo’shiladi'},team:{e:'🏁',q:1,rl:'Poygani boshlash',rs:'Jamoalar telefondan qo’shiladi'},league:{e:'🏆',q:1,rl:'Turnir o’tkazish',rs:'O’quvchilar telefondan qo’shiladi'}};
+function anyRoom(){return !!((window.LiveQuiz&&window.LiveQuiz.active&&window.LiveQuiz.active())||(window.League&&window.League.active&&window.League.active())||(window.TeamRace&&window.TeamRace.active&&window.TeamRace.active())||(window.CwRoom&&window.CwRoom.active&&window.CwRoom.active())||(window.WsRoom&&window.WsRoom.active&&window.WsRoom.active()))}
+function closeXP(except){$$('.xp.open').forEach(function(p){if(p===except)return;p.classList.remove('open');var a=p.closest('.lesson');if(a){var b=a.querySelector('.lplay');if(b)b.setAttribute('aria-expanded','false')}setTimeout(function(){if(!p.classList.contains('open')){var a2=p.closest('.lesson');p.remove();if(a2&&!a2.querySelector('.xp'))a2.classList.remove('hasxp')}},300)})}
+function toggleXP(btn){var art=btn.closest('.lesson'),l=find(btn.dataset.play),x=l&&XM[l.m];if(!art||!x)return false;
+  if(x.q?!(l.qs&&l.qs.length):(!l[x.f]||!(l[x.f].words||[]).length||!window[x.G]))return false;if(anyRoom())return false;/* oddiy yo’l: eski oqim */
+  var old=art.querySelector('.xp');
+  if(old&&old.classList.contains('open')){closeXP();return true}
+  closeXP();
+  var p=document.createElement('div');p.className='xp';p.setAttribute('role','group');p.setAttribute('aria-label',T('Qanday o’tkazamiz?'));
+  p.innerHTML='<div class="xpi"><button class="xb solo" data-xs="'+l.id+'"><span class="xe">'+x.e+'</span><span><b>'+T('Sinab ko’rish')+'</b><small>'+T('O’zim yechaman, xonasiz')+'</small></span></button><button class="xb room" data-xr="'+l.id+'"><span class="xe">👥</span><span><b>'+T(x.rl||'Jonli o’tkazish')+'</b><small>'+T(x.rs||'Sinfda birgalikda: o’quvchilar telefondan qo’shiladi')+'</small></span></button></div>';
+  art.classList.add('hasxp');art.appendChild(p);btn.setAttribute('aria-expanded','true');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){p.classList.add('open')})});return true}
+function xpAct(id,room){var l=find(id),x=l&&XM[l.m];if(!x)return;closeXP();
+  if(x.q){if(room){$('#dlg').hidden=true;sov.hidden=true;syncOv();hostGo(l,l.m)}
+    else{var ql={};Object.keys(l).forEach(function(k){ql[k]=l[k]});ql.m='quiz';$('#dlg').hidden=true;sov.hidden=true;$('#play').hidden=false;syncOv();$('#play').scrollTop=0;start(ql)}return}
+  $('#dlg').hidden=true;sov.hidden=true;syncOv();
+  if(room&&window[x.R]&&window[x.R].host)window[x.R].host(l);else window[x.G].play(l,JSON.parse(JSON.stringify(l[x.f])))}
+document.addEventListener('click',function(e){var t=e.target;
+  var bs=t.closest&&t.closest('[data-xs]');if(bs){xpAct(bs.dataset.xs,false);return}
+  var br=t.closest&&t.closest('[data-xr]');if(br){xpAct(br.dataset.xr,true);return}
+  var pb=t.closest&&t.closest('.lplay[data-play]');if(pb){if(toggleXP(pb)){e.stopImmediatePropagation();e.preventDefault()}return}
+  if(!(t.closest&&t.closest('.xp')))closeXP()},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeXP()});
 document.addEventListener('langchange',renderAll);
 
 /* ===== profil sozlamalari ===== */
