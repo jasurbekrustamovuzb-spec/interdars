@@ -152,7 +152,7 @@ function saveBlob(b,name){var a=document.createElement('a'),u=URL.createObjectUR
 function fname(t){return (String(t||'so’z qidiruv').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'so’z qidiruv')}
 
 /* ===== uslublar ===== */
-var CSS=`#ws{--bl:#4B6BFF;--bl2:#3149D6;--vi:#8A63F5;--ink:#1B2150;--mu:#6B7199;--ln:#E3E7F8;--soft:#EEF1FF;--ai:linear-gradient(135deg,#5B7CFF 0%,#8A63F5 58%,#C46BEA 100%);position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;font-family:Nunito,system-ui,sans-serif;font-weight:600;color:var(--ink);background:#F3F5FF;overflow:hidden;color-scheme:light}#ws[hidden]{display:none}
+var CSS=`#ws{--bl:#4B6BFF;--bl2:#3149D6;--vi:#8A63F5;--ink:#1B2150;--mu:#6B7199;--ln:#E3E7F8;--soft:#EEF1FF;--ai:linear-gradient(135deg,#5B7CFF 0%,#8A63F5 58%,#C46BEA 100%);position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;font-family:Nunito,system-ui,sans-serif;font-weight:600;color:var(--ink);background:#F3F5FF;overflow:hidden;text-align:left;color-scheme:light}#ws[hidden]{display:none}
 html.ws-open body>*:not(#ws){visibility:hidden!important}
 #ws [hidden]{display:none!important}
 #ws button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;margin:0;padding:0;text-transform:none;letter-spacing:0;min-width:0;min-height:0}#ws button:disabled{opacity:.5;cursor:default}
@@ -402,7 +402,6 @@ function aiH(){
   if(!o)return h;
   if(A.busy)return h+'<div class="aib"><div class="aig" aria-hidden="true">'+miniG()+'</div><div class="aibar"><i id="ws-pb"></i></div><ul class="ais">'+STG.map(function(s){return '<li><span class="s"></span>'+s+'</li>'}).join('')+'</ul></div>';
   return h+'<div class="aib2">'
-   +'<p class="hint" style="margin:0">Atamalar yuqoridagi mavzu nomidan yoki quyidagi fayldan tuziladi.</p>'
    +'<div><div class="lb">Darslik fayli<em>ixtiyoriy</em></div><label class="dz"><span class="di">'+ic('clip')+'</span><span><b>Fayl yuklash</b><small>Atamalar fayl mazmunidan tuziladi · PDF, Word, PPT · 3 MB gacha</small></span><input id="ws-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" hidden multiple></label><div class="chips" id="ws-fl">'+fileChips()+'</div></div>'
    +'<div class="g2"><div><div class="lb">Atamalar soni</div><div class="sg" id="ws-cnt">'+CNTS.map(function(n){return '<button data-a="cnt" data-n="'+n+'"'+(A.count===n?' class="on"':'')+'>'+n+'</button>'}).join('')+'</div></div>'
    +'<div><div class="lb">Qiyinlik</div><div class="sg" id="ws-lv">'+['Oson','O’rtacha','Qiyin'].map(function(n,i){return '<button data-a="lv" data-n="'+(i+1)+'"'+(A.level===i+1?' class="on"':'')+'>'+n+'</button>'}).join('')+'</div></div></div>'
