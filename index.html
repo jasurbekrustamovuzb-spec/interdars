@@ -224,6 +224,17 @@ footer .fl2{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font
 /* bosish effekti */
 *{-webkit-tap-highlight-color:transparent}button,a,summary,label,input,select,textarea,[role=button]{touch-action:manipulation}:where(button,[role=button],summary,.btn,.pill,.rel a){transition:transform .14s cubic-bezier(.2,.8,.3,1)}:where(button:not(:disabled),[role=button],summary,.btn,.rel a):active{transform:scale(.96)}
 /* mobil: Munozara kartasi */.tm{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}@media(max-width:559px){.tm{gap:4px}.sd{padding:6px 3px;gap:4px}.sd u{font-size:10px;min-height:34px;padding:3px 4px}.av2 i{width:22px;height:22px;font-size:13px;margin-left:-8px}.vs2{width:24px;height:24px;font-size:11px}.sd em{font-size:10px;letter-spacing:.03em}.tp{font-size:15px}}
+/* mobil: Munozara kartasi — kichik katakda ham pufak blok ichida to'liq sig'adi, ikkala blok bir xil balandlikda */
+@media(max-width:559px){
+.t.c2 .tm{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:stretch}
+.t.c2 .sd{align-content:space-between;justify-items:center;padding:5px 3px 6px;gap:5px;border-radius:13px;min-width:0}
+.t.c2 .sd u{width:100%;min-width:0;min-height:46px;padding:4px 3px;font-size:9.5px;line-height:1.12;overflow-wrap:break-word;hyphens:none;animation:none}
+.t.c2 .av2 i{width:20px;height:20px;font-size:12px;margin-left:-6px}.t.c2 .av2 i:first-child{margin-left:0}
+.t.c2 .sd em{font-size:9.5px;letter-spacing:.04em}
+.t.c2 .tp{margin-bottom:18px}
+@media(max-width:350px){.t.c2 .sd u{font-size:8.5px;padding:4px 2px}.t.c2 .sd{padding:5px 2px 6px}}
+.t.c2 .vs2{position:absolute;left:50%;top:-9px;translate:-50% 0;width:22px;height:22px;font-size:10px;z-index:2;box-shadow:0 0 0 2px rgba(27,33,80,.35)}
+}
 .wh1{display:flex;align-items:center;gap:8px;margin-top:4px;transform:rotate(calc(var(--r) * -1));transition:transform .25s}@media(hover:hover){.t.c1:hover .wh1{transform:none}}.t.c1{container-type:inline-size}.whs{position:relative;width:98px;aspect-ratio:120/132;flex:none}.whs>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}.whb{filter:drop-shadow(0 6px 0 rgba(0,0,0,.14))}.whs text{font:800 8.8px "Baloo 2",Nunito,sans-serif;fill:#fff;stroke:rgba(27,33,80,.38);stroke-width:2px;paint-order:stroke;stroke-linejoin:round}.whr{transform-origin:50% 54.545%;will-change:transform;backface-visibility:hidden;animation:whSpin 7s cubic-bezier(.2,.75,.25,1) infinite}.t{contain:layout style}.pz .t *,.pz.lqb *,.pz.mq *,.pz .whr,.pz .whc{animation-play-state:paused!important}@keyframes whSpin{0%{transform:rotate(0)}60%,100%{transform:rotate(1080deg)}}.whc{min-width:0;line-height:1.1;opacity:0;animation:whShow 7s ease infinite}.whc small{display:block;font-size:12.5px;font-weight:800;opacity:.9}.whc b{display:block;font:800 19px/1.05 "Baloo 2",Nunito,sans-serif;margin:2px 0}@keyframes whShow{0%,60%{opacity:0;transform:translateY(6px)}67%,94%{opacity:1;transform:none}100%{opacity:0}}.myi .myb{transform-box:fill-box;transform-origin:20% 100%;animation:myiPeek 3.4s ease-in-out infinite}@keyframes myiPeek{0%,100%{transform:rotate(9deg)}50%{transform:rotate(17deg)}}@container (max-width:250px){.wh1{justify-content:center}.whc{display:none}.whs{width:120px}}@media(prefers-reduced-motion:reduce){.whr,.whc,.myi .myb{animation:none}.whc{opacity:1}}
 </style>
 <style id="wsi-css">
