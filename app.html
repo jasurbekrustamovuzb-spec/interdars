@@ -961,6 +961,7 @@ html[data-live-join-pending] #liveJoinBoot{display:flex}
 html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-spinner{display:none}
 html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
 @media(prefers-reduced-motion:reduce){#liveJoinBoot .ljb-spinner{animation:none}}
+.cta:disabled{opacity:.4;cursor:not-allowed}.cta.dng{background:var(--coral);box-shadow:none}
 .lgl{text-align:center;color:var(--muted);font-size:12px;font-weight:600;margin:6px 0 4px}.lgl a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .brand img{width:28px;height:28px;border-radius:8px;vertical-align:middle;margin-right:8px;flex:none}
 /* bosish effekti */
@@ -1242,8 +1243,9 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
     <button class="sr" id="rt" role="switch" aria-checked="false"><i class="si" id="rti">🌙</i><span>Qorong’i rejim</span><b class="sw"><i></i></b></button>
     <button class="sr" id="nrow"><i class="si">🔔</i><span>Bildirishnomalar</span><em>›</em></button>
     <button class="sr" id="clr"><i class="si">🗑️</i><span>Ma’lumotlarni tozalash</span></button>
-    <button class="sr out"><i class="si">🚪</i><span>Chiqish</span></button></div></section>
-  <p class="lgl">Metodify · <a href="/maxfiylik" target="_blank" rel="noopener">Maxfiylik siyosati</a></p>
+    <button class="sr out"><i class="si">🚪</i><span>Chiqish</span></button>
+    <button class="sr out" id="delacc"><i class="si">⚠️</i><span>Akkauntni o’chirish</span></button></div></section>
+  <p class="lgl">Metodify · <a href="/maxfiylik" target="_blank" rel="noopener">Maxfiylik siyosati</a> · <a href="/shartlar" target="_blank" rel="noopener">Foydalanish shartlari</a></p>
 </section>
 </div>
 
@@ -1815,6 +1817,24 @@ $('#dlg').addEventListener('click',function(e){var t=e.target,b;
 $('#pe').addEventListener('click',openEdit);$('#sedit').addEventListener('click',openEdit);
 $('#clr').addEventListener('click',function(){ask('Ma’lumotlarni tozalash','Barcha darslar va natijalar o’chiriladi. Davom etasizmi?','Tozalash',function(){try{localStorage.removeItem(dkey())}catch(e){}loadD();renderAll();say('Ma’lumotlar tozalandi')})});
 $('.sr.out').addEventListener('click',function(){ask('Chiqishni xohlaysizmi?','Hisobingizdan chiqasiz. Darslaringiz shu qurilmada saqlanib qoladi.','Chiqish',logout)});
+function wipeLocal(){try{var k=dkey();['idUser','idProf','idMys','idNotif','idPending','idPendingLive','idRemDay',k].forEach(function(x){localStorage.removeItem(x)});Object.keys(localStorage).forEach(function(x){if(/^sb-.*-auth-token/.test(x))localStorage.removeItem(x)})}catch(e){}}
+function delAcc(){
+  $('#dsh').innerHTML='<div class="dh"><div><h2>'+T('Akkauntni o’chirish')+'</h2></div><button class="icon-btn" data-dx aria-label="'+T('Yopish')+'">✕</button></div><p class="dnote" style="font-size:14px;margin-top:12px">'+T('Akkauntingiz, barcha darslaringiz va bulutdagi ma’lumotlaringiz butunlay o’chiriladi. Buni qaytarib bo’lmaydi.')+'</p><p class="dnote" style="font-size:14px;margin-top:10px">'+T('Tasdiqlash uchun')+' <b>O’CHIRISH</b> '+T('deb yozing:')+'</p><input class="inp" id="delc" autocomplete="off" autocapitalize="characters" style="margin-top:8px;width:100%" aria-label="'+T('Tasdiqlash')+'"><div class="drow"><button class="go alt" data-dx>'+T('Bekor qilish')+'</button><button class="cta dng" id="delgo" disabled>'+T('O’chirish')+'</button></div>';
+  $('#dlg').hidden=false;syncOv();
+  var inp=$('#delc'),go=$('#delgo');
+  inp.addEventListener('input',function(){go.disabled=inp.value.toUpperCase().replace(/[’‘ʻʼ'`´\s]/g,'')!=='OCHIRISH'});
+  go.addEventListener('click',doDel)}
+function doDel(){
+  var go=$('#delgo');go.disabled=true;go.textContent=T('O’chirilmoqda…');
+  var fail=function(m){go.disabled=false;go.textContent=T('O’chirish');say(m||'Xatolik. Qayta urinib ko’ring')};
+  if(!window.sb){fail('Internet aloqasi yo’q');return}
+  window.sb.auth.getSession().then(function(r){
+    var ss=r.data&&r.data.session;if(!ss){fail('Hisobingizga qayta kiring');return}
+    return fetch('/api/delete-account',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ss.access_token},body:JSON.stringify({confirm:true})})
+      .then(function(x){return x.json().catch(function(){return{}}).then(function(j){if(!x.ok||!j.ok)throw new Error(j.error||'');return j})})
+      .then(function(){wipeLocal();try{window.sb.auth.signOut({scope:'local'}).catch(function(){})}catch(e){}location.replace('/?deleted=1')})
+  }).catch(function(e){fail(e&&e.message)})}
+$('#delacc').addEventListener('click',delAcc);
 $('#nrow').addEventListener('click',openNotes);$('#bell').addEventListener('click',openNotes);
 
 /* ===== o'yin ===== */

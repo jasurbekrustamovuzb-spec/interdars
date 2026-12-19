@@ -31,6 +31,10 @@
     {
       "source": "/jasurbek-rustamov",
       "destination": "/jasurbek-rustamov.html"
+    },
+    {
+      "source": "/shartlar",
+      "destination": "/shartlar.html"
     }
   ],
   "redirects": [
@@ -83,6 +87,11 @@
       "source": "/jasurbek-rustamov.html",
       "destination": "/jasurbek-rustamov",
       "permanent": false
+    },
+    {
+      "source": "/shartlar.html",
+      "destination": "/shartlar",
+      "permanent": false
     }
   ],
   "functions": {
@@ -93,6 +102,9 @@
       "maxDuration": 60
     },
     "api/slide-images.js": {
+      "maxDuration": 20
+    },
+    "api/delete-account.js": {
       "maxDuration": 20
     }
   }
