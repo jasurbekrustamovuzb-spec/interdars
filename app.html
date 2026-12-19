@@ -8,6 +8,8 @@
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Metodify</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -448,6 +450,12 @@ body.typing nav{display:flex}
 .sw{width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:0 0 46px;overflow:hidden;transition:background .2s;display:block}
 .sw i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transform:none;transition:left .2s;display:block}
 [aria-checked=true] .sw{background:var(--mint)}[aria-checked=true] .sw i{left:21px;transform:none}
+/* live.js eski nusxasi umumiy .sw qoidalarini qo'shsa ham, sozlamalardagi tugma buzilmasin */
+.sr .sw{display:block;width:46px;height:28px;min-height:0;padding:0;gap:0;margin:0;border-radius:99px;background:var(--line);position:relative;overflow:hidden;flex:0 0 46px}
+.sr .sw i{display:block;position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transform:none;transition:left .2s}
+.sr .sw i::after{content:none;display:none}
+.sr[aria-checked=true] .sw{background:var(--mint)}
+.sr[aria-checked=true] .sw i{left:21px;transform:none;background:#fff}
 .dot[hidden]{display:none}
 .nl{display:grid;gap:10px;margin-top:14px;max-height:46vh;overflow-y:auto}
 .ni{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:16px;padding:10px 12px}
@@ -2360,17 +2368,17 @@ try{if(remOn()){var td=dstr(new Date());if(lsg('idRemDay')!==td&&D.streak.last!=
 <script>
 window.confetti=function(x,y,n){if(matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.animate)return;var C=['#4B6BFF','#8A63F5','#FF7AB6','#FFC53D','#27C99A','#FF6F61'];for(var i=0;i<(n||30);i++){var e=document.createElement('i');e.className='cf';e.style.background=C[i%6];document.body.appendChild(e);var a=Math.random()*Math.PI*2,v=120+Math.random()*220,dx=Math.cos(a)*v,dy=Math.sin(a)*v-140;e.animate([{transform:'translate('+x+'px,'+y+'px) rotate(0)',opacity:1},{transform:'translate('+(x+dx)+'px,'+(y+dy+260)+'px) rotate('+(Math.random()*720)+'deg)',opacity:0}],{duration:1100+Math.random()*600,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=(function(el){return function(){el.remove()}})(e)}};
 </script>
-<script src="/ai-test.js?v=10"></script>
-<script src="/qrcode.js"></script>
-<script src="/live.js?v=15"></script>
-<script src="/league.js?v=8"></script>
-<script src="/race.js?v=1"></script>
-<script src="/cwlive.js?v=16"></script>
-<script src="/wheel.js?v=3"></script>
-<script src="/crossword.js?v=24"></script>
-<script src="/wordsearch.js?v=11"></script>
-<script src="/wslive.js?v=1"></script>
-<script src="/debate.js?v=5"></script>
+<script defer src="/ai-test.js?v=10"></script>
+<script defer src="/qrcode.js"></script>
+<script defer src="/live.js?v=15"></script>
+<script defer src="/league.js?v=8"></script>
+<script defer src="/race.js?v=1"></script>
+<script defer src="/cwlive.js?v=16"></script>
+<script defer src="/wheel.js?v=3"></script>
+<script defer src="/crossword.js?v=24"></script>
+<script defer src="/wordsearch.js?v=11"></script>
+<script defer src="/wslive.js?v=1"></script>
+<script defer src="/debate.js?v=5"></script>
 <script>
 (function(){var r=document.getElementById('bnr');if(!r)return;var t=r.querySelector('.bnr-track'),sl=t.children,d=r.querySelectorAll('.bnr-dots button'),n=sl.length,cur=0,x=null,y=0,dx=0,drag=false,block=false,st,raf=0;
 function W(){return t.clientWidth||2000}
