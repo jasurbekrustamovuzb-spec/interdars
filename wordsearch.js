@@ -402,6 +402,23 @@ html.ws-open body>*:not(#ws){visibility:hidden!important}
 #ws .ob button i{flex:none;width:32px;height:32px;border-radius:10px;background:#fff;border:2px solid var(--ln);display:grid;place-items:center;font:800 15px Nunito,sans-serif;font-style:normal;color:var(--bl2)}
 #ws .ob button:hover:not(:disabled){transform:translateX(3px);border-color:#B9C5FF}
 @keyframes wsopt{from{opacity:0;transform:translateX(-22px)}}
+/* savol oynasi: o’yin ekraniga mos to’q mavi mavzu (oppoq emas) */
+#ws .qb{background:linear-gradient(180deg,#26307F 0%,#151B50 100%);color:#fff;border:1.5px solid rgba(255,255,255,.14);box-shadow:0 20px 60px rgba(0,0,0,.55)}
+#ws .qb .qk{color:#D6E2FF;background:rgba(255,255,255,.15)}
+#ws .qb .qq{color:#fff;text-align:center;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 12px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#ws .qb .ob button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff}
+#ws .qb .ob button i{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff}
+#ws .qb .ob button:hover:not(:disabled){border-color:rgba(255,255,255,.55)}
+#ws .qb .ob button.ok{background:rgba(34,181,115,.28);border-color:#22B573}
+#ws .qb .ob button.no{background:rgba(229,96,77,.28);border-color:#E5604D}
+#ws .qb .ob.tf button.tfo{background-clip:padding-box}
+#ws .qb .ob.tf button.tfo.yes{background:linear-gradient(160deg,#2BD38F,#12A06B)}
+#ws .qb .ob.tf button.tfo.no2{background:linear-gradient(160deg,#FF7A6B,#E0452F)}
+#ws .qb .ob.tf button.tfo:disabled:not(.ok):not(.no){opacity:.4;filter:grayscale(.5)}
+#ws .qb .rs{padding:10px 12px;border-radius:16px;color:#fff}
+#ws .qb .rs.ok{background:rgba(34,181,115,.24);border:1.5px solid rgba(34,181,115,.5)}
+#ws .qb .rs.no{background:rgba(255,170,60,.2);border:1.5px solid rgba(255,170,60,.5)}
+#ws .qb .rs b{color:#fff}#ws .qb .rs small{display:block;color:rgba(255,255,255,.82);margin-top:2px}
 #ws .ob button.ok{animation:wsok .6s cubic-bezier(.3,1.6,.5,1);box-shadow:0 0 0 4px rgba(34,181,115,.22)}#ws .ob button.ok i{background:#22B573;border-color:#22B573;color:#fff}
 #ws .ob button.no{animation:wsk .4s}#ws .ob button.no i{background:#E5604D;border-color:#E5604D;color:#fff}
 @keyframes wsok{40%{transform:scale(1.05)}}
