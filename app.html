@@ -985,7 +985,7 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
 
 /* bosh sahifa banneri */
 #lv1{min-height:68px}
-.bnr{position:relative;margin-top:18px;border-radius:28px;overflow:hidden;color:#fff;background:#6B68F8;box-shadow:0 8px 0 var(--blue-d),0 18px 36px rgba(75,107,255,.3);transition:box-shadow .4s}
+.bnr{position:relative;margin-top:18px;border-radius:28px;overflow:hidden;color:#fff;background:#6B68F8;box-shadow:0 8px 0 var(--blue-d),0 18px 36px rgba(75,107,255,.3);isolation:isolate;transform:translateZ(0)}
 .bnr.cw{background:#0FB574;box-shadow:0 8px 0 #078650,0 18px 36px rgba(15,181,116,.32)}
 .bnr.deck{background:#E8609F;box-shadow:0 8px 0 #B8457F,0 18px 36px rgba(255,92,138,.3)}
 .bnr.ws{background:#F05A55;box-shadow:0 8px 0 #B83A47,0 18px 36px rgba(229,69,111,.34)}
@@ -995,7 +995,10 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
 .bnr-track .bs-cw{transform:translateX(100%)}
 .bnr-track .bs-deck{transform:translateX(200%)}
 .bnr-track .bs-ws{transform:translateX(300%)}
-.bnr-track .bs.mv{transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.bnr-track .bs{will-change:transform;backface-visibility:hidden;contain:layout paint}
+.bnr-track .bs.mv{transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+/* surish paytida va ekrandan tashqaridagi slaydlarda animatsiyalar to'xtaydi */
+.bnr.bmv .bs,.bnr.bmv .bs *,.bnr-track .bs:not(.on),.bnr-track .bs:not(.on) *{animation-play-state:paused!important}
 .bs{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 28px 46px;min-height:236px}
 .bs::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:32px 32px;-webkit-mask-image:linear-gradient(100deg,transparent 35%,#000);mask-image:linear-gradient(100deg,transparent 35%,#000)}
 .bs-test{background:radial-gradient(circle at 76% 50%,rgba(130,160,255,.55),transparent 36%),linear-gradient(125deg,#2C3FCB 0%,#4B4FE8 50%,#7B4FE6 100%)}
@@ -1071,7 +1074,7 @@ html[data-live-join-pending="timeout"] #liveJoinBoot .ljb-actions{display:flex}
 .wsg{position:relative;display:grid;grid-template-columns:repeat(9,21px);grid-template-rows:repeat(6,21px);gap:3px}
 .wsc{position:relative;z-index:1;display:grid;place-items:center;border-radius:6px;background:#EEF1FF;color:#4B5BD6;font:800 13px/1 "Baloo 2",sans-serif}
 .wsc.h{color:#1B2150}
-.wsp{position:absolute;z-index:2;border-radius:99px;pointer-events:none;mix-blend-mode:multiply}
+.wsp{position:absolute;z-index:2;border-radius:99px;pointer-events:none}
 .wsp1{left:189px;top:21px;width:27px;height:123px;background:rgba(138,99,245,.5);box-shadow:inset 0 0 0 2px #6B45D8;transform-origin:center top}
 .wsp2{left:117px;top:-3px;width:27px;height:147px;background:rgba(39,201,154,.62);box-shadow:inset 0 0 0 2px #17996F;transform-origin:center top}
 .wsp3{left:-3px;top:21px;width:219px;height:27px;background:rgba(255,111,174,.5);box-shadow:inset 0 0 0 2px #E0508F;transform-origin:left center}
@@ -2369,11 +2372,13 @@ window.confetti=function(x,y,n){if(matchMedia('(prefers-reduced-motion: reduce)'
 <script src="/wslive.js?v=1"></script>
 <script src="/debate.js?v=5"></script>
 <script>
-(function(){var r=document.getElementById('bnr');if(!r)return;var t=r.querySelector('.bnr-track'),sl=t.children,d=r.querySelectorAll('.bnr-dots button'),n=sl.length,cur=0,x=null,y=0,dx=0,drag=false,block=false,CLS=['','cw','deck'];
+(function(){var r=document.getElementById('bnr');if(!r)return;var t=r.querySelector('.bnr-track'),sl=t.children,d=r.querySelectorAll('.bnr-dots button'),n=sl.length,cur=0,x=null,y=0,dx=0,drag=false,block=false,st,raf=0;
 function W(){return t.clientWidth||2000}
-function lay(off,anim){var w=W();for(var i=0;i<n;i++){sl[i].classList.toggle('mv',!!anim);sl[i].style.transform='translateX('+((i-cur)*w+off)+'px)'}}
-function mark(){r.classList.toggle('cw',cur===1);r.classList.toggle('deck',cur===2);r.classList.toggle('ws',cur===3);for(var i=0;i<n;i++){sl[i].inert=i!==cur;if(d[i])d[i].setAttribute('aria-current',i===cur)}}
-function goTo(i,from){if(i<0||i>=n||i===cur){lay(0,true);return}lay(from||0,false);void t.offsetWidth;cur=i;lay(0,true);mark()}
+function lay(off,anim){var w=W();for(var i=0;i<n;i++){if(sl[i].classList.contains('mv')!==!!anim)sl[i].classList.toggle('mv',!!anim);sl[i].style.transform='translate3d('+((i-cur)*w+off)+'px,0,0)'}}
+function move(on){r.classList.toggle("bmv",on)}
+function settle(){move(true);clearTimeout(st);st=setTimeout(function(){move(false)},560)}
+function mark(){r.classList.toggle('cw',cur===1);r.classList.toggle('deck',cur===2);r.classList.toggle('ws',cur===3);for(var i=0;i<n;i++){sl[i].inert=i!==cur;sl[i].classList.toggle('on',i===cur);if(d[i])d[i].setAttribute('aria-current',i===cur)}}
+function goTo(i,from){settle();if(i<0||i>=n||i===cur){lay(0,true);return}lay(from||0,false);void t.offsetWidth;cur=i;lay(0,true);mark()}
 function hold(v){r.classList.toggle('hold',v)}
 function rub(v){return (v>0&&cur===0)||(v<0&&cur===n-1)?v*.3:v}
 [].forEach.call(d,function(b,i){b.addEventListener('click',function(){if(i!==cur)goTo(i,0)})});
@@ -2385,8 +2390,8 @@ r.addEventListener('focusout',function(){hold(false)});
 var acc=0,lock=false,wt;
 t.addEventListener('wheel',function(e){if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();clearTimeout(wt);wt=setTimeout(function(){acc=0;lock=false},180);if(lock)return;acc+=e.deltaX;if(Math.abs(acc)<30)return;lock=true;goTo(cur+(acc>0?1:-1),0)},{passive:false});
 t.addEventListener('pointerdown',function(e){block=false;if(e.button)return;x=e.clientX;y=e.clientY;dx=0;drag=false});
-window.addEventListener('pointermove',function(e){if(x===null)return;dx=e.clientX-x;if(!drag){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-y))return;drag=true;t.classList.add('drag');hold(true)}lay(rub(dx),false)});
-function end(e){if(x===null)return;x=null;if(!drag)return;drag=false;block=true;t.classList.remove('drag');hold(e.pointerType==='mouse'&&r.matches(':hover'));if(e.type==='pointerup'&&Math.abs(dx)>50)goTo(cur+(dx<0?1:-1),rub(dx));else lay(0,true)}
+window.addEventListener('pointermove',function(e){if(x===null)return;dx=e.clientX-x;if(!drag){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-y))return;drag=true;t.classList.add('drag');hold(true);clearTimeout(st);move(true)}if(!raf)raf=requestAnimationFrame(function(){raf=0;if(drag)lay(rub(dx),false)})});
+function end(e){if(x===null)return;x=null;if(!drag)return;drag=false;block=true;t.classList.remove('drag');if(raf){cancelAnimationFrame(raf);raf=0}settle();hold(e.pointerType==='mouse'&&r.matches(':hover'));if(e.type==='pointerup'&&Math.abs(dx)>50)goTo(cur+(dx<0?1:-1),rub(dx));else lay(0,true)}
 window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
 t.addEventListener('click',function(e){if(block){e.preventDefault();e.stopPropagation();block=false}},true);
 /* krossvord: katakka bosilsa harf qayta "chiqadi" */
