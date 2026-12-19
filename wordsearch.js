@@ -188,7 +188,7 @@ html.ws-open body>*:not(#ws){visibility:hidden!important}
 #ws .aib2{padding:12px 14px 14px;display:grid;gap:14px;animation:wsin .2s ease-out}
 #ws .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:520px){#ws .g2{grid-template-columns:1fr}}
-#ws .dz{display:flex;align-items:center;gap:14px;border:2px dashed #C5CEF5;border-radius:16px;padding:16px;background:#F7F8FF;cursor:pointer;transition:border-color .15s,background .15s}#ws .dz:hover{border-color:var(--bl);background:#F0F3FF}#ws .dz .di{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--bl2)}#ws .dz .di .sv{width:24px;height:24px}#ws .dz b{display:block;font-size:15px}#ws .dz small{display:block;color:var(--mu);font-size:12.5px;line-height:1.35;font-weight:600}#ws .dz+.chips{margin-top:8px}
+#ws .dz{text-align:left;display:flex;align-items:center;gap:14px;border:2px dashed #C5CEF5;border-radius:16px;padding:16px;background:#F7F8FF;cursor:pointer;transition:border-color .15s,background .15s}#ws .dz:hover{border-color:var(--bl);background:#F0F3FF}#ws .dz .di{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--bl2)}#ws .dz .di .sv{width:24px;height:24px}#ws .dz b{display:block;font-size:15px}#ws .dz small{display:block;color:var(--mu);font-size:12.5px;line-height:1.35;font-weight:600}#ws .dz+.chips{margin-top:8px}
 #ws .acts{display:flex;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--ln)}#ws .acts .pri{flex:1;padding:12px}#ws .acts .sec{padding:11px 14px}
 #ws .fr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #ws .tb{display:inline-flex;align-items:center;gap:6px;color:var(--bl2);font-weight:800;font-size:14px;padding:8px 12px;border-radius:11px;background:var(--soft);cursor:pointer}
@@ -402,7 +402,7 @@ function aiH(){
   if(!o)return h;
   if(A.busy)return h+'<div class="aib"><div class="aig" aria-hidden="true">'+miniG()+'</div><div class="aibar"><i id="ws-pb"></i></div><ul class="ais">'+STG.map(function(s){return '<li><span class="s"></span>'+s+'</li>'}).join('')+'</ul></div>';
   return h+'<div class="aib2">'
-   +'<div><div class="lb">Mavzu nomi</div><input id="ws-topic" value="'+esc(A.topic)+'" maxlength="120" placeholder="Mavzu nomini kiriting"></div>'
+   +'<p class="hint" style="margin:0">Atamalar yuqoridagi mavzu nomidan yoki quyidagi fayldan tuziladi.</p>'
    +'<div><div class="lb">Darslik fayli<em>ixtiyoriy</em></div><label class="dz"><span class="di">'+ic('clip')+'</span><span><b>Fayl yuklash</b><small>Atamalar fayl mazmunidan tuziladi · PDF, Word, PPT · 3 MB gacha</small></span><input id="ws-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" hidden multiple></label><div class="chips" id="ws-fl">'+fileChips()+'</div></div>'
    +'<div class="g2"><div><div class="lb">Atamalar soni</div><div class="sg" id="ws-cnt">'+CNTS.map(function(n){return '<button data-a="cnt" data-n="'+n+'"'+(A.count===n?' class="on"':'')+'>'+n+'</button>'}).join('')+'</div></div>'
    +'<div><div class="lb">Qiyinlik</div><div class="sg" id="ws-lv">'+['Oson','O’rtacha','Qiyin'].map(function(n,i){return '<button data-a="lv" data-n="'+(i+1)+'"'+(A.level===i+1?' class="on"':'')+'>'+n+'</button>'}).join('')+'</div></div></div>'
@@ -428,7 +428,7 @@ function paintEdit(){
   if(!R)return;R.className='';
   R.innerHTML='<div class="hd"><button class="ic" data-a="close" aria-label="Yopish">'+ic('x')+'</button><b>'+esc(S.isNew?'Yangi so’z qidiruv':'So’z qidiruvni tahrirlash')+'</b><button class="pri" data-a="save">Saqlash</button></div>'
   +'<div class="bd">'
-  +'<div class="cd nm"><label class="lb" for="ws-t">Nomi</label><input id="ws-t" value="'+esc(S.title)+'" maxlength="80" placeholder="Nomini kiriting (bo’sh qolsa mavzu nomi olinadi)"></div>'
+  +'<div class="cd nm"><label class="lb" for="ws-t">Mavzu nomi</label><input id="ws-t" value="'+esc(S.title)+'" maxlength="80" placeholder="Mavzu nomini kiriting"></div>'
   +'<div class="cd ai" id="ws-ai"></div>'
   +'<div><div class="sh"><h3>Atamalar <span id="ws-n" class="chip"></span></h3><button class="tb" data-a="add">'+ic('plus')+' Qo’shish</button></div><div id="ws-nt"></div><div id="ws-w"></div><div class="msg" id="ws-m"></div></div>'
   +'<div class="cd" id="ws-pc" hidden><div class="pch"><h3>Ko’rinishi<small id="ws-pi"></small></h3><div class="ib2"><button class="ib" data-a="pvk" id="ws-pk"></button><button class="ib" data-a="pv" title="Aralashtirish" aria-label="Aralashtirish">'+ic('shuf')+'</button></div></div><div class="pv" id="ws-pv"></div><div id="ws-set"></div><div class="acts"><div class="wm"><button class="sec" data-a="wm" aria-haspopup="true">'+ic('dl')+' Word</button><div class="pop" id="ws-pop" hidden><button data-a="dl"><b>O’quvchilar uchun</b><small>Javobsiz varaq</small></button><button data-a="dlk"><b>O’qituvchi uchun</b><small>Javoblar bilan</small></button></div></div><button class="pri" data-a="try">'+ic('play')+' Sinab ko’rish</button></div></div>'
@@ -454,7 +454,6 @@ function hu(row,w){var b=row.querySelector('.wt b'),s=row.querySelector('.wt sma
 function onInput(e){
   if(!S||S.v!=='edit'||PL||AN)return;var t=e.target;
   if(t.id==='ws-t'){S.title=t.value;S.chg=1;return}
-  if(t.id==='ws-topic'){S.ai.topic=t.value;return}
   var row=t.closest&&t.closest('.wr');if(!row||!t.dataset.f)return;
   var i=+row.dataset.r,w=S.words[i],f=t.dataset.f;if(!w)return;S.chg=1;
   if(f==='a'){w.a=t.value;var cn=row.querySelector('.cnt'),n=units(w.a).length;if(cn)cn.textContent=n?n+' harf':'3–'+LIMA+' harf, bitta so’z';hu(row,w);prevLater()}
@@ -478,12 +477,12 @@ function save(go){
   var a=App();if(!a.saveLesson){say('Saqlab bo’lmadi: app.html eski. app.html va wordsearch.js ni birga joylang');return false}
   var o=wsOf();if(!o.lay){msg('#ws-m','Atamalarni to’rga joylab bo’lmadi — soni yoki uzunligini kamaytiring.',1);return false}
   S.words=o.words.map(function(w){return{a:w.a,q:w.q,t:w.t}});
-  S.l.m='wsearch';S.l.title=clean(S.title).slice(0,80)||clean(S.ai.topic).slice(0,80)||defTitle();S.l.ws=o;
+  S.l.m='wsearch';S.l.title=clean(S.title).slice(0,80)||defTitle();S.l.ws=o;
   try{a.saveLesson(S.l,S.isNew)}catch(e){console.error(e);if(S.isNew&&!S.l.id){say('Saqlab bo’lmadi');return false}}
   S.isNew=false;S.chg=0;say('Saqlandi');if(go)close();return true}
 async function download(withKey){
   if(valid().length<2){msg('#ws-m','Avval kamida 2 ta atama yozing.',1);return}
-  try{var o=wsOf();if(!o.lay){msg('#ws-m','To’r joylashmadi.',1);return}var t=clean(S.title)||clean(S.ai.topic)||defTitle(),b=await makeDocx(t,o,withKey);saveBlob(b,fname(t)+(withKey?' (javoblar)':'')+'.docx');say('Word fayl yuklab olindi')}
+  try{var o=wsOf();if(!o.lay){msg('#ws-m','To’r joylashmadi.',1);return}var t=clean(S.title)||defTitle(),b=await makeDocx(t,o,withKey);saveBlob(b,fname(t)+(withKey?' (javoblar)':'')+'.docx');say('Word fayl yuklab olindi')}
   catch(e){console.error(e);say('Yuklab bo’lmadi — internetni tekshiring')}}
 
 /* ===== AI ===== */
@@ -506,8 +505,8 @@ async function aiGen(){
   var A=S.ai,st=S,api=window.aiTestApi;if(A.busy)return;
   if(!api||!api.authH){aiNote('AI bo’limi yuklanmadi — sahifani yangilang.',1);return}
   if(Date.now()<A.cool){aiNote('Biroz kuting va qayta urinib ko’ring.',1);return}
-  var fs=A.files.filter(function(f){return f.st==='ok'}),topic=clean(S.ai.topic)||clean(S.title);
-  if(!fs.length&&topic.length<3){aiNote('Avval mavzuni yozing yoki fayl yuklang.',1);var ti=$('#ws-topic');if(ti)ti.focus();return}
+  var fs=A.files.filter(function(f){return f.st==='ok'}),topic=clean(S.title);
+  if(!fs.length&&topic.length<3){aiNote('Avval yuqoriga mavzu nomini yozing yoki fayl yuklang.',1);var ti=$('#ws-t');if(ti)ti.focus();return}
   var kept0=S.words.filter(function(w){return clean(w.a)||clean(w.q)});
   if(kept0.length>=MAXW){aiNote('Eng ko’pi '+MAXW+' ta atama bo’lishi mumkin.',1);return}
   var text=fs.map(function(f){return f.text}).join('\n\n').replace(/\s+/g,' ').trim(),max=api.MAXC||120000;if(text.length>max)text=text.slice(0,max);
@@ -530,7 +529,6 @@ async function aiGen(){
   if(S!==st)return;
   var kept=S.words.filter(function(w){return clean(w.a)||clean(w.q)});add=add.slice(0,Math.max(0,MAXW-kept.length));
   S.words=kept.concat(add);S.fresh=kept.length;S.open=-1;S.lay=null;S.chg=1;A.busy=false;S.aiOpen=false;
-  if(!clean(S.title)&&topic){S.title=topic.slice(0,80);var ti2=$('#ws-t');if(ti2)ti2.value=S.title}
   S.note=add.length+' ta atama qo’shildi. Ta’rif va savollarni o’qib chiqing, kerak bo’lsa o’zgartiring.';
   paintAi();paintList();paintPrev();
   var nt=$('#ws-nt');if(nt)nt.scrollIntoView({block:'start',behavior:'smooth'});
@@ -685,7 +683,7 @@ function onClick(e){
     var vs=valid();if(vs.length<MINW){msg('#ws-m','Sinash uchun kamida '+MINW+' ta to’liq atama kerak.',1);return}
     var tbd=vs.filter(function(w){return tBad(w.t)})[0];
     if(tbd){reveal(tbd,'Avval to’liq bo’lmagan nazorat savolini tuzating.');return}
-    var ws=wsOf();if(!ws.lay){msg('#ws-m','To’r joylashmadi.',1);return}playStart({title:clean(S.title)||clean(S.ai.topic)||defTitle()},clone(ws),S)}}
+    var ws=wsOf();if(!ws.lay){msg('#ws-m','To’r joylashmadi.',1);return}playStart({title:clean(S.title)||defTitle()},clone(ws),S)}}
 
 /* ===== tashqi API ===== */
 window.WordSearch={
