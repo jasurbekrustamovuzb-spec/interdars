@@ -1568,6 +1568,15 @@ function show(p){if(typeof p!=='string')p=location.hash.slice(1);if(P.indexOf(p)
 function go(p){if(P.indexOf(p)<0)p='bosh';if(p===navPage){show(p);return}navStack.push(navPage);navIndex++;try{history.pushState(navState(p,p==='yaratish'?W.s:0,p==='bosh'),'','#'+p)}catch(e){}show(p)}
 function goBack(fallback){if(navStack.length){history.back();return}if(fallback)go(fallback);else if(navPage!=='bosh')go('bosh')}
 window.addEventListener('hashchange',show);
+var OVB=[],OVN=0,OVSKIP=0;
+window.idOv={open:function(fn){if(OVB.indexOf(fn)>=0)return;OVB.push(fn);try{history.pushState({idov:1},'',location.href);OVN++}catch(e){}},
+  close:function(fn){var i=OVB.indexOf(fn);if(i<0)return;OVB.splice(i,1);if(OVN>0){OVN--;OVSKIP++;try{history.back()}catch(e){OVSKIP--}}}};
+window.addEventListener('popstate',function(e){
+  if(OVSKIP>0){OVSKIP--;return}
+  if(OVB.length){var fn=OVB.pop();OVN=Math.max(0,OVN-1);var stay=false;try{stay=fn()}catch(x){}
+    if(stay){OVB.push(fn);try{history.pushState({idov:1},'',location.href);OVN++}catch(x){}}
+    e.stopImmediatePropagation();return}
+},true);
 window.addEventListener('popstate',function(e){var state=e.state;
   if(!$('#sov').hidden||!$('#play').hidden||!$('#dlg').hidden){if(!$('#sov').hidden)closeS();else if(!$('#play').hidden)closePlay();else closeDlg();try{history.pushState(navState(navPage,W.s,navPage==='bosh'),'','#'+navPage)}catch(x){}return}
   if(navPage==='bosh'){try{history.forward()}catch(x){}return}
@@ -2251,10 +2260,10 @@ window.confetti=function(x,y,n){if(matchMedia('(prefers-reduced-motion: reduce)'
 <script src="/live.js?v=13"></script>
 <script src="/league.js?v=8"></script>
 <script src="/race.js?v=1"></script>
-<script src="/cwlive.js?v=14"></script>
+<script src="/cwlive.js?v=15"></script>
 <script src="/wheel.js?v=3"></script>
-<script src="/crossword.js?v=23"></script>
-<script src="/wordsearch.js?v=9"></script>
+<script src="/crossword.js?v=24"></script>
+<script src="/wordsearch.js?v=10"></script>
 <script src="/debate.js?v=5"></script>
 <script>
 (function(){var r=document.getElementById('bnr');if(!r)return;var t=r.querySelector('.bnr-track'),sl=t.children,d=r.querySelectorAll('.bnr-dots button'),n=sl.length,cur=0,x=null,y=0,dx=0,drag=false,block=false,CLS=['','cw','deck'];

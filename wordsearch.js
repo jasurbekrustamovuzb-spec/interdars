@@ -119,7 +119,7 @@ function gridCanvas(ws,withKey){
   g.strokeStyle='#D5DBF5';g.lineWidth=2;
   for(var i=0;i<=n;i++){g.beginPath();g.moveTo(i*cs,0);g.lineTo(i*cs,n*cs);g.stroke();g.beginPath();g.moveTo(0,i*cs);g.lineTo(n*cs,i*cs);g.stroke()}
   g.fillStyle='#1B2340';g.textAlign='center';g.textBaseline='middle';
-  for(var r=0;r<n;r++)for(var c=0;c<n;c++){var ch=lay.g[r][c];g.font='700 '+Math.round(cs*(ch.length>1?.42:.56))+'px '+F;g.fillText(ch,c*cs+cs/2,r*cs+cs/2+2)}
+  for(var r=0;r<n;r++)for(var c=0;c<n;c++){var ch=lay.g[r][c];g.font='600 '+Math.round(cs*(ch.length>1?.42:.54))+'px '+F;g.fillText(ch,c*cs+cs/2,r*cs+cs/2+2)}
   return{cv:cv,n:n}}
 /* QR-kod: saytga havola (qrcode.js app.html da yuklanadi). Oq “jim zona” bilan — ko‘k fonda ham skanerlanadi */
 function qrPng(){
@@ -136,13 +136,13 @@ function kindLab(K){return K.m&&K.t?'test + to’g’ri / noto’g’ri':K.m?'te
 
 /* oxirgi sahifadagi reklama bloki: matn + QR */
 function promoX(hasQr){
-  var tw=hasQr?7000:PW,t=
-    para(run('Bunday topshiriqlarni o’zingiz tuzing',{bold:1,sz:19,col:GOLD,caps:1,sp:20}),{a:30})
-   +para(run('Darslarni interaktiv metodlar bilan',{bold:1,sz:30,col:'FFFFFF'})+'<w:r><w:br/></w:r>'+run('samarali o’tkazing',{bold:1,sz:30,col:'FFFFFF'}),{a:50})
-   +para(run('So’z qidiruv  ·  Krossvord  ·  Jonli viktorina  ·  AI test  ·  AI taqdimot',{sz:20,col:SOFT}),{a:110})
-   +para(link(' '+SITE+' ',{bold:1,sz:30,col:INK,shd:GOLD},'rId5'),{a:0});
-  var cells=[{w:tw,fill:VI,mar:[170,320,170,200],in:t}];
-  if(hasQr)cells.push({w:PW-tw,fill:VI,mar:[130,100,130,100],in:para('<w:r>'+rp({})+drw('rId4',4,'metodify.uz QR',900000,900000)+'</w:r>',{c:1,a:20})+para(run('Skanerlang',{bold:1,sz:17,col:SOFT}),{c:1,a:0})});
+  var tw=hasQr?7400:PW,t=
+    para(run('Bunday topshiriqlarni o’zingiz tuzing',{bold:1,sz:18,col:VI,caps:1,sp:20}),{a:30})
+   +para(run('Darslarni interaktiv metodlar bilan samarali o’tkazing',{bold:1,sz:28,col:INK}),{a:50})
+   +para(run('So’z qidiruv  ·  Krossvord  ·  Jonli viktorina  ·  AI test  ·  AI taqdimot',{sz:19,col:GR}),{a:110})
+   +para(link(' '+SITE+' ',{bold:1,sz:28,col:INK,shd:GOLD},'rId5'),{a:0});
+  var cells=[{w:tw,fill:TINT,mar:[170,300,170,200],in:t}];
+  if(hasQr)cells.push({w:PW-tw,fill:TINT,mar:[130,100,130,100],in:para('<w:r>'+rp({})+drw('rId4',4,'metodify.uz QR',900000,900000)+'</w:r>',{c:1,a:20})+para(run('Skanerlang',{bold:1,sz:17,col:GR}),{c:1,a:0})});
   return tbl(hasQr?[tw,PW-tw]:[tw],[cells])}
 
 /* atamalar ro‘yxati (3 ustun): ta’rifsiz varaqda asosiy ko‘rsatma, ta’rifli “+ ro‘yxat” da qo‘shimcha */
@@ -160,8 +160,8 @@ function docxXml(title,ws,withKey,G){
   var body=[],W=ws.words,nq=W.filter(function(w){return w.t}).length,K=kindsOf(W),defs=ws.show!=='a',bank=ws.show==='qa'||ws.show==='a';
   body.push(para(run(title,{bold:1,sz:42,col:VI}),{c:1,a:120,b:0}));
   if(withKey)body.push(para(run('Javoblar bilan  ·  o’qituvchi uchun',{sz:20,col:GR}),{c:1,a:140}));
-  if(!withKey)body.push(para(run('Ism: ______________________   Sinf: ________   Ball: ________',{sz:22}),{c:1,a:120}));
-  body.push(para('<w:r>'+rp({})+drw('rId2',1,'So’z qidiruv',G.gm.cx,G.gm.cy)+'</w:r>',{c:1,b:40,a:140}));
+  if(!withKey)body.push(para(run('Ism: ______________________      Ball: ________',{sz:22}),{c:1,a:120}));
+  body.push(para('<w:r>'+rp({})+drw('rId2',1,'So’z qidiruv',G.gm.cx,G.gm.cy)+'</w:r>',{c:1,b:260,a:140}));
   if(defs){
     body.push(para(run('Ta’riflar',{bold:1,sz:28,col:VI}),{b:140,a:100,keep:1,bdrB:LINE,bdrBs:6}));
     W.forEach(function(w,i){body.push(para(run((i+1)+'.',{bold:1,sz:23,col:VI})+'<w:r>'+rp({sz:23})+'<w:tab/></w:r>'+run(w.q,{sz:23})+run('   ('+units(w.a).length+' harf)',{sz:19,col:'8A93B4'})+(withKey?run('   →  '+w.a,{bold:1,sz:23,col:OKC}):''),{tab:520,a:80}))});
@@ -184,7 +184,7 @@ function docxXml(title,ws,withKey,G){
         if(short){var hw=Math.floor((PW-520)/2);
           body.push(tbl([hw,PW-520-hw],[[0,1].map(function(c){return{w:c?PW-520-hw:hw,va:'top',in:para(opt(t.o[c*2],c*2),{a:30})+para(opt(t.o[c*2+1],c*2+1),{a:30})}})],520))}
         else t.o.forEach(function(o,k){body.push(para(opt(o,k),{tab:900,left:900,hang:380,a:30}))})}
-      else if(withKey)body.push(para(run('Javob:  '+(t.c?'To’g’ri':'Noto’g’ri'),{sz:22,bold:1,col:OKC}),{il:520,a:30}));
+      else body.push(para(sym('☐',{sz:24,col:withKey&&t.c?OKC:VI})+run(' To’g’ri',{sz:22,bold:withKey&&t.c,col:withKey&&t.c?OKC:INK})+run('          ',{sz:22})+sym('☐',{sz:24,col:withKey&&!t.c?OKC:VI})+run(' Noto’g’ri',{sz:22,bold:withKey&&!t.c,col:withKey&&!t.c?OKC:INK})+(withKey?run('      Javob:  '+(t.c?'To’g’ri':'Noto’g’ri'),{sz:22,bold:1,col:OKC}):''),{il:520,a:30}));
       if(withKey&&t.e)body.push(para(run('Izoh: '+t.e,{sz:19,col:GR}),{il:520,a:30}));
     });}
   body.push(para('',{a:0,b:200,tiny:1}));
@@ -388,10 +388,11 @@ function open(){
     R.addEventListener('click',onClick);R.addEventListener('input',onInput);R.addEventListener('change',onChange);
     window.addEventListener('resize',function(){if(PL&&R&&!R.hidden)fit()});
     document.body.appendChild(R)}
-  R.hidden=false;R.className='';document.documentElement.style.overflow='hidden';document.documentElement.classList.add('ws-open')}
+  R.hidden=false;R.className='';document.documentElement.style.overflow='hidden';document.documentElement.classList.add('ws-open');if(window.idOv)window.idOv.open(wsBack)}
+function wsBack(){if(!R||R.hidden)return false;var b=R.querySelector('[data-a="close"],[data-a="exit"]');if(b){b.click();return !R.hidden}close();return false}
 function close(){
   if(PL&&PL.timer)clearInterval(PL.timer);if(S&&S.ai&&S.ai.tm){clearInterval(S.ai.tm);S.ai.tm=0}PL=null;AN=null;
-  if(R){R.hidden=true;R.innerHTML='';R.className=''}S=null;document.documentElement.style.overflow='';document.documentElement.classList.remove('ws-open')}
+  if(R){R.hidden=true;R.innerHTML='';R.className=''}S=null;document.documentElement.style.overflow='';document.documentElement.classList.remove('ws-open');if(window.idOv)window.idOv.close(wsBack)}
 
 /* ===== muharrir ===== */
 var IC={
@@ -413,7 +414,7 @@ var DLAB={b:'→ ↓',d:'+ diagonal',r:'+ teskari'},SLAB={q:'Ta’rifli',qa:'Ta�
 function startEdit(l,isNew){
   open();var w=l.ws||{};
   S={v:'edit',l:l,isNew:isNew,title:l.title||'',words:clone(w.words||[]),size:w.size||0,dirs:w.dirs||'d',show:w.show||'q',
-    lay:w.lay?clone(w.lay):null,chg:0,pvKey:false,ai:{topic:'',files:[],count:8,level:2,qt:'mix',busy:false,cool:0,stage:0,tm:0},pvT:0,
+    lay:w.lay?clone(w.lay):null,chg:0,pvKey:false,ai:{topic:'',files:[],count:8,level:2,qt:'none',busy:false,cool:0,stage:0,tm:0},pvT:0,
     open:-1,aiOpen:!(w.words||[]).length,setOpen:false,fresh:null,note:''};
   S.words.forEach(function(x){x.t=x.t?clone(x.t):null});
   paintEdit()}

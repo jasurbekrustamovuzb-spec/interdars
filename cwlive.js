@@ -60,8 +60,10 @@ function mount(){if(R)return;var st=document.createElement('style');st.textConte
   R=document.createElement('div');R.className='cwr';R.hidden=true;R.setAttribute('role','dialog');R.setAttribute('aria-label','Krossvord xonasi');
   R.innerHTML='<div class="cwm" id="cwm"></div><div class="cwmod" id="cwmod" hidden></div><div class="cwconn" id="cwconn" hidden>⚠️ Aloqa uzildi — qayta ulanmoqda…</div>';
   document.body.appendChild(R);M=$('#cwm');R.addEventListener('click',onClick)}
-function openOv(){mount();R.hidden=false;document.body.style.overflow='hidden'}
-function closeOv(){if(R)R.hidden=true;document.body.style.overflow=''}
+function openOv(){mount();R.hidden=false;document.body.style.overflow='hidden';if(window.idOv)window.idOv.open(clBack)}
+function closeOv(){if(R)R.hidden=true;document.body.style.overflow='';if(window.idOv)window.idOv.close(clBack)}
+function clBack(){if(!R||R.hidden)return false;var m=$('#cwmod');if(m&&!m.hidden){modalClose();return true}
+  if(H||P){askExit();return true}CH=null;R.hidden=true;document.body.style.overflow='';return false}
 function view(h){mount();M.innerHTML=h;obs(M)}
 function modal(h,k){var m=$('#cwmod');m.dataset.k=k||'';m.innerHTML='<div class="cwmb">'+h+'</div>';m.hidden=false}
 function modalClose(){var m=$('#cwmod');if(m){m.hidden=true;m.innerHTML='';m.dataset.k=''}}
