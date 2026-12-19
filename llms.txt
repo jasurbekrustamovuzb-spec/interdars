@@ -8,6 +8,7 @@ Metodify.uz is an education platform from Uzbekistan. It is NOT affiliated with 
 
 - [Jonli viktorina](https://metodify.uz/viktorina): teacher creates questions; students join from their phones with a code or QR; answers and the leaderboard update in real time. No app install.
 - [Krossvord](https://metodify.uz/krossvord): teacher enters words and clues; the crossword grid is laid out automatically; shareable by link.
+- [So'z qidiruv](https://metodify.uz/soz-qidiruv): word search — teacher enters terms and definitions; the letter grid is generated automatically; students find and strike through the hidden terms and answer a question for each term found; solo or live room; downloadable to Word with and without answers.
 - [Interaktiv metodlar](https://metodify.uz/interaktiv-metodlar): debate (munozara, teams argue for and against a statement; AI suggests debate topics and hints by level), wheel of fortune (omad barabani), team battle (jamoaviy jang), champions league (chempionlar ligasi).
 - [AI test](https://metodify.uz/ai-test): upload PDF, DOC, DOCX, PPT or PPTX (up to 3 MB; scanned PDFs need OCR); AI generates multiple-choice, short-answer and true/false questions with evidence from the source; teacher edits and runs them as a quiz. Files are parsed in the browser; only extracted text is sent to the AI.
 - [AI taqdimot](https://metodify.uz/taqdimot): enter a topic or upload a document; AI writes the slide plan and text, finds free-licence images (Pixabay, Pexels, Wikimedia Commons), draws tables and charts in code; export as PowerPoint (.pptx).
