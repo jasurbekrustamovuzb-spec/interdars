@@ -22,7 +22,7 @@ function clone(o){return JSON.parse(JSON.stringify(o))}
 function fmt(n){return String(n).replace('.',',')}
 function sc(t){return fmt(Math.round(t)/10)}
 function tfmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
-function otherActive(){return (LQ().active&&LQ().active())||(window.League&&window.League.active&&window.League.active())||(window.TeamRace&&window.TeamRace.active&&window.TeamRace.active())||(window.CwRoom&&window.CwRoom.active&&window.CwRoom.active())}
+function otherActive(){return (window.Adventure&&window.Adventure.active&&window.Adventure.active())||(LQ().active&&LQ().active())||(window.League&&window.League.active&&window.League.active())||(window.TeamRace&&window.TeamRace.active&&window.TeamRace.active())||(window.CwRoom&&window.CwRoom.active&&window.CwRoom.active())}
 function boom(n){if(window.confetti)try{confetti(innerWidth/2,innerHeight*.3,n||40)}catch(e){}}
 function countUp(el,to,dur,dec){if(!el)return;var t0=Date.now();(function st(){var k=Math.min(1,(Date.now()-t0)/dur),e=1-Math.pow(1-k,3),v=to*e;el.textContent=dec?fmt(Math.round(v)/10):String(Math.round(v));if(k<1&&document.body.contains(el))requestAnimationFrame(st)})()}
 

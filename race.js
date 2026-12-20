@@ -87,6 +87,7 @@ function host(l){
   if(!l||!l.qs){say('Savollar topilmadi');return false}
   if(!window.sb||!window.sb.channel){say('Jonli rejim uchun internet kerak');return false}
   if(H||P){openOv();return true}
+  if(window.Adventure&&window.Adventure.active&&window.Adventure.active()){window.Adventure.open();return true}
   if(LQ().active&&LQ().active()){LQ().open&&LQ().open();return true}
   if(window.League&&window.League.active&&window.League.active()){window.League.open();return true}
   var src=l.qs.filter(usable).map(function(x){return{q:x.q,a:x.a.slice(),c:x.c}});

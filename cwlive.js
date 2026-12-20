@@ -26,7 +26,7 @@ function obs(r){if(LQ().observe&&r)LQ().observe(r)}
 function pinFmt(p){return p.slice(0,3)+' '+p.slice(3)}
 function tm(i){return TMS[((i%TMS.length)+TMS.length)%TMS.length]}
 function clone(o){return JSON.parse(JSON.stringify(o))}
-function otherActive(){return (LQ().active&&LQ().active())||(window.League&&window.League.active&&window.League.active())||(window.TeamRace&&window.TeamRace.active&&window.TeamRace.active())||(window.WsRoom&&window.WsRoom.active&&window.WsRoom.active())}
+function otherActive(){return (window.Adventure&&window.Adventure.active&&window.Adventure.active())||(LQ().active&&LQ().active())||(window.League&&window.League.active&&window.League.active())||(window.TeamRace&&window.TeamRace.active&&window.TeamRace.active())||(window.WsRoom&&window.WsRoom.active&&window.WsRoom.active())}
 
 /* ===== sof mantiq (sinash uchun _t orqali ochiq) ===== */
 function minTeams(n,want){return Math.max(2,Math.min(+want||2,5,n))}
