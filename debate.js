@@ -160,8 +160,8 @@ function flush(){if(S&&S.pend){S.pend=0;var a=App();if(a.saveLesson)a.saveLesson
 /* ===== AI sozlamalari ===== */
 function oo(){return S.o||(S.o={q:'',web:0,n:6,lv:2,file:null,rd:0})}
 function aiPanel(){
-  var o=oo(),h='<section class="db-ap" aria-label="AI tavsiyalari"><p class="db-apt"><b>✨ AI yordamchi</b><small>Hammasi ixtiyoriy. Hech narsa tanlamasangiz, AI o‘zi mavzu topadi.</small></p>'
-  +'<label class="db-fl"><small>Soha yoki mavzu</small><input id="db-aq" class="db-inp" maxlength="120" placeholder="Munozara qaysi soha haqida bo‘lsin?" value="'+esc(o.q)+'"></label>';
+  var o=oo(),h='<section class="db-ap" aria-label="AI tavsiyalari"><p class="db-apt"><b>✨ AI yordamchi</b><small>Soha yozsangiz, barcha mavzular aynan shu haqida bo‘ladi. Yozmasangiz, munozara nomidan foydalaniladi.</small></p>'
+  +'<label class="db-fl"><small>Soha yoki mavzu</small><input id="db-aq" class="db-inp" maxlength="120" placeholder="Masalan: Sun’iy intellekt, Amir Temur, Fotosintez" value="'+esc(o.q)+'"></label>';
   if(window.XT){
     h+='<div class="db-fr">'+(o.file?'<span class="db-fn">📄 '+esc(o.file.name)+'</span><button class="db-sec" data-a="fx">Olib tashlash</button>'
       :'<button class="db-sec" data-a="pick"'+(o.rd?' disabled':'')+'>'+(o.rd?'O‘qilmoqda…':'📄 Darslik yuklash')+'</button><small>PDF, Word, PowerPoint · 3 MB gacha</small>')+'</div>'
@@ -253,10 +253,12 @@ function goDuel(k){var n=S.d.duels.length;if(k<0||k>=n)return;S.cur=k;S.sp='';st
 function token(){
   var sb=window.sb;if(!sb||!sb.auth)return Promise.reject(new Error('Hisobingizga qayta kiring.'));
   return sb.auth.getSession().then(function(r){var t=r&&r.data&&r.data.session&&r.data.session.access_token;if(!t)throw new Error('Hisobingizga qayta kiring.');return t})}
+/* munozara nomi (agar standart bo‘lmasa) — AI uchun mavzu ishorasi: soha yozilmasa shundan foydalaniladi */
+function aiTitle(){var t=(S.title||'').trim();if(!t||t===defTitle())return '';return t}
 function doAI(){
   sync();var o=oo();S.busy=1;S.msg='';render();
   var ex=S.d.topics.map(function(x){return x.t.trim()}).filter(Boolean).slice(0,30);
-  token().then(function(tk){return fetch('/api/generate-debate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({count:o.n,level:o.lv,topic:o.q.trim(),web:!!o.web,text:o.file?o.file.text:'',exclude:ex})})})
+  token().then(function(tk){return fetch('/api/generate-debate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({count:o.n,level:o.lv,topic:o.q.trim(),title:aiTitle(),web:!!o.web,text:o.file?o.file.text:'',exclude:ex})})})
   .then(function(r){if(r.status===404)throw new Error('soon');return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error)||'err');return j})})
   .then(function(j){if(!S)return;var a=(j.topics||[]).filter(function(x){return x&&typeof x.t==='string'&&x.t.trim()}).slice(0,10);
     S.d.topics=S.d.topics.filter(function(x){return x.t.trim()});
