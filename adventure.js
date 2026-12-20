@@ -94,7 +94,7 @@ function mount(){if(R)return;var st=document.createElement('style');st.textConte
   var t1=$('.adtr1',R),t2=$('.adtr2',R);t1.style.backgroundImage=treeBg('#0A3B22',420,250,[[40,.8],[130,1.25],[225,.9],[320,1.1],[395,.7]]);t2.style.backgroundImage=treeBg('#05180E',560,300,[[60,1.3],[190,.95],[310,1.5],[440,1.05],[520,.8]]);
   document.body.appendChild(R);M=$('#adm');R.addEventListener('click',onClick);window.addEventListener('resize',sizeMap)}
 function openOv(){mount();R.hidden=false;document.body.style.overflow='hidden';guardOn()}
-function closeOv(){if(R)R.hidden=true;document.body.style.overflow='';guardOff()}
+function closeOv(){if(R){R.hidden=true;R.classList.remove('cupmode')}document.body.style.overflow='';guardOff()}
 function view(h,cls){M.className='adm '+(cls||'');M.innerHTML=h;obs(M)}
 function modal(h,k){var m=$('#admod');m.dataset.k=k||'';m.innerHTML='<div class="admb">'+h+'</div>';m.hidden=false}
 function modalClose(){var m=$('#admod');if(m){m.hidden=true;m.innerHTML='';m.dataset.k=''}}
@@ -324,7 +324,7 @@ function pSnap(m){var first=!P.got,prev=P.S;P.got=true;conn(false);if(m.you)P.i=
   P.S=m;lsSet(LSP,{pin:P.pin,pid:P.pid,n:P.n,a:P.a,ts:Date.now()});
   if(first||!prev||prev.ph!==m.ph){pRender();return}
   if(m.ph==='lobby')pLobbyUpdate();else if(m.ph==='play')pStrip()}
-function pRender(){var S=P.S;if(!S)return;pClear();
+function pRender(){var S=P.S;if(!S)return;pClear();R.classList.remove('cupmode');
   if(S.ph==='lobby')view(topbar('<b class="adchip">Kutish xonasi</b>')+'<div class="adc lobby"><div class="adcd"><div class="adme">'+av(P.a,84,P.n)+'<b>'+esc(P.n)+'</b></div><h2>Siz o‘rmon darvozasidasiz!</h2><p>Tashkilotchi boshlaganda hamma bitta joydan yo‘lga chiqadi.</p><div class="adrules sm"><span>🥤 Stakan ostidagi savolni toping: <b>+3 qadam</b></span><span>🌱 Boshqa holatda ham: <b>+1 qadam</b></span></div><div class="adcnt"><b id="adcnt">'+S.ros.length+'</b> ishtirokchi</div></div></div>','pl');
   else if(S.ph==='count'){view(topbar('<b class="adchip">Tayyor bo‘ling</b>')+'<div class="adc"><div class="adcount"><div class="adnum" id="adnum">3</div><h2 class="adh">Diqqat bilan bo‘ling!</h2><p class="admut c">Stakanlar tez aralashadi — ko‘zingizni uzmang 👀</p></div></div>','pl');
     ['3','2','1','Marsh!'].forEach(function(t,k){pT(k*(COUNTMS-600)/3,function(){var n=$('#adnum');if(n){n.textContent=t;n.classList.remove('pulse');void n.offsetWidth;n.classList.add('pulse');n.classList.toggle('go',k===3)}})})}
@@ -345,7 +345,7 @@ function placeHead(e){var T=TY[e.ty],h={c:'Savol qaysi stakan ostida yashiringan
   return '<div class="adplace"><i>'+T.e+'</i><div><b>'+T.n+'</b><small>'+h+'</small></div></div>'}
 function tbar(sec){return '<div class="adtm"><i style="animation-duration:'+sec+'s"></i></div>'}
 function encShow(e){pClear();P.cur={e:e,sub:0,rd:0,hold:0};P.kmax=e.k;P.wait=null;P.nextE=null;clearInterval(P.wt);pStrip();
-  var b=$('#adbody');if(!b)return;b.className='adbody t'+e.ty;
+  var b=$('#adbody');if(!b)return;b.className='adbody t'+e.ty;R.classList.toggle('cupmode',e.ty==='c');
   var f={c:showCup,f:showFruit,t:showTf,p:showPair,w:showWord}[e.ty];if(f)f(e,b)}
 function submit(pl){var c=P&&P.cur;if(!c||c.sub)return;c.sub=1;clearTimeout(c.tt);
   c.msg=Object.assign({t:'ans',p:P.pid,k:c.e.k},pl);P.wait={n:0};send(c.msg);
@@ -358,7 +358,9 @@ function qBind(lim,cb){P.cur.qcb=function(j){if(P.cur.sub)return;if(j>=0){var bs
   P.cur.tt=setTimeout(function(){if(P&&P.cur&&!P.cur.sub)P.cur.qcb(-1)},lim*1000)}
 
 /* --- 1) STAKAN --- */
-function cupsHTML(n,s){var h='';for(var i=0;i<n;i++)h+='<div class="adcw" data-c="'+i+'" style="--s:'+i+'"><i class="advit">'+(i===s?'📜':'')+'</i><button class="adcup" data-act="cup" data-v="'+i+'" aria-label="Stakan '+(i+1)+'" tabindex="-1"><b></b></button></div>';return h}
+var CUPC=[['#FF6B6B','#C4283C'],['#4FA3FF','#1C5BCB'],['#FFD43B','#DB9500'],['#3DDC97','#16996A']];
+function cupSVG(i){var c=CUPC[i%4],g='adg'+i;return '<svg class="adcsv" viewBox="0 0 100 124" aria-hidden="true"><defs><linearGradient id="'+g+'" x1="0" x2="1"><stop offset="0" stop-color="'+c[1]+'"/><stop offset=".32" stop-color="'+c[0]+'"/><stop offset=".62" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs><path d="M20 20Q50 8 80 20L94 108Q50 124 6 108Z" fill="url(#'+g+')"/><path d="M12 66Q50 80 88 66L91 86Q50 100 9 86Z" fill="#fff" fill-opacity=".9"/><ellipse cx="50" cy="19" rx="30" ry="9" fill="'+c[0]+'"/><ellipse cx="50" cy="18" rx="30" ry="8.5" fill="#fff" fill-opacity=".3"/><path d="M27 34Q24 62 30 96" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" fill="none"/></svg>'}
+function cupsHTML(n,s){var h='';for(var i=0;i<n;i++)h+='<div class="adcw" data-c="'+i+'" style="--s:'+i+'"><i class="advit">'+(i===s?'?':'')+'</i><button class="adcup" data-act="cup" data-v="'+i+'" aria-label="Stakan '+(i+1)+'" tabindex="-1">'+cupSVG(i)+'</button></div>';return h}
 function cupEl(i){return $('#adcups .adcw[data-c="'+i+'"]')}
 function showCup(e,b){var c=P.cur,n=e.n;c.slot=[];for(var i=0;i<n;i++)c.slot.push(i);c.fin=trackPos(e.s,e.sw);c.stage='show';
   b.innerHTML=placeHead(e)+'<div class="adscene" id="adscene"><div class="adhint" id="adh">👀 Diqqat bilan qara! Savol qaysi stakan ostida?</div><div class="adcups" id="adcups" style="--n:'+n+';--ms:'+e.ms+'ms">'+cupsHTML(n,e.s)+'</div><div class="adlog"></div></div><div id="adpk"></div>';
@@ -536,14 +538,14 @@ var CSS=[
 '.adwait{text-align:center;font-size:14px;opacity:.9;padding:6px}.adlost{background:rgba(224,72,63,.25);border-radius:12px;padding:8px 10px;font-size:13px}',
 /* stakan */
 '.adscene{position:relative;max-width:460px;margin:0 auto;width:100%;padding:4px 4px 0}.adscene.adq-in{animation:adpop .4s}.adhint{text-align:center;font:800 17px/1.2 "Baloo 2";min-height:50px;display:grid;place-items:center;padding:4px 8px}',
-'.adcups{position:relative;height:196px;margin-top:6px}.adcw{position:absolute;bottom:0;left:0;width:calc(100%/var(--n,3));height:170px;display:flex;align-items:flex-end;justify-content:center;transform:translateX(calc(var(--s,0)*100%));transition:transform var(--ms,520ms) cubic-bezier(.45,.05,.3,1)}',
+'.adcups{position:relative;height:196px;margin-top:40px}.adcw{position:absolute;bottom:0;left:0;width:calc(100%/var(--n,3));height:170px;display:flex;align-items:flex-end;justify-content:center;transform:translateX(calc(var(--s,0)*100%));transition:transform var(--ms,520ms) cubic-bezier(.45,.05,.3,1)}',
 '.adcw::after{content:"";position:absolute;bottom:-5px;left:10%;right:10%;height:16px;background:radial-gradient(ellipse at center,rgba(0,0,0,.5),transparent 70%);z-index:0}',
-'.adcup{position:relative;z-index:2;display:block;width:min(86%,102px);height:118px;padding:0;background:linear-gradient(90deg,#7A4520,#B87733 22%,#E6AE63 46%,#C98A41 66%,#7A4520);clip-path:polygon(15% 0,85% 0,100% 100%,0 100%);transition:transform .5s cubic-bezier(.3,1.25,.5,1);cursor:default;outline:none}',
-'.adcup b{position:absolute;left:0;right:0;top:48%;height:17px;background:repeating-linear-gradient(90deg,#2C8A49 0 11px,#52BE72 11px 22px);opacity:.95}.adcup::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:rgba(255,255,255,.22)}',
-'.advit{position:absolute;z-index:1;left:50%;bottom:8px;transform:translateX(-50%);font-style:normal;font-size:46px;line-height:1;filter:drop-shadow(0 0 10px #FFE27A)}',
-'.adcw.up .adcup{transform:translateY(-96%)}.adcw.glow .advit{animation:adglow .9s ease-in-out infinite alternate}.adcw.hf .adcup{animation:adhf var(--ms,520ms) ease-in-out}.adcw.hb .adcup{animation:adhb var(--ms,520ms) ease-in-out}.adcw.hf{z-index:3}',
+'.adcup{position:relative;z-index:2;display:block;width:min(86%,104px);padding:0;transition:transform .5s cubic-bezier(.3,1.25,.5,1);cursor:default;outline:none}.adcsv{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 6px rgba(0,0,0,.35))}',
+'.adcw .advit{visibility:hidden;transition:visibility 0s .5s}.adcw.up .advit{visibility:visible;transition:none}',
+'.advit{position:absolute;z-index:1;left:50%;bottom:10px;transform:translateX(-50%);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 28px/1 "Baloo 2",Nunito,sans-serif;font-style:normal;color:#7A4A00;background:radial-gradient(circle at 35% 30%,#FFF6B0,#FFC93D 55%,#F29A12);box-shadow:0 0 18px 6px rgba(255,214,90,.7)}',
+'.adcw.up .adcup{transform:translateY(-74%)}.adcw.glow .advit{animation:adglow .9s ease-in-out infinite alternate}.adcw.hf .adcup{animation:adhf var(--ms,520ms) ease-in-out}.adcw.hb .adcup{animation:adhb var(--ms,520ms) ease-in-out}.adcw.hf{z-index:3}',
 '.adcups.pick .adcup{cursor:pointer;animation:adbob 1.1s ease-in-out infinite}.adcups.pick .adcw:nth-child(2) .adcup{animation-delay:-.35s}.adcups.pick .adcw:nth-child(3) .adcup{animation-delay:-.7s}.adcups.pick .adcw:nth-child(4) .adcup{animation-delay:-.2s}.adcups.pick .adcup:hover{filter:brightness(1.12)}',
-'.adlog{height:30px;margin:-14px 0 0;border-radius:16px;position:relative;background:linear-gradient(#8E5C2D,#5C3A1B);box-shadow:0 8px 0 #3A2411,inset 0 3px 0 rgba(255,255,255,.2)}.adlog::before{content:"";position:absolute;left:6%;right:6%;top:-6px;height:12px;border-radius:99px;background:repeating-linear-gradient(90deg,#3E9A4A 0 16px,#58B863 16px 30px);opacity:.9}',
+'.adlog{height:26px;margin:-10px 6px 0;border-radius:99px;background:linear-gradient(#7B66E8,#4B3CB0);box-shadow:0 8px 0 #2C2282,inset 0 3px 0 rgba(255,255,255,.3)}',
 /* meva terish */
 '.adorch{position:relative;height:min(46vh,360px);min-height:290px;width:100%;border-radius:22px;overflow:hidden;background:linear-gradient(#78C6EE 0,#C9EEFF 60%,#9AD36B 100%);box-shadow:0 6px 0 rgba(0,0,0,.28)}.adtree{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-style:normal;font-size:96px;line-height:1;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.15))}',
 '.adfr{position:absolute;width:47%;top:-30%;display:flex;align-items:center;gap:8px;text-align:left;padding:9px 11px;border-radius:16px;background:#fff;color:#3B2A12;font:800 15px/1.15 Nunito,sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.2);border:2px solid #E8CBA0;animation:adfall linear both;z-index:2}.adfr.l0{left:2%}.adfr.l1{right:2%}.adfr i{font-style:normal;font-size:28px;flex:0 0 auto}.adfr span{min-width:0;overflow-wrap:anywhere}',
@@ -567,10 +569,12 @@ var CSS=[
 '.adcf{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none}.adm.win .adcf{display:block}.adcf i{position:absolute;top:-30px;font-style:normal;font-size:30px;animation:adfall2 4.2s linear infinite}',
 /* modal */
 '.admod{position:absolute;inset:0;z-index:20;background:rgba(2,16,9,.62);display:grid;place-items:center;padding:20px}.admod[hidden]{display:none}.admb{background:#12351F;border:2px solid rgba(255,214,120,.3);border-radius:22px;padding:22px;max-width:370px;width:100%;display:grid;gap:12px;text-align:center}.admb h3{font:800 22px "Baloo 2"}.admb p{opacity:.85;font-size:14px}.adconn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;background:#E0A100;color:#2B1F00;padding:8px 14px;border-radius:12px;font-size:13px}.adconn[hidden]{display:none}',
+'.adx.cupmode{background:radial-gradient(90% 60% at 50% 38%,#6D5BE0 0,#3B2FA0 55%,#241A6B 100%)}.adx.cupmode .adfx{opacity:0}.adx.cupmode .adt,.adx.cupmode .adprog{background:rgba(28,18,92,.72)}.adx.cupmode .adplace{background:rgba(255,255,255,.12)}',
+'.adq{color:#23245A;background:#fff;border:0;border-radius:20px;box-shadow:0 8px 0 rgba(20,10,70,.28)}.adtfs{color:#23245A;background:#fff;border:0;box-shadow:0 8px 0 rgba(0,0,0,.25)}.adtfa{background:#EEF0FF}.adtfa em{color:#5B34D6}',
 /* animatsiyalar */
 '@keyframes adpop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}@keyframes adrot{to{transform:rotate(1turn)}}@keyframes adtm{to{transform:scaleX(0)}}@keyframes adfog{to{transform:translateX(9%)}}@keyframes adfly{0%,100%{transform:translate(0,0);opacity:.2}25%{transform:translate(22px,-26px);opacity:1}50%{transform:translate(-14px,-48px);opacity:.35}75%{transform:translate(18px,-20px);opacity:1}}',
 '@keyframes adnum{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}@keyframes adhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-26%) scale(1.1)}}@keyframes adpulse{50%{transform:scale(1.16);opacity:.25}}',
-'@keyframes adhf{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-26px) scale(1.09)}}@keyframes adhb{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(12px) scale(.93)}}@keyframes adbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes adglow{to{transform:translateX(-50%) scale(1.18);filter:drop-shadow(0 0 18px #FFE27A)}}',
+'@keyframes adhf{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.1)}}@keyframes adhb{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(12px) scale(.93)}}@keyframes adbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes adglow{to{transform:translateX(-50%) scale(1.18);filter:drop-shadow(0 0 18px #FFE27A)}}',
 '@keyframes adfall{0%{top:-30%}100%{top:76%}}@keyframes adtl{30%{transform:rotate(-16deg)}70%{transform:rotate(8deg)}}@keyframes adtr{30%{transform:rotate(16deg)}70%{transform:rotate(-8deg)}}@keyframes adslide{from{transform:translateX(26px);opacity:0}to{transform:none;opacity:1}}@keyframes adstep{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}@keyframes adfall2{to{transform:translateY(110vh) rotate(360deg)}}',
 '@media(prefers-reduced-motion:reduce){.adfx *,.adnum,.adtk .adtkb,.adstp span,.adscale,.adcups.pick .adcup,.adcw.glow .advit{animation:none!important}.adtk{transition-duration:.01s}}'
 ].join('');
