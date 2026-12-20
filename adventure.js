@@ -119,6 +119,7 @@ function qr(text){var b=$('#adqr');if(!b)return;
 function host(l){
   if(!l||!l.qs){say('Savollar topilmadi');return false}
   if(!window.sb||!window.sb.channel){say('Jonli rejim uchun internet kerak');return false}
+  if(P&&!P.got){clearInterval(P.hl);P=null;netClose();lsDel(LSP);closeOv()}  /* eski, hech qachon ulanmagan o‘yinchi sessiyasi yangi xonaga halaqit bermasin */
   if(H||P){openOv();return true}
   if(LQ().active&&LQ().active()){LQ().open&&LQ().open();return true}
   var other=['League','TeamRace','CwRoom','WsRoom'];for(var i=0;i<other.length;i++){var o=window[other[i]];if(o&&o.active&&o.active()){o.open&&o.open();return true}}
@@ -215,7 +216,7 @@ function seg(k,vals){var s=H.set;return '<div class="seg">'+vals.map(function(v)
 function hLobby(){
   view(topbar('<b class="adchip">Kutish xonasi</b>')+'<div class="adc lobby"><div class="adjoin"><div class="adpin"><small>Qo‘shilish ID</small><b>'+pinFmt(H.pin)+'</b><button class="adb ghost sm" data-act="share">🔗 Havola</button></div><div id="adqr" class="adqr"></div></div>'+
     '<h2 class="adh">'+esc(H.title)+'</h2>'+
-    '<div class="adrules"><span>🥤 Stakan ostidagi savolni toping — topib to‘g‘ri javob bersangiz <b>+3 qadam</b></span><span>😕 Xato yoki topolmasangiz <b>+1 qadam</b></span><span>🏁 Hamma bitta joydan boshlaydi, kim oldin yetadi — g‘olib</span></div>'+
+    '<div class="adrules"><span>🥤 Stakan ostidagi savolni toping — topib to‘g‘ri javob bersangiz <b>+3 qadam</b></span><span>🌱 Har bir urinish yo‘lni davom ettiradi: boshqa holatda <b>+1 qadam</b></span><span>🏁 Hamma bitta joydan boshlaydi, kim oldin yetadi — g‘olib</span></div>'+
     '<div class="adset"><label>Yo‘l uzunligi</label>'+seg('goal',GOALS.map(function(g){return[g,g+' qadam']}))+
     '<label>O‘yin qachon tugaydi</label>'+seg('fin',FINS.map(function(f){return[f,finLabel(f)]}))+
     '<label>Stakanlar tezligi</label>'+seg('lv',[['e','Sekin'],['m','O‘rta'],['h','Tez']])+
@@ -324,7 +325,7 @@ function pSnap(m){var first=!P.got,prev=P.S;P.got=true;conn(false);if(m.you)P.i=
   if(first||!prev||prev.ph!==m.ph){pRender();return}
   if(m.ph==='lobby')pLobbyUpdate();else if(m.ph==='play')pStrip()}
 function pRender(){var S=P.S;if(!S)return;pClear();
-  if(S.ph==='lobby')view(topbar('<b class="adchip">Kutish xonasi</b>')+'<div class="adc lobby"><div class="adcd"><div class="adme">'+av(P.a,84,P.n)+'<b>'+esc(P.n)+'</b></div><h2>Siz o‘rmon darvozasidasiz!</h2><p>Tashkilotchi boshlaganda hamma bitta joydan yo‘lga chiqadi.</p><div class="adrules sm"><span>🥤 Stakan ostidagi savolni toping: <b>+3 qadam</b></span><span>😕 Xato yoki topolmasangiz: <b>+1 qadam</b></span></div><div class="adcnt"><b id="adcnt">'+S.ros.length+'</b> ishtirokchi</div></div></div>','pl');
+  if(S.ph==='lobby')view(topbar('<b class="adchip">Kutish xonasi</b>')+'<div class="adc lobby"><div class="adcd"><div class="adme">'+av(P.a,84,P.n)+'<b>'+esc(P.n)+'</b></div><h2>Siz o‘rmon darvozasidasiz!</h2><p>Tashkilotchi boshlaganda hamma bitta joydan yo‘lga chiqadi.</p><div class="adrules sm"><span>🥤 Stakan ostidagi savolni toping: <b>+3 qadam</b></span><span>🌱 Boshqa holatda ham: <b>+1 qadam</b></span></div><div class="adcnt"><b id="adcnt">'+S.ros.length+'</b> ishtirokchi</div></div></div>','pl');
   else if(S.ph==='count'){view(topbar('<b class="adchip">Tayyor bo‘ling</b>')+'<div class="adc"><div class="adcount"><div class="adnum" id="adnum">3</div><h2 class="adh">Diqqat bilan bo‘ling!</h2><p class="admut c">Stakanlar tez aralashadi — ko‘zingizni uzmang 👀</p></div></div>','pl');
     ['3','2','1','Marsh!'].forEach(function(t,k){pT(k*(COUNTMS-600)/3,function(){var n=$('#adnum');if(n){n.textContent=t;n.classList.remove('pulse');void n.offsetWidth;n.classList.add('pulse');n.classList.toggle('go',k===3)}})})}
   else if(S.ph==='play'){view(topbar()+'<div class="adprog" id="adprog"></div><div class="adbody" id="adbody"></div>','pl play');pStrip();
@@ -381,7 +382,7 @@ function pickCup(ci){var c=P.cur;if(!c||c.stage!=='pick')return;var e=c.e;c.stag
     c.hold=Date.now()+1000;
     pT(1100,function(){var sc=$('#adscene');if(!sc)return;sc.classList.add('adq-in');
       sc.innerHTML=qHTML(e.q,e.o,e.lim);qBind(e.lim,function(j){submit({s:slot,o:j})})})}
-  else{if(h)h.textContent=ci>=0?'😕 Bu yerda yo‘q…':'⏰ Vaqt tugadi — stakanni tanlamading';
+  else{if(h)h.textContent=ci>=0?'🔍 Bu yerda yo‘q, lekin davom etamiz!':'⏰ Vaqt tugadi — keyingisida albatta topasiz!';
     c.hold=Date.now()+2300;submit({s:slot,o:-1});
     pT(900,function(){var k;c.slot.forEach(function(s,i){if(s===c.fin)k=i});var w=cupEl(k);if(w){w.classList.add('up','glow')}})}}
 
@@ -440,11 +441,11 @@ function wdSubmit(){var c=P.cur;if(!c||c.sub)return;var g=$('#adwgo');if(g)g.dis
 /* --- natija --- */
 function wordFmt(e,arr){var out=[],p=0;e.lay.forEach(function(len){out.push(arr.slice(p,p+len).join(''));p+=len});return out.join(' ')}
 function resInfo(m,e,c){var ok=!!m.ok,t,s;
-  if(e.ty==='c'){if(!m.fd){t='Stakanni topa olmading';s='Savol boshqa stakan ostida edi'}else if(ok){t='Zo‘r! Stakanni ham, javobni ham topding';s='To‘g‘ri javob: '+e.o[m.c]}else{t='Savolni topding, lekin javob xato';s='To‘g‘ri javob: '+e.o[m.c]}}
-  else if(e.ty==='f'){t=ok?'Mevani to‘g‘ri uzding!':(c.sel>=0?'Bu meva chirigan ekan':'Mevalar yerga tushib ketdi');s='To‘g‘ri javob: '+e.o[m.c]}
-  else if(e.ty==='t'){t=ok?'Tarozi muvozanatda!':'Tarozi og‘ib ketdi';s=m.sc+' / '+e.st.length+' ta tasdiq to‘g‘ri baholandi'}
-  else if(e.ty==='p'){t=ok?'Ko‘prik tayyor!':'Ko‘prik chayqalib ketdi';s=m.sc+' / '+e.ql.length+' juftlik to‘g‘ri'}
-  else{var aw=Array.isArray(m.aw)?wordFmt(e,m.aw):'';t=ok?'So‘zni topding!':'So‘z topilmadi';s='To‘g‘ri so‘z: '+aw}
+  if(e.ty==='c'){if(!m.fd){t='Bu safar savol boshqa stakan ostida ekan';s='Keyingisida albatta topasiz!'}else if(ok){t='Zo‘r! Stakanni ham, javobni ham topding';s='To‘g‘ri javob: '+e.o[m.c]}else{t='Stakanni topding!';s='To‘g‘ri javob: '+e.o[m.c]}}
+  else if(e.ty==='f'){t=ok?'Mevani to‘g‘ri uzding!':(c.sel>=0?'Bu safar boshqa meva ekan':'Mevalar tushib bo‘ldi');s='To‘g‘ri javob: '+e.o[m.c]}
+  else if(e.ty==='t'){t=ok?'Tarozi muvozanatda!':'Tarozi biroz og‘di';s=m.sc+' / '+e.st.length+' ta tasdiq to‘g‘ri baholandi'}
+  else if(e.ty==='p'){t=ok?'Ko‘prik tayyor!':'Ko‘prik deyarli tayyor';s=m.sc+' / '+e.ql.length+' juftlik to‘g‘ri'}
+  else{var aw=Array.isArray(m.aw)?wordFmt(e,m.aw):'';t=ok?'So‘zni topding!':'Bu safar so‘z chiqmadi';s='To‘g‘ri so‘z: '+aw}
   return{t:t,s:s}}
 function pRes(m){if(!P||!P.cur||P.cur.e.k!==m.k||P.cur.rd)return;var c=P.cur;c.rd=1;P.wait=null;clearInterval(P.wt);clearTimeout(c.tt);
   P.step=m.p;if(m.fn)P.fin=m.fn;P.nextE=m.ne||null;if(m.ne)P.kmax=Math.max(P.kmax,m.ne.k);
@@ -452,7 +453,7 @@ function pRes(m){if(!P||!P.cur||P.cur.e.k!==m.k||P.cur.rd)return;var c=P.cur;c.r
 function showRes(m){var b=$('#adbody');if(!b||!P)return;var c=P.cur,e=c.e,ok=!!m.ok,info=resInfo(m,e,c);
   try{if(navigator.vibrate)navigator.vibrate(ok?40:[60,40,60])}catch(x){}
   b.className='adbody res';
-  b.innerHTML='<div class="adres '+(ok?'ok':'bad')+'"><div class="adre">'+(m.fn?'🏁':ok?'🎉':'😕')+'</div><h2>+'+m.d+' qadam</h2><p class="t">'+esc(info.t)+'</p><p class="s">'+esc(info.s)+'</p><div class="adstp">'+(function(){var h='';for(var i=0;i<m.d;i++)h+='<span style="animation-delay:'+(i*.18)+'s">👣</span>';return h})()+'</div></div>';
+  b.innerHTML='<div class="adres '+(ok?'ok':'bad')+'"><div class="adre">'+(m.fn?'🏁':ok?'🎉':'🌱')+'</div><h2>+'+m.d+' qadam</h2><p class="t">'+esc(info.t)+'</p><p class="s">'+esc(info.s)+'</p><div class="adstp">'+(function(){var h='';for(var i=0;i<m.d;i++)h+='<span style="animation-delay:'+(i*.18)+'s">👣</span>';return h})()+'</div></div>';
   pStrip();
   pT(RESMS,function(){if(P.fin){pWaitFin();return}if(P.nextE){var ne=P.nextE;P.nextE=null;encShow(ne);return}
     var bb=$('#adbody');if(bb)bb.innerHTML='<div class="adcd"><div class="adspin"></div><p>Keyingi joy tayyorlanmoqda…</p></div>';pHello();pT(2500,pHello)})}
@@ -487,7 +488,7 @@ function onClick(e){var m=$('#admod');if(e.target===m){modalClose();return}
 /* ===== ochiq API ===== */
 window.Adventure={host:host,join:function(s){setTimeout(function(){join(s)},0)},active:function(){return !!(H||P)},open:function(){if(H||P)openOv()},
   _t:{usable:usable,opts4:opts4,toks:toks,mkCells:mkCells,mkSwaps:mkSwaps,trackPos:trackPos,feat:feat,standings:standings,needN:needN,myRank:myRank,layout:layout,pathD:pathD}};
-function boot(){var other=['LiveQuiz','League','TeamRace','CwRoom','WsRoom'];for(var i=0;i<other.length;i++){var o=window[other[i]];if(o&&o.active&&o.active())return}
+function boot(){if(H||P)return;var other=['LiveQuiz','League','TeamRace','CwRoom','WsRoom'];for(var i=0;i<other.length;i++){var o=window[other[i]];if(o&&o.active&&o.active())return}
   var h=ls(LSH),p=ls(LSP);
   if(h&&h.pin&&h.ph!=='fin'&&Date.now()-h.ts<STALE){H=h;hBoot();return}else if(h)lsDel(LSH);
   if(p&&p.pin&&Date.now()-p.ts<STALE){pResume(p);return}else if(p)lsDel(LSP)}
