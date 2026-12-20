@@ -1,5 +1,5 @@
 /* Metodify — Munozara mavzulari uchun AI tavsiyalari.
-   POST /api/generate-debate  { count?, level?(1-3), topic?, text?(darslik matni), web?(internetdan izlash), exclude?: string[] }
+   POST /api/generate-debate  { count?, level?(1-3), topic?, title?(munozara nomi), text?(darslik matni), web?(internetdan izlash), exclude?: string[] }
    Header: Authorization: Bearer <Supabase access token>
    Javob: { topics: [{ t: "mavzu", h: ["maslahat", ...] }] }
    Kerakli muhit o'zgaruvchilari: SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_API_KEY
@@ -67,18 +67,25 @@ module.exports = async function handler(req, res) {
   const topic = clean(body.topic, 120);
   const text = clean(body.text, 60000);
   const web = body.web === true;
-  const level = { 1: 'oson (5–7-sinf o‘quvchilari uchun, kundalik hayotga yaqin)', 2: 'o‘rtacha (8–9-sinf)', 3: 'murakkab (10–11-sinf va talabalar, chuqur mulohaza talab qiladi)' }[parseInt(body.level, 10)] || 'o‘rtacha (8–9-sinf)';
+  const title = clean(body.title, 120);
+  // Asosiy mavzu: foydalanuvchi yozgan soha, bo‘lmasa munozara nomi
+  const subject = topic || title;
+  const level = { 1: 'oson (sodda tilda, hamma tushunadigan, kundalik hayotga yaqin)', 2: 'o‘rtacha (ikki tomonning ham jiddiy dalillari bor)', 3: 'murakkab (chuqur tahlil, axloqiy yoki ilmiy bahs talab qiladi)' }[parseInt(body.level, 10)] || 'o‘rtacha (ikki tomonning ham jiddiy dalillari bor)';
 
   function buildPrompt(useWeb) {
-    return 'Sen maktab o‘quvchilari va o‘qituvchilari uchun munozara (debat) mavzularini tuzadigan yordamchisan.\n' +
+    return 'Sen munozara (debat) mavzularini tuzadigan yordamchisan. Mavzular o‘quvchilar, talabalar va kattalar uchun ham mos bo‘lishi mumkin.\n' +
       'O‘zbek tilida (lotin yozuvi) roppa-rosa ' + count + ' ta munozara mavzusi yoz.\n' +
       'Qoidalar:\n' +
-      '- Har bir mavzu bitta to‘liq tasdiq gap bo‘lsin, jamoalar uni qo‘llab ham, inkor qilib ham bahslasha olsin.\n' +
-      '- Mavzu qisqa (12 so‘zgacha), aniq va o‘quvchilarga tushunarli bo‘lsin.\n' +
+      (subject
+        ? '- ASOSIY SHART: barcha ' + count + ' ta mavzu aynan «' + subject + '» haqida bo‘lsin. «' + subject + '»ning o‘zidagi tushunchalar, voqealar, shaxslar, texnologiyalar, jarayonlar yoki muammolar ustida ikki tomonlama bahs ochilsin. Mavzulardan birortasi umumiy ta’lim, maktab, dars, uy vazifasi, o‘qituvchi, baho yoki o‘qish haqida bo‘lmasin (faqat «' + subject + '»ning o‘zi shu narsalar haqida bo‘lsa, bunga ruxsat).\n'
+        : '- Mavzular turli hayotiy sohalardan bo‘lsin: texnologiya va sun’iy intellekt, sport, san’at va madaniyat, ekologiya, iqtisodiyot va pul, sog‘liq, shahar hayoti, ijtimoiy tarmoqlar, kelajak kasblari, oila, sayohat. Maktab hayotiga oid mavzular (maktab formasi, uy vazifasi, baho, dars jadvali va shu kabilar) umuman bo‘lmasin.\n') +
+      '- Har bir mavzu bitta to‘liq tasdiq gap bo‘lsin: bir jamoa uni himoya qilsin, ikkinchisi inkor etsin.\n' +
+      '- Mavzu bahsli fikr bo‘lsin: ikki tomonda ham jiddiy dalil topilsin. «Suv 100 darajada qaynaydi» kabi aniq javobli fakt bo‘lmasin.\n' +
+      '- Mavzu qisqa (14 so‘zgacha), aniq va tushunarli bo‘lsin.\n' +
+      '- Mavzular bir-biriga o‘xshamasin: har biri mavzuning boshqa jihatiga to‘xtalsin.\n' +
       '- Qiyinlik darajasi: ' + level + '.\n' +
       '- Siyosiy, diniy va haqoratli mavzular bo‘lmasin.\n' +
       '- Har mavzuga 2 ta juda qisqa maslahat (h) qo‘sh: bahsni boshlash uchun bitta savol yoki fikr.\n' +
-      (topic ? '- Mavzular shu soha yoki mavzuga oid bo‘lsin: ' + topic + '\n' : '- Mavzular xilma-xil bo‘lsin: ta’lim, texnologiya, jamiyat, sog‘lom turmush, ekologiya, kelajak kasblari.\n') +
       (text ? '- Mavzularni faqat quyidagi o‘quv materialidagi muhim g‘oya va tushunchalardan chiqar; materialda yo‘q narsani o‘ylab topma.\n' : '') +
       (useWeb ? '- Internetdan qidirib, shu mavzuga aloqador hozirgi dolzarb voqealar va muhokamalarga asoslangan mavzularni ham qo‘sh.\n' : '') +
       (exclude.length ? '- Mana bu mavzularni takrorlama: ' + exclude.join(' | ') + '\n' : '') +
