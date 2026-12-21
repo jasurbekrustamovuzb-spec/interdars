@@ -2389,7 +2389,7 @@ window.confetti=function(x,y,n){if(matchMedia('(prefers-reduced-motion: reduce)'
 <script defer src="/league.js?v=8"></script>
 <script defer src="/race.js?v=2"></script>
 <script>(function(){var L=null,rd=0,K=['idAdHost','idAdPlayer'];
-function load(){return L||(L=new Promise(function(ok,no){var s=document.createElement('script');s.src='/adventure.js?v=9';s.onload=function(){rd=1;ok()};s.onerror=function(){L=null;no()};document.head.appendChild(s)}))}
+function load(){return L||(L=new Promise(function(ok,no){var s=document.createElement('script');s.src='/adventure.js?v=10';s.onload=function(){rd=1;ok()};s.onerror=function(){L=null;no()};document.head.appendChild(s)}))}
 function act(){try{return K.some(function(k){var o=JSON.parse(sessionStorage.getItem(k)||'null');return !!(o&&o.pin&&Date.now()-o.ts<108e5&&o.ph!=='fin')})}catch(e){return false}}
 function say(m){if(window.LiveQuiz&&window.LiveQuiz.say)window.LiveQuiz.say(m)}
 function run(f,a){if(!rd)say('Sarguzasht yuklanmoqda…');load().then(function(){var A=window.Adventure;if(A&&!A._stub)A[f].apply(A,a);else say('Sarguzasht yuklanmadi — sahifani yangilang')},function(){say('Sarguzasht yuklanmadi — internetni tekshiring')})}

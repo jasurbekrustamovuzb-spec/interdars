@@ -563,18 +563,15 @@ function catmull(P,steps){var n=P.length,out=[];
       out.push([.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
                 .5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)])}}
   out.push(out[0].slice());return out}
-function ckBase(id,R){var P=[],i,t;
-  if(id===0){for(i=0;i<14;i++){t=i/14*Math.PI*2;var r=98+R()*14;P.push([160+Math.sin(t)*r,160-Math.cos(t)*r*(.92+R()*.1)])}}
-  else if(id===1){for(i=0;i<30;i++){t=i/30*Math.PI*2;P.push([160+16*Math.pow(Math.sin(t),3)*5.2,148-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*5.2])}}
-  else if(id===2){for(i=0;i<10;i++){var rr=i%2?(52+R()*10):(104+R()*12),a=-Math.PI/2+i*Math.PI/5;P.push([160+Math.cos(a)*rr,166+Math.sin(a)*rr])}}
-  else if(id===3){P=[[160,30],[188,38],[200,62],[190,88],[172,100],[206,106],[250,98],[284,110],[286,136],[262,144],[222,142],[204,150],[214,182],[238,230],[234,270],[204,280],[176,254],[160,230],[144,254],[116,280],[86,270],[82,230],[106,182],[116,150],[98,142],[58,144],[34,136],[36,110],[70,98],[114,106],[148,100],[130,88],[120,62],[132,38]]}
-  else{var C=[[160,48],[272,238],[48,238]];for(i=0;i<3;i++){var a0=C[i],a1=C[(i+1)%3];P.push(a0);P.push([a0[0]+(a1[0]-a0[0])*.5,a0[1]+(a1[1]-a0[1])*.5])}}
+/* 0 aylana, 1 kvadrat, 2 yulduz, 3 romb, 4 uchburchak */
+function ckBase(id){var P=[],i,a,r,n=id===0?72:id===2?10:id===4?3:4;
+  for(i=0;i<n;i++){a=-Math.PI/2+i*2*Math.PI/n+(id===1?Math.PI/4:0);r=id===2&&i%2?55:id===0?110:125;P.push([160+Math.cos(a)*r*(id===3?.74:1),160+Math.sin(a)*r])}
   return P}
-function ckShape(id,sd){var R=rng((sd||1)*7919+id*131+17),P=ckBase(id,R),poly=catmull(P,id===3?10:14),pts=resample(poly,4),n=pts.length-1,i,
-    H=[[2,5.5],[3,4.5],[5,3],[7,2.2],[11,1.2]].map(function(h){return[h[0],h[1]*(.7+R()*.6),R()*6.28]});
+function ckShape(id,sd){var R=rng((sd||1)*7919+id*131+17),P=ckBase(id),poly=P.concat([P[0]]),pts=resample(poly,4),n=pts.length-1,i,
+    H=[[2,5.5],[3,4.5],[5,3],[7,2.2],[11,1.2]].map(function(h){return[h[0],h[1]*(.12+R()*.12),R()*6.28]});
   var out=[];for(i=0;i<n;i++){var a=pts[(i+n-1)%n],b=pts[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.sqrt(dx*dx+dy*dy)||1,nx=dy/L,ny=-dx/L,s=i/n,o=0;
     H.forEach(function(h){o+=h[1]*Math.sin(h[0]*s*6.2832+h[2])});out.push([pts[i][0]+nx*o,pts[i][1]+ny*o])}
-  var rot=(R()-.5)*.36,sx=.93+R()*.12,sy=.93+R()*.12,sh=(R()-.5)*.14,cr=Math.cos(rot),sr=Math.sin(rot),m=out.map(function(p){var x=(p[0]-160)*sx+(p[1]-160)*sh,y=(p[1]-160)*sy;return[160+x*cr-y*sr,160+x*sr+y*cr]});
+  var rot=0,sx=1,sy=1,sh=0,cr=Math.cos(rot),sr=Math.sin(rot),m=out.map(function(p){var x=(p[0]-160)*sx+(p[1]-160)*sh,y=(p[1]-160)*sy;return[160+x*cr-y*sr,160+x*sr+y*cr]});
   var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;m.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
   var k=Math.min(262/(x1-x0),262/(y1-y0),1.12),cx=(x0+x1)/2,cy=(y0+y1)/2;
   m=m.map(function(p){return[160+(p[0]-cx)*k,160+(p[1]-cy)*k]});m.push(m[0].slice());return resample(m,4)}
