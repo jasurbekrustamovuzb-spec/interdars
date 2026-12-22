@@ -2,7 +2,7 @@ const MAX_TEXT = 120000;
 const USER_DAILY_LIMIT = 5;
 const GLOBAL_DAILY_LIMIT = 100;
 const GLOBAL_PER_MINUTE_LIMIT = 10;
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const askAI = require('./_ai-provider');
 
 const clean = (value, length) => typeof value === 'string' ? value.trim().slice(0, length) : '';
 function parseGeminiResult(raw) {
@@ -60,7 +60,7 @@ module.exports = async (req, res) => {
   }
 
   if (!user?.id) return res.status(401).json({ error: 'Hisobingizga qayta kiring.' });
-  if (!geminiKey) return res.status(503).json({ error: 'AI xizmati hali sozlanmagan. GEMINI_API_KEY kerak.' });
+  if (!geminiKey && !process.env.OPENROUTER_API_KEY) return res.status(503).json({ error: 'AI xizmati hali sozlanmagan.' });
   if (!secretKey) return res.status(503).json({ error: 'AI so’rov cheklovi hali sozlanmagan. SUPABASE_SECRET_KEY kerak.' });
 
   const body = req.body || {};
@@ -90,7 +90,7 @@ module.exports = async (req, res) => {
   const difficulty = ['oson', 'o’rtacha', 'murakkab', 'aralash'].includes(level) ? level : 'o’rtacha';
   const extra = clean(request, 1200);
 
-  // Reserve quota atomically before contacting Gemini. The database stores only
+  // Reserve quota atomically before contacting the AI provider. The database stores only
   // a user ID and small request counters; it never receives the document text.
   let quota;
   try {
@@ -179,86 +179,18 @@ MATERIAL OXIRI`;
 
   const startedAt = Date.now();
   try {
-    const geminiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(geminiKey);
-    const geminiBody = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.35, maxOutputTokens: 8192 } });
-    let response;
-    // Gemini may briefly return 503 during capacity spikes. Retry once in the
-    // same request so the user does not need to click again and hit cooldown.
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      try {
-        response = await fetch(geminiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: geminiBody
-        });
-      } catch (networkError) {
-        if (attempt === 1) throw networkError;
-        logEvent('ai_test_network_retry', { attempt: attempt + 1 });
-        await sleep(500);
-        continue;
-      }
-      if (response.status !== 503 || attempt === 1) break;
-      logEvent('ai_test_provider_retry', { status: 503, attempt: attempt + 1 });
-      await sleep(900);
-    }
-    let payload = {};
-    try { payload = await response.json(); } catch (_) { /* handled below */ }
-    if (!response.ok) {
+    const ai = await askAI({
+      name: 'generate-test', prompt, models: ['gemini-3.5-flash-lite'], temperature: 0.35, maxTokens: 8192,
+      // Kamida bitta savolning dalili materialdan bo'lmasa, keyingi model sinaladi.
+      parse: raw => { const d = parseGeminiResult(raw); return d.questions.some(q => q && q.q && evidenceMatches(q.evidence, text)) ? d : null; }
+    });
+    if (!ai.ok) {
       await refundFailedGeneration();
-      const providerStatus = clean(payload.error?.status, 48) || String(response.status);
-      logEvent('ai_test_provider_error', { status: response.status, providerStatus, durationMs: Date.now() - startedAt });
-      if (response.status === 429 || providerStatus === 'RESOURCE_EXHAUSTED') {
-        const retry = Math.max(1, Math.min(86400, Number(quota.retryAfterSeconds) || 60));
-        res.setHeader('Retry-After', String(retry));
-        return res.status(429).json({ error: 'Google AI’ning umumiy kvotasi vaqtincha tugadi. Keyinroq qayta urinib ko’ring.', retryAfter: retry });
-      }
-      if (response.status === 503) {
-        const retryAfter = 20;
-        res.setHeader('Retry-After', String(retryAfter));
-        return res.status(503).json({ error: `Google AI hozircha band — tizim avtomatik qayta urinib ko’rdi. ${retryAfter} soniyadan keyin yana bir marta urinib ko’ring.`, retryAfter });
-      }
-      return res.status(502).json({ error: 'AI javob bera olmadi. Sozlamalar yoki model holatini tekshiring.' });
+      logEvent('ai_test_provider_error', { status: ai.status, durationMs: Date.now() - startedAt });
+      res.setHeader('Retry-After', String(ai.retryAfter));
+      return res.status(ai.status).json({ error: ai.error, retryAfter: ai.retryAfter });
     }
-
-    let raw = payload.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') || '';
-    let result;
-    try {
-      result = parseGeminiResult(raw);
-    } catch (parseError) {
-      logEvent('ai_test_json_retry', {
-        finishReason: clean(payload.candidates?.[0]?.finishReason, 40),
-        blockReason: clean(payload.promptFeedback?.blockReason, 60)
-      });
-      const repairPrompt = prompt + '\n\nFORMAT RETRY: Your previous response was empty or invalid JSON. Return one complete JSON object with a questions array. Follow the requested counts and types. Do not include markdown, comments, or text outside JSON. Keep answers concise enough to finish the JSON.';
-      const retryBody = JSON.stringify({
-        contents: [{ parts: [{ text: repairPrompt }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.2, maxOutputTokens: 8192 }
-      });
-      let retryResponse;
-      for (let attempt = 0; attempt < 2; attempt += 1) {
-        retryResponse = await fetch(geminiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: retryBody
-        });
-        if (retryResponse.status !== 503 || attempt === 1) break;
-        await sleep(900);
-      }
-      if (!retryResponse.ok) {
-        const retryError = new Error('AI_JSON_RETRY_HTTP_' + retryResponse.status);
-        retryError.code = 'AI_JSON_RETRY_HTTP';
-        throw retryError;
-      }
-      payload = await retryResponse.json();
-      raw = payload.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') || '';
-      try {
-        result = parseGeminiResult(raw);
-      } catch (_) {
-        const retryError = new Error('AI_JSON_INVALID_AFTER_RETRY');
-        retryError.code = 'AI_JSON_INVALID_AFTER_RETRY';
-        throw retryError;
-      }
-    }
+    const result = ai.data;
     const source = text;
     const accepted = { mcq: 0, text: 0, tf: 0 };
     let qualityNeedsReview = false;
@@ -300,7 +232,7 @@ MATERIAL OXIRI`;
     const tfBalanced = questions.length < n || !counts.tf || Math.abs(questions.filter(item => item.k === 'tf' && item.correct).length - questions.filter(item => item.k === 'tf' && !item.correct).length) <= 1;
     if (!questions.length) {
       await refundFailedGeneration();
-      logEvent('ai_test_generation_empty', { durationMs: Date.now() - startedAt, inputTokens: payload.usageMetadata?.promptTokenCount || 0 });
+      logEvent('ai_test_generation_empty', { durationMs: Date.now() - startedAt, provider: ai.provider });
       return res.status(422).json({ error: 'Materialdan manbaga tayanadigan savollar ajratib bo’lmadi. Fayl matnini tekshiring yoki mavzuni toraytiring.' });
     }
 
@@ -308,22 +240,14 @@ MATERIAL OXIRI`;
       durationMs: Date.now() - startedAt,
       questionCount: questions.length,
       questionTypes: accepted,
-      inputTokens: payload.usageMetadata?.promptTokenCount || 0,
-      outputTokens: payload.usageMetadata?.candidatesTokenCount || 0,
+      provider: ai.provider,
       remainingToday: Number(quota.remaining) || 0
     });
     return res.status(200).json({ topic: clean(result.topic, 180) || topicText, questions, partial: questions.length < n, balanceNeedsReview: !tfBalanced, qualityNeedsReview, requestedCount: n, remainingToday: Number(quota.remaining) || 0 });
   } catch (error) {
     await refundFailedGeneration();
-    const errorCode = clean(error?.code, 64);
-    logEvent('ai_test_generation_parse_or_network_error', {
-      durationMs: Date.now() - startedAt,
-      errorName: clean(error?.name, 40),
-      errorCode
-    });
-    const message = errorCode === 'AI_JSON_INVALID_AFTER_RETRY'
-      ? 'AI javob formati tuzalmadi. Savollar sonini kamaytirib yoki qayta urinib ko’ring.'
-      : 'AI xizmati bilan aloqa uzildi. Birozdan keyin qayta urinib ko’ring.';
+    logEvent('ai_test_generation_error', { durationMs: Date.now() - startedAt, errorName: clean(error?.name, 40) });
+    const message = 'AI javobini qayta ishlab bo’lmadi. Qayta urinib ko’ring.';
     return res.status(502).json({ error: message });
   }
 };

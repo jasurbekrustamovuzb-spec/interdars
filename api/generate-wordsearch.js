@@ -4,9 +4,8 @@
    Javob: { words: [{ a, q, t: { k:'mcq', q, o:[4 ta], c:indeks, e } | { k:'tf', q, c:true|false, e } }] }
    Harflarni katakka AI emas, brauzerdagi kod joylashtiradi — AI faqat shu matnlarni beradi (bitta qisqa so'rov).
    Kerakli muhit o'zgaruvchilari: SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_API_KEY
-   Ixtiyoriy: GEMINI_MODEL (standart: gemini-2.5-flash) */
+   Ixtiyoriy: GEMINI_MODEL, OPENROUTER_API_KEY (zaxira, _ai-provider.js) */
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const COOLDOWN_MS = 8000;
 const lastCall = new Map();
 
@@ -54,6 +53,7 @@ function leaks(units, q) {
 }
 
 const takeLimit = require('./_ai-limit');
+const askAI = require('./_ai-provider');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(res, 405, { error: 'Method not allowed' }); }
@@ -61,7 +61,7 @@ module.exports = async function handler(req, res) {
   const auth = String(req.headers.authorization || '');
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
   if (!token) return send(res, 401, { error: 'Hisobingizga qayta kiring.' });
-  if (!process.env.GEMINI_API_KEY) return send(res, 503, { error: 'AI hozircha sozlanmagan.' });
+  if (!process.env.GEMINI_API_KEY && !process.env.OPENROUTER_API_KEY) return send(res, 503, { error: 'AI hozircha sozlanmagan.' });
 
   let user;
   try { user = await userFromToken(token); } catch (e) { user = null; }
@@ -145,53 +145,15 @@ module.exports = async function handler(req, res) {
     required: ['words']
   };
 
-  function payload(model) {
-    const pl = {
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.8, maxOutputTokens: 6144, responseMimeType: 'application/json', responseSchema: schema }
-    };
-    if (/2\.5-flash/.test(model)) pl.generationConfig.thinkingConfig = { thinkingBudget: 0 };
-    return pl;
-  }
-
   const t0 = Date.now();
   try {
-    const models = [MODEL, 'gemini-flash-latest', 'gemini-flash-lite-latest'].filter((m, i, a) => a.indexOf(m) === i);
-    let r = null, j = {};
-    for (const m of models) {
-      const left = 27000 - (Date.now() - t0);
-      if (left < 4000) break;
-      const ctl = new AbortController();
-      const to = setTimeout(() => ctl.abort(), Math.min(left, 20000));
-      try {
-        r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-          body: JSON.stringify(payload(m)),
-          signal: ctl.signal
-        });
-        j = await r.json().catch(() => ({}));
-      } catch (e) {
-        r = null; j = {};
-        console.log('generate-wordsearch: urinish xatosi', m, e && e.name);
-        continue;
-      } finally { clearTimeout(to); }
-      if (r.ok) break;
-      console.log('generate-wordsearch: gemini', r.status, m, clean(j && j.error && j.error.message, 200));
-      const retry = r.status === 404 || r.status === 429 || r.status === 503;
-      if (!retry) break;
-      if (r.status === 503) await new Promise(ok => setTimeout(ok, 700));
-    }
-    if (!r || !r.ok) {
-      if (r && r.status === 503) return fail(503, { error: 'Google AI serveri hozir band. Birozdan keyin qayta urinib ko’ring.', retryAfter: 20 });
-      if (r && r.status === 429) return send(res, 429, { error: 'AI hozir band (Google kvotasi tugagan). Birozdan keyin urinib ko’ring.', retryAfter: 30 });
-      return fail(502, { error: 'AI javob bermadi (Gemini xatosi ' + (r ? r.status : 'tarmoq') + '). Birozdan keyin qayta urinib ko’ring.' });
-    }
-
-    const parts = (((j.candidates || [])[0] || {}).content || {}).parts;
-    const raw = Array.isArray(parts) ? parts.map(p => p.text || '').join('') : '';
-    let data = {};
-    try { const m = raw.match(/\{[\s\S]*\}/); data = JSON.parse(m ? m[0] : raw); } catch (e) { data = {}; }
+    const ai = await askAI({
+      name: 'generate-wordsearch', prompt, schema, temperature: 0.8, maxTokens: 8192,
+      format: '{"words":[{"a":"atama","q":"ta’rif","t":{"k":"mcq","q":"savol","o":["1","2","3","4"],"c":0,"e":"izoh"}},{"a":"atama","q":"ta’rif","t":{"k":"tf","q":"bayonot","v":true,"e":"izoh"}}]}',
+      parse: raw => { const d = JSON.parse(raw.match(/\{[\s\S]*\}/)[0]); return Array.isArray(d.words) && d.words.some(x => x && x.a && x.t) ? d : null; }
+    });
+    if (!ai.ok) return fail(ai.status, { error: ai.error, retryAfter: ai.retryAfter });
+    const data = ai.data;
 
     const seen = new Set(exclude.map(x => normTerm(x).join('')));
     const out = [];

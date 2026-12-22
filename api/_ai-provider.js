@@ -1,0 +1,87 @@
+/* Metodify — AI so‘rovi zaxira bilan: avval Gemini modellari, keyin OpenRouter bepul modellari.
+   Muhit o‘zgaruvchilari: GEMINI_API_KEY, OPENROUTER_API_KEY (kamida bittasi), ixtiyoriy OPENROUTER_MODEL.
+   "_" bilan boshlangani uchun Vercel buni alohida endpoint qilmaydi. */
+const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+
+async function call(url, headers, body, ms) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal: ctl.signal });
+    const j = await r.json().catch(() => ({}));
+    return { status: r.status, ok: r.ok, j };
+  } catch (e) {
+    return { status: 0, ok: false, j: { error: { message: e && e.name } } };
+  } finally { clearTimeout(timer); }
+}
+
+async function gemini(model, o, web, ms) {
+  const cfg = { temperature: o.temperature, maxOutputTokens: o.maxTokens };
+  if (!web) { cfg.responseMimeType = 'application/json'; if (o.schema) cfg.responseSchema = o.schema; }
+  const body = { contents: [{ role: 'user', parts: [{ text: web ? o.webPrompt : o.prompt }] }], generationConfig: cfg };
+  if (web) body.tools = [{ google_search: {} }];
+  const r = await call('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
+    { 'x-goog-api-key': process.env.GEMINI_API_KEY }, body, ms);
+  const parts = r.j?.candidates?.[0]?.content?.parts;
+  r.text = Array.isArray(parts) ? parts.map(p => p.text || '').join('') : '';
+  return r;
+}
+
+async function openrouter(model, o, ms) {
+  const r = await call('https://openrouter.ai/api/v1/chat/completions',
+    { Authorization: 'Bearer ' + process.env.OPENROUTER_API_KEY, 'HTTP-Referer': 'https://metodify.uz', 'X-Title': 'Metodify' },
+    { model, temperature: o.temperature, max_tokens: o.maxTokens,
+      messages: [{ role: 'user', content: o.prompt + (o.format ? '\n\nJavobni faqat shu JSON ko‘rinishida qaytar, boshqa matn yozma: ' + o.format : '') }] }, ms);
+  r.text = String(r.j?.choices?.[0]?.message?.content || '');
+  return r;
+}
+
+/* o: { name, prompt, webPrompt?, schema?, format?, temperature, maxTokens, models?, parse(text) }
+   parse yaroqli natijani qaytaradi, aks holda null yoki xato — shunda keyingi model sinaladi.
+   Javob: { ok:true, data, provider, web } yoki { ok:false, status, error, retryAfter } */
+module.exports = async function askAI(o) {
+  const budget = o.budgetMs || 52000;
+  const start = Date.now();
+  const hasG = !!process.env.GEMINI_API_KEY, hasO = !!process.env.OPENROUTER_API_KEY;
+  const seen = [];
+
+  const list = [...new Set([...(o.models || [process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite']), 'gemini-flash-latest', 'gemini-flash-lite-latest'])];
+  const steps = [];
+  if (hasG) {
+    if (o.webPrompt) steps.push({ p: 'gemini', model: list[0], web: true });
+    list.forEach(model => steps.push({ p: 'gemini', model }));
+  }
+  if (hasO) {
+    if (process.env.OPENROUTER_MODEL) steps.push({ p: 'openrouter', model: process.env.OPENROUTER_MODEL });
+    /* openrouter/free mavjud bepul modellardan birini o‘zi tanlaydi: model o‘chirilsa ham ishlayveradi */
+    steps.push({ p: 'openrouter', model: 'openrouter/free' }, { p: 'openrouter', model: 'openrouter/free' });
+  }
+
+  let skipGemini = false;
+  for (const s of steps) {
+    const isG = s.p === 'gemini';
+    if (isG && skipGemini) continue;
+    /* Gemini butun vaqtni yeb qo‘ymasin: OpenRouter uchun 24 soniya qoldiramiz */
+    const left = budget - (Date.now() - start) - (isG && hasO ? 24000 : 0);
+    if (left < 4000) continue;
+    const r = isG ? await gemini(s.model, o, s.web, Math.min(left, s.web ? 12000 : 22000))
+      : await openrouter(s.model, o, left);
+    if (r.ok) {
+      try {
+        const data = o.parse(r.text);
+        if (data) return { ok: true, data, provider: s.p, web: !!s.web };
+      } catch (e) { /* yaroqsiz JSON — keyingisi */ }
+      seen.push('bad');
+      console.log(o.name + ': yaroqsiz javob', s.p, s.model);
+      continue;
+    }
+    seen.push(r.status);
+    console.log(o.name + ': xato', s.p, s.model, r.status, String(r.j?.error?.message || '').slice(0, 200));
+    if (isG && !s.web && (r.status === 401 || r.status === 403)) skipGemini = true;
+    if (r.status === 503) await sleep(700);
+  }
+
+  if (seen.includes(429)) return { ok: false, status: 429, retryAfter: 60, error: 'AI hozir band (bepul limit tugagan). Birozdan keyin qayta urinib ko’ring.' };
+  if (seen.includes('bad')) return { ok: false, status: 502, retryAfter: 10, error: 'AI to’liq javob bera olmadi. Qayta urinib ko’ring yoki sonini kamaytiring.' };
+  return { ok: false, status: 503, retryAfter: 20, error: 'AI xizmati hozir band. Birozdan keyin qayta urinib ko’ring.' };
+};

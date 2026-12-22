@@ -3,9 +3,8 @@
    Header: Authorization: Bearer <Supabase access token>
    Javob: { topics: [{ t: "mavzu", h: ["maslahat", ...] }] }
    Kerakli muhit o'zgaruvchilari: SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_API_KEY
-   Ixtiyoriy: GEMINI_MODEL (standart: gemini-2.5-flash) */
+   Ixtiyoriy: GEMINI_MODEL, OPENROUTER_API_KEY (zaxira, _ai-provider.js) */
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const COOLDOWN_MS = 8000;      // bir foydalanuvchi uchun so'rovlar orasidagi pauza
 const lastCall = new Map();    // userId -> vaqt (har bir server nusxasi uchun)
 
@@ -41,6 +40,7 @@ function clean(s, n) {
 }
 
 const takeLimit = require('./_ai-limit');
+const askAI = require('./_ai-provider');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(res, 405, { error: 'Method not allowed' }); }
@@ -48,7 +48,7 @@ module.exports = async function handler(req, res) {
   const auth = String(req.headers.authorization || '');
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
   if (!token) return send(res, 401, { error: 'Hisobingizga qayta kiring.' });
-  if (!process.env.GEMINI_API_KEY) return send(res, 503, { error: 'AI hozircha sozlanmagan.' });
+  if (!process.env.GEMINI_API_KEY && !process.env.OPENROUTER_API_KEY) return send(res, 503, { error: 'AI hozircha sozlanmagan.' });
 
   let user;
   try { user = await userFromToken(token); } catch (e) { user = null; }
@@ -98,88 +98,22 @@ module.exports = async function handler(req, res) {
       (useWeb ? '\nJavobni faqat shu JSON ko‘rinishida qaytar, boshqa matn yozma: {"topics":[{"t":"mavzu","h":["maslahat","maslahat"]}]}\n' : '');
   }
 
-  function buildPayload(model, useWeb) {
-    const pl = {
-      contents: [{ role: 'user', parts: [{ text: buildPrompt(useWeb) }] }],
-      generationConfig: { temperature: 1, maxOutputTokens: 2048 }
-    };
-    if (useWeb) {
-      // Qidiruv vositasi JSON-sxema bilan birga ishlamaydi — javob matndan ajratib olinadi
-      pl.tools = [{ google_search: {} }];
-    } else {
-      pl.generationConfig.responseMimeType = 'application/json';
-      pl.generationConfig.responseSchema = {
-        type: 'OBJECT',
-        properties: {
-          topics: {
-            type: 'ARRAY',
-            items: {
-              type: 'OBJECT',
-              properties: { t: { type: 'STRING' }, h: { type: 'ARRAY', items: { type: 'STRING' } } },
-              required: ['t']
-            }
-          }
-        },
-        required: ['topics']
-      };
-    }
-    // 2.5-flash da "thinking" javobni sekinlashtiradi — mavzu yozish uchun kerak emas
-    if (/2\.5-flash/.test(model)) pl.generationConfig.thinkingConfig = { thinkingBudget: 0 };
-    return pl;
-  }
+  const schema = {
+    type: 'OBJECT',
+    properties: { topics: { type: 'ARRAY', items: { type: 'OBJECT',
+      properties: { t: { type: 'STRING' }, h: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['t'] } } },
+    required: ['topics']
+  };
 
   const t0 = Date.now();
   try {
-    // Urinishlar: avval so'ralgan usul, kvota/model xatosida zaxira modellar,
-    // internet bilan muvaffaqiyatsiz bo'lsa — internetsiz.
-    const models = [MODEL, 'gemini-flash-latest', 'gemini-flash-lite-latest'].filter((m, i, arr) => arr.indexOf(m) === i);
-    const attempts = [];
-    if (web) attempts.push({ model: models[0], web: true });   // internet bilan faqat bir marta urinamiz
-    models.forEach(m => attempts.push({ model: m, web: false }));
-
-    let r = null, j = {}, used = null;
-    for (const at of attempts) {
-      const left = 26000 - (Date.now() - t0);
-      if (left < 4000) break;
-      const ctl = new AbortController();
-      const to = setTimeout(() => ctl.abort(), Math.min(left, at.web ? 12000 : 10000));
-      try {
-        r = await fetch(
-          'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(at.model) + ':generateContent',
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-            body: JSON.stringify(buildPayload(at.model, at.web)),
-            signal: ctl.signal
-          }
-        );
-        j = await r.json().catch(() => ({}));
-      } catch (e) {
-        r = null; j = {};
-        console.log('generate-debate: urinish xatosi', at.model, at.web ? 'web' : 'plain', e && e.name);
-        continue;
-      } finally { clearTimeout(to); }
-      if (r.ok) { used = at; break; }
-      console.log('generate-debate: gemini', r.status, at.model, at.web ? 'web' : 'plain', (j && j.error && j.error.status) || '', clean(j && j.error && j.error.message, 200));
-      const retry = r.status === 404 || r.status === 429 || r.status === 503 || (at.web && (r.status === 400 || r.status === 403));
-      if (!retry) break;
-      if (r.status === 503) await new Promise(ok => setTimeout(ok, 700));
-    }
-    if (!r || !r.ok) {
-      const code = r ? r.status : 'tarmoq';
-      if (r && r.status === 503) return fail(503, { error: 'Google AI serveri hozir band. Birozdan keyin qayta urinib ko’ring.', retryAfter: 20 });
-      if (r && r.status === 429) return send(res, 429, { error: 'AI hozir band (Google kvotasi tugagan). Birozdan keyin urinib ko’ring.', retryAfter: 30 });
-      return fail(502, { error: 'AI javob bermadi (Gemini xatosi ' + code + '). Birozdan keyin qayta urinib ko’ring.' });
-    }
-    if (web && used && !used.web) console.log('generate-debate: internetsiz ishlatildi');
-
-    const txt = (((j.candidates || [])[0] || {}).content || {}).parts;
-    const raw = Array.isArray(txt) ? txt.map(p => p.text || '').join('') : '';
-    let data = {};
-    try {
-      const m = raw.match(/\{[\s\S]*\}/);
-      data = JSON.parse(m ? m[0] : raw);
-    } catch (e) { data = {}; }
+    const ai = await askAI({
+      name: 'generate-debate', prompt: buildPrompt(false), webPrompt: web ? buildPrompt(true) : null, schema,
+      format: '{"topics":[{"t":"mavzu","h":["maslahat","maslahat"]}]}', temperature: 1, maxTokens: 8192,
+      parse: raw => { const d = JSON.parse(raw.match(/\{[\s\S]*\}/)[0]); return Array.isArray(d.topics) && d.topics.some(x => x && x.t) ? d : null; }
+    });
+    if (!ai.ok) return fail(ai.status, { error: ai.error, retryAfter: ai.retryAfter });
+    const data = ai.data;
 
     const seen = new Set(exclude.map(x => x.toLowerCase()));
     const topics = [];
@@ -192,7 +126,7 @@ module.exports = async function handler(req, res) {
 
     console.log('generate-debate: ok', topics.length, 'topics', Date.now() - t0, 'ms');
     if (!topics.length) return fail(502, { error: 'AI mavzu topa olmadi. Qayta urinib ko’ring.' });
-    return send(res, 200, { topics: topics.slice(0, count), web: !!(used && used.web) });
+    return send(res, 200, { topics: topics.slice(0, count), web: ai.web });
   } catch (e) {
     console.log('generate-debate: error', e && e.name, e && e.message, Date.now() - t0, 'ms');
     return fail(502, { error: 'AI javob bermadi (' + ((e && e.name === 'AbortError') ? 'vaqt tugadi' : 'server xatosi') + '). Birozdan keyin qayta urinib ko’ring.' });
