@@ -558,7 +558,7 @@ function onClick(e){
     case'retry':if(P){var s={pin:P.pin,pid:P.pid,n:P.n,a:P.a};netClose();clearInterval(P.hl);P=null;pResume(s)}break}}
 
 /* ===== ochiq API va ishga tushirish ===== */
-var LiveQuiz={host:host,join:join,av:function(a,s,n,l){return av(a,s,n,l)},say:say,observe:observeAvVideos,err:'',active:function(){return !!(H||P)},open:function(){if(H||P)openOv()}};
+var LiveQuiz={host:host,join:join,avCats:AV_CATEGORIES,saveProf:function(n,a){var p=ls(LSF)||{};p.n=n;p.a=a;lsSet(LSF,p)},av:function(a,s,n,l){return av(a,s,n,l)},say:say,observe:observeAvVideos,err:'',active:function(){return !!(H||P)},open:function(){if(H||P)openOv()}};
 window.LiveQuiz=LiveQuiz;
 function cancelJoin(){if(!P||!P.joining)return;var me=P;P=null;me.done('cancelled');modalClose();closeOv()}
 function boot(){
