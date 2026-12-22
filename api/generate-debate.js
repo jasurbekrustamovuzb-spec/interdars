@@ -3,7 +3,7 @@
    Header: Authorization: Bearer <Supabase access token>
    Javob: { topics: [{ t: "mavzu", h: ["maslahat", ...] }] }
    Kerakli muhit o'zgaruvchilari: SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_API_KEY
-   Ixtiyoriy: GEMINI_MODEL, OPENROUTER_API_KEY (zaxira, _ai-provider.js) */
+   Ixtiyoriy: GEMINI_MODEL, CLOUDFLARE_*, OPENROUTER_API_KEY (zaxira, _ai-provider.js) */
 
 const COOLDOWN_MS = 8000;      // bir foydalanuvchi uchun so'rovlar orasidagi pauza
 const lastCall = new Map();    // userId -> vaqt (har bir server nusxasi uchun)
@@ -48,7 +48,7 @@ module.exports = async function handler(req, res) {
   const auth = String(req.headers.authorization || '');
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
   if (!token) return send(res, 401, { error: 'Hisobingizga qayta kiring.' });
-  if (!process.env.GEMINI_API_KEY && !process.env.OPENROUTER_API_KEY) return send(res, 503, { error: 'AI hozircha sozlanmagan.' });
+  if (!process.env.GEMINI_API_KEY && !process.env.OPENROUTER_API_KEY && !process.env.CLOUDFLARE_API_TOKEN) return send(res, 503, { error: 'AI hozircha sozlanmagan.' });
 
   let user;
   try { user = await userFromToken(token); } catch (e) { user = null; }
@@ -109,7 +109,7 @@ module.exports = async function handler(req, res) {
   try {
     const ai = await askAI({
       name: 'generate-debate', prompt: buildPrompt(false), webPrompt: web ? buildPrompt(true) : null, schema,
-      format: '{"topics":[{"t":"mavzu","h":["maslahat","maslahat"]}]}', temperature: 1, maxTokens: 8192,
+      format: '{"topics":[{"t":"mavzu","h":["maslahat","maslahat"]}]}', temperature: 1, maxTokens: 8192, min: Math.ceil(count / 2), score: d => d.topics.filter(x => x && x.t).length,
       parse: raw => { const d = JSON.parse(raw.match(/\{[\s\S]*\}/)[0]); return Array.isArray(d.topics) && d.topics.some(x => x && x.t) ? d : null; }
     });
     if (!ai.ok) return fail(ai.status, { error: ai.error, retryAfter: ai.retryAfter });

@@ -4,7 +4,7 @@
    Javob: { words: [{ a, q, t: { k:'mcq', q, o:[4 ta], c:indeks, e } | { k:'tf', q, c:true|false, e } }] }
    Harflarni katakka AI emas, brauzerdagi kod joylashtiradi — AI faqat shu matnlarni beradi (bitta qisqa so'rov).
    Kerakli muhit o'zgaruvchilari: SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_API_KEY
-   Ixtiyoriy: GEMINI_MODEL, OPENROUTER_API_KEY (zaxira, _ai-provider.js) */
+   Ixtiyoriy: GEMINI_MODEL, CLOUDFLARE_*, OPENROUTER_API_KEY (zaxira, _ai-provider.js) */
 
 const COOLDOWN_MS = 8000;
 const lastCall = new Map();
@@ -61,7 +61,7 @@ module.exports = async function handler(req, res) {
   const auth = String(req.headers.authorization || '');
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
   if (!token) return send(res, 401, { error: 'Hisobingizga qayta kiring.' });
-  if (!process.env.GEMINI_API_KEY && !process.env.OPENROUTER_API_KEY) return send(res, 503, { error: 'AI hozircha sozlanmagan.' });
+  if (!process.env.GEMINI_API_KEY && !process.env.OPENROUTER_API_KEY && !process.env.CLOUDFLARE_API_TOKEN) return send(res, 503, { error: 'AI hozircha sozlanmagan.' });
 
   let user;
   try { user = await userFromToken(token); } catch (e) { user = null; }
@@ -148,7 +148,7 @@ module.exports = async function handler(req, res) {
   const t0 = Date.now();
   try {
     const ai = await askAI({
-      name: 'generate-wordsearch', prompt, schema, temperature: 0.8, maxTokens: 8192,
+      name: 'generate-wordsearch', prompt, schema, temperature: 0.8, maxTokens: 8192, min: Math.ceil(count / 2), score: d => d.words.filter(x => x && x.a && x.t).length,
       format: '{"words":[{"a":"atama","q":"ta’rif","t":{"k":"mcq","q":"savol","o":["1","2","3","4"],"c":0,"e":"izoh"}},{"a":"atama","q":"ta’rif","t":{"k":"tf","q":"bayonot","v":true,"e":"izoh"}}]}',
       parse: raw => { const d = JSON.parse(raw.match(/\{[\s\S]*\}/)[0]); return Array.isArray(d.words) && d.words.some(x => x && x.a && x.t) ? d : null; }
     });

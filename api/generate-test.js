@@ -60,7 +60,7 @@ module.exports = async (req, res) => {
   }
 
   if (!user?.id) return res.status(401).json({ error: 'Hisobingizga qayta kiring.' });
-  if (!geminiKey && !process.env.OPENROUTER_API_KEY) return res.status(503).json({ error: 'AI xizmati hali sozlanmagan.' });
+  if (!geminiKey && !process.env.OPENROUTER_API_KEY && !process.env.CLOUDFLARE_API_TOKEN) return res.status(503).json({ error: 'AI xizmati hali sozlanmagan.' });
   if (!secretKey) return res.status(503).json({ error: 'AI so’rov cheklovi hali sozlanmagan. SUPABASE_SECRET_KEY kerak.' });
 
   const body = req.body || {};
@@ -180,7 +180,8 @@ MATERIAL OXIRI`;
   const startedAt = Date.now();
   try {
     const ai = await askAI({
-      name: 'generate-test', prompt, models: ['gemini-3.5-flash-lite'], temperature: 0.35, maxTokens: 8192,
+      name: 'generate-test', prompt, models: ['gemini-3.5-flash-lite'], temperature: 0.35, maxTokens: 8192, min: Math.ceil(n / 2),
+      score: d => d.questions.filter(q => q && q.q && evidenceMatches(q.evidence, text)).length,
       // Kamida bitta savolning dalili materialdan bo'lmasa, keyingi model sinaladi.
       parse: raw => { const d = parseGeminiResult(raw); return d.questions.some(q => q && q.q && evidenceMatches(q.evidence, text)) ? d : null; }
     });
