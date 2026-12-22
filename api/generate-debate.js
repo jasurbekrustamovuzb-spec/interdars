@@ -40,6 +40,8 @@ function clean(s, n) {
   return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 }
 
+const takeLimit = require('./_ai-limit');
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(res, 405, { error: 'Method not allowed' }); }
 
@@ -62,6 +64,9 @@ module.exports = async function handler(req, res) {
   if (lastCall.size > 2000) { for (const [k, v] of lastCall) if (now - v > 60000) lastCall.delete(k); }
 
   const body = await readBody(req);
+  const quota = await takeLimit(user.id, 'debate');
+  if (!quota.ok) return send(res, quota.status, { error: quota.error });
+  const fail = async (code, data) => { await quota.refund(); return send(res, code, data); };
   const count = Math.max(3, Math.min(10, parseInt(body.count, 10) || 6));
   const exclude = (Array.isArray(body.exclude) ? body.exclude : []).map(x => clean(x, 200)).filter(Boolean).slice(0, 30);
   const topic = clean(body.topic, 120);
@@ -162,9 +167,9 @@ module.exports = async function handler(req, res) {
     }
     if (!r || !r.ok) {
       const code = r ? r.status : 'tarmoq';
-      if (r && r.status === 503) return send(res, 503, { error: 'Google AI serveri hozir band. Birozdan keyin qayta urinib ko’ring.', retryAfter: 20 });
+      if (r && r.status === 503) return fail(503, { error: 'Google AI serveri hozir band. Birozdan keyin qayta urinib ko’ring.', retryAfter: 20 });
       if (r && r.status === 429) return send(res, 429, { error: 'AI hozir band (Google kvotasi tugagan). Birozdan keyin urinib ko’ring.', retryAfter: 30 });
-      return send(res, 502, { error: 'AI javob bermadi (Gemini xatosi ' + code + '). Birozdan keyin qayta urinib ko’ring.' });
+      return fail(502, { error: 'AI javob bermadi (Gemini xatosi ' + code + '). Birozdan keyin qayta urinib ko’ring.' });
     }
     if (web && used && !used.web) console.log('generate-debate: internetsiz ishlatildi');
 
@@ -186,10 +191,10 @@ module.exports = async function handler(req, res) {
     });
 
     console.log('generate-debate: ok', topics.length, 'topics', Date.now() - t0, 'ms');
-    if (!topics.length) return send(res, 502, { error: 'AI mavzu topa olmadi. Qayta urinib ko’ring.' });
+    if (!topics.length) return fail(502, { error: 'AI mavzu topa olmadi. Qayta urinib ko’ring.' });
     return send(res, 200, { topics: topics.slice(0, count), web: !!(used && used.web) });
   } catch (e) {
     console.log('generate-debate: error', e && e.name, e && e.message, Date.now() - t0, 'ms');
-    return send(res, 502, { error: 'AI javob bermadi (' + ((e && e.name === 'AbortError') ? 'vaqt tugadi' : 'server xatosi') + '). Birozdan keyin qayta urinib ko’ring.' });
+    return fail(502, { error: 'AI javob bermadi (' + ((e && e.name === 'AbortError') ? 'vaqt tugadi' : 'server xatosi') + '). Birozdan keyin qayta urinib ko’ring.' });
   }
 };

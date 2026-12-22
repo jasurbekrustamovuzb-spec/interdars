@@ -264,6 +264,8 @@ async function gemini(prompt, key, web, ms) {
   });
 }
 
+const takeLimit = require('./_ai-limit');
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(res, 405, { error: 'POST talab qilinadi.' }); }
   const auth = String(req.headers.authorization || ''), token = auth.replace(/^Bearer\s+/i, '').trim();
@@ -283,6 +285,9 @@ module.exports = async function handler(req, res) {
   if (now - previous < 12000) return send(res, 429, { error: 'Yangi taqdimot tayyorlashdan oldin biroz kuting.', retryAfter: Math.ceil((12000 - now + previous) / 1000) });
   lastCall.set(user.id, now);
   if (lastCall.size > 2000) for (const [k, v] of lastCall) if (now - v > 60000) lastCall.delete(k);
+  const quota = await takeLimit(user.id, 'slides');
+  if (!quota.ok) return send(res, quota.status, { error: quota.error });
+  const fail = async (code, data) => { await quota.refund(); return send(res, code, data); };
 
   const t0 = Date.now(), left = () => BUDGET - (Date.now() - t0);
   const prompt = promptFor({ count, topic, request, text, web, aud });
@@ -310,7 +315,7 @@ module.exports = async function handler(req, res) {
     if (!data) {
       lastCall.delete(user.id);
       const why = lastStatus === 429 ? ' AI kvotasi vaqtincha tugagan.' : lastStatus ? ' API statusi: ' + lastStatus + (lastMsg ? ' — ' + lastMsg : '') + '.' : ' AI javob bermadi yoki vaqt tugadi.';
-      return send(res, 502, { error: 'Taqdimot tayyorlanmay qoldi.' + why + " Internetdan izlashni o'chirib, qayta urinib ko'ring.", retryAfter: 5 });
+      return fail(502, { error: 'Taqdimot tayyorlanmay qoldi.' + why + " Internetdan izlashni o'chirib, qayta urinib ko'ring.", retryAfter: 5 });
     }
     const slides = normalize(data, count, topic);
     const seen = new Set(), sources = [];
@@ -320,6 +325,6 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     lastCall.delete(user.id);
     console.error('generate-slides: error', e && e.name, e && e.message);
-    return send(res, 502, { error: "Slayd tayyorlashda javob formati xatosi. Qayta urinib ko'ring." });
+    return fail(502, { error: "Slayd tayyorlashda javob formati xatosi. Qayta urinib ko'ring." });
   }
 };

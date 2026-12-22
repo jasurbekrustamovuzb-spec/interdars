@@ -53,6 +53,8 @@ function leaks(units, q) {
   return qq.indexOf(stem) >= 0;
 }
 
+const takeLimit = require('./_ai-limit');
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(res, 405, { error: 'Method not allowed' }); }
 
@@ -75,6 +77,9 @@ module.exports = async function handler(req, res) {
   if (lastCall.size > 2000) { for (const [k, v] of lastCall) if (now - v > 60000) lastCall.delete(k); }
 
   const body = await readBody(req);
+  const quota = await takeLimit(user.id, 'words');
+  if (!quota.ok) return send(res, quota.status, { error: quota.error });
+  const fail = async (code, data) => { await quota.refund(); return send(res, code, data); };
   const count = Math.max(4, Math.min(15, parseInt(body.count, 10) || 8));
   const ask = Math.min(18, count + 3); // ortiqcha so'raymiz: yaroqsizlari tushib qoladi
   const topic = clean(body.topic, 120);
@@ -178,9 +183,9 @@ module.exports = async function handler(req, res) {
       if (r.status === 503) await new Promise(ok => setTimeout(ok, 700));
     }
     if (!r || !r.ok) {
-      if (r && r.status === 503) return send(res, 503, { error: 'Google AI serveri hozir band. Birozdan keyin qayta urinib ko’ring.', retryAfter: 20 });
+      if (r && r.status === 503) return fail(503, { error: 'Google AI serveri hozir band. Birozdan keyin qayta urinib ko’ring.', retryAfter: 20 });
       if (r && r.status === 429) return send(res, 429, { error: 'AI hozir band (Google kvotasi tugagan). Birozdan keyin urinib ko’ring.', retryAfter: 30 });
-      return send(res, 502, { error: 'AI javob bermadi (Gemini xatosi ' + (r ? r.status : 'tarmoq') + '). Birozdan keyin qayta urinib ko’ring.' });
+      return fail(502, { error: 'AI javob bermadi (Gemini xatosi ' + (r ? r.status : 'tarmoq') + '). Birozdan keyin qayta urinib ko’ring.' });
     }
 
     const parts = (((j.candidates || [])[0] || {}).content || {}).parts;
@@ -217,10 +222,10 @@ module.exports = async function handler(req, res) {
     });
 
     console.log('generate-wordsearch: ok', out.length, 'words', 'mcq', nMcq, 'tf', nTf, Date.now() - t0, 'ms');
-    if (!out.length) return send(res, 502, { error: 'AI mos so’z topa olmadi. Qayta urinib ko’ring yoki mavzuni aniqroq yozing.' });
+    if (!out.length) return fail(502, { error: 'AI mos so’z topa olmadi. Qayta urinib ko’ring yoki mavzuni aniqroq yozing.' });
     return send(res, 200, { words: out.slice(0, count) });
   } catch (e) {
     console.log('generate-wordsearch: error', e && e.name, e && e.message, Date.now() - t0, 'ms');
-    return send(res, 502, { error: 'AI javob bermadi (' + ((e && e.name === 'AbortError') ? 'vaqt tugadi' : 'server xatosi') + '). Birozdan keyin qayta urinib ko’ring.' });
+    return fail(502, { error: 'AI javob bermadi (' + ((e && e.name === 'AbortError') ? 'vaqt tugadi' : 'server xatosi') + '). Birozdan keyin qayta urinib ko’ring.' });
   }
 };
