@@ -1,6 +1,6 @@
-/* Metodify — AI so‘rovi zaxira bilan: tartib: Gemini → Cloudflare Workers AI → OpenRouter.
-   Muhit o‘zgaruvchilari: GEMINI_API_KEY, CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID, OPENROUTER_API_KEY (kamida bittasi),
-   ixtiyoriy CLOUDFLARE_MODEL, OPENROUTER_MODEL.
+/* Metodify — AI so‘rovi zaxira bilan: tartib: Gemini → Cloudflare Workers AI → Groq (Qwen) → OpenRouter.
+   Muhit o‘zgaruvchilari: GEMINI_API_KEY, CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID, GROQ_API_KEY, OPENROUTER_API_KEY (kamida bittasi),
+   ixtiyoriy CLOUDFLARE_MODEL, GROQ_BACKUP_MODEL, OPENROUTER_MODEL.
    "_" bilan boshlangani uchun Vercel buni alohida endpoint qilmaydi. */
 const sleep = ms => new Promise(ok => setTimeout(ok, ms));
 
@@ -50,6 +50,22 @@ async function cloudflare(model, o, ms) {
   return r;
 }
 
+/* Groq bepul tarifi daqiqasiga 8000 token beradi (kirish + javob). Sig'maydigan so'rov yuborilmaydi.
+   Token soni taxminan: 3 belgi = 1 token. */
+const GROQ_TPM = 7800, GROQ_MIN_OUT = 2000;
+const groqRoom = o => GROQ_TPM - Math.ceil(withFormat(o).length / 3);
+
+async function groq(model, o, ms) {
+  const r = await call('https://api.groq.com/openai/v1/chat/completions',
+    { Authorization: 'Bearer ' + process.env.GROQ_API_KEY.trim() },
+    { model, temperature: o.temperature, max_completion_tokens: Math.min(o.maxTokens, groqRoom(o)),
+      response_format: { type: 'json_object' },
+      ...(model.includes('qwen') ? { reasoning_effort: 'none' } : {}),
+      messages: [{ role: 'user', content: withFormat(o) }] }, ms);
+  r.text = String(r.j?.choices?.[0]?.message?.content || '');
+  return r;
+}
+
 /* o: { name, prompt, webPrompt?, schema?, format?, temperature, maxTokens, models?, parse(text), score?(data), min? }
    parse yaroqli natijani qaytaradi, aks holda null yoki xato — shunda keyingi model sinaladi.
    Natija min dan kam bo‘lsa keyingi model sinaladi; hech biri yetmasa, eng to‘lig‘i qaytadi.
@@ -73,6 +89,10 @@ module.exports = async function askAI(o) {
     [...new Set([process.env.CLOUDFLARE_MODEL || '@cf/openai/gpt-oss-120b', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'])]
       .forEach(model => steps.push({ p: 'cloudflare', model }));
   }
+  if (process.env.GROQ_API_KEY && groqRoom(o) >= GROQ_MIN_OUT) {
+    steps.push({ p: 'groq', model: process.env.GROQ_BACKUP_MODEL || 'qwen/qwen3.8-27b' });
+  }
+  const hasQ = steps.some(s => s.p === 'groq');
   if (hasO) {
     if (process.env.OPENROUTER_MODEL) steps.push({ p: 'openrouter', model: process.env.OPENROUTER_MODEL });
     /* openrouter/free mavjud bepul modellardan birini o‘zi tanlaydi: model o‘chirilsa ham ishlayveradi */
@@ -84,12 +104,13 @@ module.exports = async function askAI(o) {
     const isG = s.p === 'gemini';
     if (isG && skipGemini) continue;
     /* Oldingi provayder butun vaqtni yeb qo‘ymasin: keyingilariga joy qoldiramiz */
-    const reserve = (isG && hasC ? 18000 : 0) + (s.p !== 'openrouter' && hasO ? 12000 : 0);
+    const reserve = (isG && hasC ? 18000 : 0) + (s.p !== 'openrouter' && hasO ? 12000 : 0) + (s.p === 'cloudflare' && hasQ ? 8000 : 0);
     const left = budget - (Date.now() - start) - reserve;
     if (left < 4000) continue;
     const r = isG ? await gemini(s.model, o, s.web, Math.min(left, s.web ? 12000 : 22000))
       : s.p === 'cloudflare' ? await cloudflare(s.model, o, Math.min(left, 25000))
-        : await openrouter(s.model, o, left);
+        : s.p === 'groq' ? await groq(s.model, o, Math.min(left, 15000))
+          : await openrouter(s.model, o, left);
     if (r.ok) {
       try {
         const data = o.parse(r.text);
