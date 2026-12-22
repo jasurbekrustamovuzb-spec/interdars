@@ -104,11 +104,14 @@
     }
   ],
   "functions": {
+    "api/generate-test.js": {
+      "maxDuration": 60
+    },
     "api/generate-debate.js": {
-      "maxDuration": 30
+      "maxDuration": 60
     },
     "api/generate-wordsearch.js": {
-      "maxDuration": 30
+      "maxDuration": 60
     },
     "api/generate-slides.js": {
       "maxDuration": 60
