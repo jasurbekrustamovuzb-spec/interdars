@@ -103,6 +103,7 @@ var NET={ch:null,ok:false};
 function netOpen(pin,onMsg,onSt){netClose();var sb=window.sb;if(!sb||!sb.channel)return false;
   var ch=sb.channel('idlive-'+pin,{config:{broadcast:{self:false,ack:false}}});
   ch.on('broadcast',{event:'m'},function(e){try{if(NET.ch===ch)onMsg(e.payload||{})}catch(err){console.warn('live',err)}});
+  if(window.Watch)window.Watch.tap(ch,{get:function(){return{H:H,P:P}},drop:function(id){hMsg({t:'bye',p:id})},leave:function(msg){leave(msg)}});
   ch.subscribe(function(s){if(NET.ch!==ch)return;NET.ok=s==='SUBSCRIBED';onSt(s)});NET.ch=ch;return true}
 function netClose(delay){var ch=NET.ch;NET.ch=null;NET.ok=false;if(!ch)return;setTimeout(function(){try{window.sb.removeChannel(ch)}catch(e){}},delay||0)}
 function send(p){var ch=NET.ch;if(!ch)return;if(ch.state?ch.state!=='joined':!NET.ok)return;try{var r=ch.send({type:'broadcast',event:'m',payload:p});if(r&&r.catch)r.catch(function(){})}catch(e){}}
@@ -253,6 +254,7 @@ var rosT=0;
 function rosDirty(){clearTimeout(rosT);rosT=setTimeout(function(){if(!H)return;if(H.ph==='lobby')send({t:'r',l:roster()});hLobbyUpdate()},130)}
 function hMsg(m){
   if(!H||!m)return;
+  if(m.t==='hi'&&window.Watch&&window.Watch.banned(H.pin,String(m.p||'')))return;
   if(m.t==='hi'){
     var id=String(m.p||'');if(id.length<6||id.length>20)return;
     var p=H.pl[id],nm=cleanName(m.n),a=normalizeAv(m.a,'host:'+H.pin+':'+id);
@@ -548,7 +550,7 @@ function onClick(e){
     case'txsend':pTxSend();break;
     case'oadd':pOrd('oadd',+v);break;case'oclr':pOrd('oclr');break;case'osend':pOrd('osend');break;
     case'lock':if(H){H.lock=!H.lock;persistH();hLobbyUpdate();bcast()}break;
-    case'kick':if(H){Object.keys(H.pl).forEach(function(id){if(String(H.pl[id].i)===v){send({t:'kick',to:id});delete H.pl[id]}});rosDirty();persistH()}break;
+    case'kick':if(H){Object.keys(H.pl).forEach(function(id){if(String(H.pl[id].i)===v){send({t:'kick',to:id});if(window.Watch)window.Watch.ban(H.pin,id);delete H.pl[id]}});rosDirty();persistH()}break;
     case'ans':pAnswer(+v);break;
     case'edit':if(P)pEdit();break;
     case'pfav':E.n=($('#jqname')||{}).value||E.n;setAvatarSelection(+v);break;

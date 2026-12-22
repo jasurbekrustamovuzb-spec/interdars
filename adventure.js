@@ -106,6 +106,7 @@ var NET={ch:null,ok:false};
 function netOpen(pin,onMsg,onSt){netClose();var sb=window.sb;if(!sb||!sb.channel)return false;
   var ch=sb.channel('idlive-'+pin,{config:{broadcast:{self:false,ack:false}}});
   ch.on('broadcast',{event:'m'},function(e){try{if(NET.ch===ch)onMsg(e.payload||{})}catch(err){console.warn('adventure',err)}});
+  if(window.Watch)window.Watch.tap(ch,{get:function(){return{H:H,P:P}},drop:function(id){hMsg({t:'bye',p:id})},leave:function(msg){leave(msg)}});
   ch.subscribe(function(s){if(NET.ch!==ch)return;NET.ok=s==='SUBSCRIBED';onSt(s)});NET.ch=ch;return true}
 function netClose(d){var ch=NET.ch;NET.ch=null;NET.ok=false;if(!ch)return;setTimeout(function(){try{window.sb.removeChannel(ch)}catch(e){}},d||0)}
 function send(p){var ch=NET.ch;if(!ch)return;if(ch.state?ch.state!=='joined':!NET.ok)return;try{var r=ch.send({type:'broadcast',event:'m',payload:p});if(r&&r.catch)r.catch(function(){})}catch(e){}}
@@ -209,6 +210,7 @@ function genEnc(idx){var p=H.sp,code=H.cells[idx]||'c',k=idx+1,pub={k:k,ty:code}
 function mkEnc(p,delay){var idx=p.step;if(!H.encs)H.encs=[];if(!H.sp)H.sp={qq:[]};if(!H.encs[idx])H.encs[idx]=genEnc(idx);var g=H.encs[idx];p.enc=Object.assign({},g.sec,{t0:Date.now()+(delay||0)});p.pub=g.pub;return g.pub}
 
 function hMsg(m){if(!H||!m)return;
+  if(m.t==='hi'&&window.Watch&&window.Watch.banned(H.pin,String(m.p||'')))return;
   if(m.t==='hi'){var id=String(m.p||'');if(id.length<6||id.length>20)return;var p=H.pl[id],nm=cleanName(m.n),a=m.a==null?-1:+m.a;
     if(!p){if(H.ph!=='lobby'){send({t:'deny',to:id,why:'late'});return}
       if(Object.keys(H.pl).length>=MAXP){send({t:'deny',to:id,why:'full'});return}
