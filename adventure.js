@@ -270,6 +270,7 @@ function hLobby(){
     '<div class="adwho"><h2 class="adh">'+esc(H.title)+'</h2><div class="adcnt"><b id="adcnt">0</b> ishtirokchi</div><div class="adgrid" id="adgrid"></div>'+
     '<div class="adrules"><span>🧩 Hamma <b>bir xil bosqichlarni</b> bir xil topshiriq va savollar bilan o‘tadi</span><span>⭐ Har bosqich <b>50 dan 1000 gacha ball</b>: topshiriq + to‘g‘ri javob + tezlik</span><span>🏆 Eng ko‘p ball to‘plagan — g‘olib</span></div></div></div></div>'+
     '<div class="adbar2"><button class="adb ghost" data-act="settings">⚙️ Sozlamalar</button><button class="adb go" data-act="start" id="adstart" disabled>🌲 Sarguzashtni boshlash</button></div>','lob');
+  if(window.Lobby){var q=function(s){return M.querySelector(s)};window.Lobby.host({mount:q('.adc'),pin:q('.adpin'),qr:q('#adqr'),share:q('[data-act=share]'),count:q('.adcnt'),start:q('#adstart'),buttons:[q('[data-act=settings]')],extra:[q('.adh')],grid:q('#adgrid'),after:[q('.adrules')]});var bar2=q('.adbar2');if(bar2)bar2.remove()}
   hLobbyUpdate();qr(joinUrl())}
 function hSettings(){if(!H||H.ph!=='lobby')return;
   modal('<h3>⚙️ Sozlamalar</h3><div class="adset"><label>Bosqichlar soni</label>'+seg('goal',GOALS.map(function(g){return[g,g+' bosqich']}))+

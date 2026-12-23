@@ -149,6 +149,7 @@ function hLobby(){var s=H.set;
   view(topbar('<b class="trchip">Kutish xonasi</b>')+'<div class="trc lobby"><div class="trjoin"><div class="trpin"><small>Qo‘shilish ID</small><b>'+pinFmt(H.pin)+'</b><button class="trb ghost sm" data-act="share">🔗 Havola</button></div><div id="trqr" class="trqr"></div></div>'+
     '<h2 class="trh">'+esc(H.title)+'</h2><div class="trset"><label>Jamoalar soni</label>'+seg('tc',[2,3,4,5],'')+'<label>Marragacha to‘g‘ri javoblar</label>'+seg('goal',[5,8,10,12],'')+'</div><div class="trnote" id="trnote"></div>'+
     '<div class="trcnt"><b id="trcnt">0</b> ishtirokchi</div><div class="trgrid" id="trgrid"></div><div class="trfoot"><button class="trb go" data-act="start" id="trstart" disabled>🎲 Jamoalarga bo‘lish va boshlash</button></div></div>');
+  if(window.Lobby){var q=function(s){return M.querySelector(s)};window.Lobby.host({mount:q('.trc'),pin:q('.trpin'),qr:q('#trqr'),share:q('.trpin [data-act=share]'),count:q('.trcnt'),start:q('#trstart'),extra:[q('.trh'),q('#trnote')],grid:q('#trgrid'),settings:[q('.trset')]})}
   hLobbyUpdate();qr(joinUrl())}
 function hLobbyUpdate(){var g=$('#trgrid');if(!g||!H)return;var l=ros().filter(function(r){return!r[4]});$('#trcnt').textContent=l.length;
   g.innerHTML=l.map(function(r){return '<div class="trpt">'+av(r[2],52,r[1])+'<b>'+esc(r[1])+'</b></div>'}).join('')||'<p class="trmut">Ishtirokchilar telefondan ID yoki QR orqali qo‘shiladi…</p>';obs(g);
@@ -194,12 +195,15 @@ function pSnap(m){var first=!P.got,prev=P.S;P.got=true;conn(false);if(m.you)P.i=
   if(m.ph==='lobby')pLobbyUpdate();else if(m.ph==='play'){pStrip();pEvent(m.ev)}}
 function pEvent(ev){if(!ev||ev.n===P.evn)return;P.evn=ev.n;if(ev.ti!==myTeam())return;
   var f=$('#trfx');if(!f)return;f.className='trfx '+ev.k;f.textContent=ev.k==='ok'?'✅ +1 qadam!':'💥 Jamoa 0 ga tushdi!';void f.offsetWidth;f.classList.add('on');setTimeout(function(){var z=$('#trfx');if(z)z.classList.remove('on')},1300)}
+function lbProf(){if(!P||!window.Lobby)return;window.Lobby.profile({n:P.n,a:P.a},function(n,a){if(!P||!P.S||P.S.ph!=='lobby')return;P.n=cleanName(n);P.a=a;lsSet(LSP,{pin:P.pin,pid:P.pid,n:P.n,a:P.a,ts:Date.now()});P.S.ros.forEach(function(r){if(r[0]===P.i){r[1]=P.n;r[2]=P.a}});pHello();pRender()},function(){return!!(P&&P.S&&P.S.ph==='lobby')})}
 function pRender(){var S=P.S;if(!S)return;
-  if(S.ph==='lobby')view(topbar('<b class="trchip">Kutish xonasi</b>')+'<div class="trc lobby"><div class="trcd"><div class="trme">'+av(P.a,84,P.n)+'<b>'+esc(P.n)+'</b></div><h2>Siz o‘yindasiz!</h2><p>Tashkilotchi boshlaganda jamoalar tasodifiy tuziladi.</p><div class="trcnt"><b id="trcnt">'+S.ros.length+'</b> ishtirokchi</div></div></div>','pl');
+  if(S.ph==='lobby')view(topbar('<b class="trchip">Kutish xonasi</b>')+'<div class="trc lobby"><div class="trcd"><div class="trme">'+av(P.a,84,P.n)+'<b>'+esc(P.n)+'</b></div><h2>Siz o‘yindasiz!</h2><p>Tashkilotchi boshlaganda jamoalar tasodifiy tuziladi.</p><div class="trcnt"><b id="trcnt">'+S.ros.length+'</b> ishtirokchi</div></div><div id="trppl"></div></div>','pl');
+  if(S.ph==='lobby'){var me=M.querySelector('.trme');if(me&&window.Lobby)me.parentNode.insertBefore(window.Lobby.editButton(lbProf),me.nextSibling);pLobbyUpdate();return}
+
   else if(S.ph==='draw'){var ti=myTeam(),T=tm(ti<0?0:ti);view(topbar('<b class="trchip">Jamoangiz</b>')+'<div class="trc"><div class="trdraw one"><div class="trdc" style="--c:'+T.c+'"><div class="trde">'+T.e+'</div><b>'+T.n+'</b><div class="trms">'+membersHTML(S,ti,44)+'</div></div></div><div class="trrules"><p>🧩 Savolning to‘g‘ri javobi <b>faqat bir jamoadoshingizda</b> bor.</p><p>🗣️ Gaplashing — kimda to‘g‘ri variant bor?</p><p>💥 Xato variantni bossangiz, jamoa <b>0 ga tushadi</b>!</p></div></div>','pl')}
   else if(S.ph==='play'){view(topbar()+'<div class="trstrip" id="trstrip"></div><div class="trbody" id="trbody"></div><div class="trfx" id="trfx"></div>','pl play');pStrip();pBody();P.evn=S.ev?S.ev.n:0}
   else if(S.ph==='fin')pFin()}
-function pLobbyUpdate(){var c=$('#trcnt');if(c&&P.S)c.textContent=P.S.ros.length}
+function pLobbyUpdate(){var c=$('#trcnt');if(!c||!P.S)return;var l=P.S.ros.filter(function(r){return!r[4]}).map(function(r){return r[0]===P.i?[r[0],P.n,P.a]:[r[0],r[1],r[2]]});c.textContent=l.length;if(window.Lobby)window.Lobby.people($('#trppl'),l,P.i)}
 function pStrip(){var s=$('#trstrip');if(!s||!P.S)return;var S=P.S,my=myTeam();
   s.innerHTML=S.T.map(function(t){var T=tm(t[0]),p=Math.min(100,Math.round(t[1]/S.goal*100));return '<div class="trst'+(t[0]===my?' me':'')+'" style="--c:'+T.c+'"><span>'+T.e+'</span><i><u style="width:'+p+'%"></u></i><b>'+t[1]+'</b></div>'}).join('')}
 function pBody(){var b=$('#trbody');if(!b||!P.S||P.S.ph!=='play')return;var my=myTeam(),T=tm(my<0?0:my),S=P.S,st=my>=0&&S.T[my]?S.T[my][1]:0;

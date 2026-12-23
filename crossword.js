@@ -467,7 +467,7 @@ function open(){
     document.body.appendChild(R)}
   R.hidden=false;document.documentElement.style.overflow='hidden';document.documentElement.classList.add('cw-open');if(window.idOv)window.idOv.open(cwBack)}
 function cwBack(){if(!R||R.hidden)return false;
-  if(PL){if(PL.hooks&&PL.hooks.leave){PL.hooks.leave();return true}var o=$('#pl-ov');if(o&&!PL.end){o.remove();return true}exitPlay();return !!(R&&!R.hidden)}
+  if(PL){if(PL.hooks)return true;/* jonli xonada orqaga signali o'yindan chiqarmaydi, faqat ✕ */var o=$('#pl-ov');if(o&&!PL.end){o.remove();return true}exitPlay();return !!(R&&!R.hidden)}
   var b=R.querySelector('[data-a="close"]');if(b){b.click();return !!(R&&!R.hidden)}close();return false}
 function close(){
   if(PL&&PL.stop)PL.stop();PL=null;AN=null;

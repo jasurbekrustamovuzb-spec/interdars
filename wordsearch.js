@@ -447,7 +447,7 @@ function open(){
     window.addEventListener('resize',function(){if(PL&&R&&!R.hidden)fit()});
     document.body.appendChild(R)}
   R.hidden=false;R.className='';document.documentElement.style.overflow='hidden';document.documentElement.classList.add('ws-open');if(window.idOv)window.idOv.open(wsBack)}
-function wsBack(){if(!R||R.hidden)return false;var lo0=R.querySelector('#ws-lbo');if(lo0){lo0.remove();return true}if(PL&&PL.hooks&&R.querySelector('#ws-q'))return true;var b=R.querySelector('[data-a="close"],[data-a="exit"]');if(b){b.click();return !R.hidden}close();return false}
+function wsBack(){if(!R||R.hidden)return false;var lo0=R.querySelector('#ws-lbo');if(lo0){lo0.remove();return true}if(PL&&PL.hooks)return true;/* jonli xonada orqaga signali o'yindan chiqarmaydi, faqat ✕ */var b=R.querySelector('[data-a="close"],[data-a="exit"]');if(b){b.click();return !R.hidden}close();return false}
 function close(){
   if(PL&&PL.timer)clearInterval(PL.timer);if(S&&S.ai&&S.ai.tm){clearInterval(S.ai.tm);S.ai.tm=0}PL=null;AN=null;
   if(R){R.hidden=true;R.innerHTML='';R.className=''}S=null;document.documentElement.style.overflow='';document.documentElement.classList.remove('ws-open');if(window.idOv)window.idOv.close(wsBack)}

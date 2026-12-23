@@ -150,6 +150,7 @@ function hLobby(){
     '<label>🏆 O‘quvchilar reytingni ko‘rsin</label>'+seg([[1,'👀 Hammasini'],[0,'🔒 Faqat top-3']],H.vis===0?0:1,'vis')+'</div>'+
     '<div class="wsl-cnt"><b id="wslcnt">0</b> ishtirokchi</div><div class="wsl-grid" id="wslgrid"></div>'+
     '<div class="wsl-foot"><button class="wsl-b go" data-act="start" id="wslstart" disabled>▶ Boshlash</button></div></div>');
+  if(window.Lobby){var q=function(s){return M.querySelector(s)};window.Lobby.host({mount:q('.wsl-c'),pin:q('.wsl-pin'),qr:q('#wslqr'),share:q('.wsl-pin [data-act=share]'),count:q('.wsl-cnt'),start:q('#wslstart'),extra:[q('.wsl-h'),q('.wsl-info')],grid:q('#wslgrid'),settings:[q('.wsl-set')]})}
   hLobbyUpdate();qr(joinUrl())}
 function hLobbyUpdate(){var g=$('#wslgrid');if(!g||!H)return;var l=plist().filter(function(p){return!p.gone});
   $('#wslcnt').textContent=l.length;
@@ -203,14 +204,15 @@ function pSnap(m){var first=!P.got,prev=P.S;P.got=true;conn(false);if(m.you)P.i=
   if(m.ph==='play'){if(!P.ws){pHello();return}if(!P.playing)pStart();else{if(window.WordSearch&&window.WordSearch.board)window.WordSearch.board();if(P.view==='res')pResult()}return}
   if(m.ph==='fin'){if(!prev||prev.ph!=='fin')P.resSeen=false;clearInterval(P.pi);if(P.playing&&window.WordSearch&&window.WordSearch.hide)window.WordSearch.hide();P.view='fin';openOv();pResult();return}
   if(first||!prev||prev.ph!==m.ph||prev.lim!==m.lim)pRender();else pLobbyUpdate()}
+function lbProf(){if(!P||!window.Lobby)return;window.Lobby.profile({n:P.n,a:P.a},function(n,a){if(!P||!P.S||P.S.ph!=='lobby')return;P.n=cleanName(n);P.a=a;lsSet(LSP,{pin:P.pin,pid:P.pid,n:P.n,a:P.a,ts:Date.now()});P.S.ros.forEach(function(r){if(r[0]===P.i){r[1]=P.n;r[2]=P.a}});pHello();pRender()},function(){return!!(P&&P.S&&P.S.ph==='lobby')})}
 function pRender(){var S=P.S;if(!S||S.ph!=='lobby')return;
   var info='<p>Har kim o‘z to‘rini yechadi. Tashkilotchi boshlashini kuting.</p>';
   if(S.lim)info+='<p>⏳ Vaqt: <b>'+Math.round(S.lim/60)+' daqiqa</b></p>';
-  view(topbar('<b class="wsl-chip">Kutish xonasi</b>')+'<div class="wsl-c lobby"><div class="wsl-cd"><div class="wsl-me">'+av(P.a,84,P.n)+'<b>'+esc(P.n)+'</b></div><h2>Siz xonadasiz!</h2><div class="wsl-inf">'+info+'</div><div class="wsl-cnt"><b id="wslcnt">'+S.ros.filter(function(r){return!r[3]}).length+'</b> ishtirokchi</div></div></div>')}
-function pLobbyUpdate(){var c=$('#wslcnt');if(c&&P.S)c.textContent=P.S.ros.filter(function(r){return!r[3]}).length}
+  view(topbar('<b class="wsl-chip">Kutish xonasi</b>')+'<div class="wsl-c lobby"><div class="wsl-cd"><div class="wsl-me">'+av(P.a,84,P.n)+'<b>'+esc(P.n)+'</b></div><h2>Siz xonadasiz!</h2><div class="wsl-inf">'+info+'</div><div class="wsl-cnt"><b id="wslcnt">'+S.ros.filter(function(r){return!r[3]}).length+'</b> ishtirokchi</div></div><div id="wslppl"></div></div>');var me=M.querySelector('.wsl-me');if(me&&window.Lobby)me.parentNode.insertBefore(window.Lobby.editButton(lbProf),me.nextSibling);pLobbyUpdate()}
+function pLobbyUpdate(){var c=$('#wslcnt');if(!c||!P.S)return;c.textContent=P.S.ros.filter(function(r){return!r[3]}).length;if(window.Lobby)window.Lobby.people($('#wslppl'),P.S.ros.filter(function(r){return!r[3]}).map(function(r){return r[0]===P.i?[r[0],P.n,P.a]:[r[0],r[1],r[2]]}),P.i)}
 function pStart(){if(!P||P.playing||!P.ws)return;
   if(!window.WordSearch||!window.WordSearch.play){say('So‘z qidiruv yuklanmadi — sahifani yangilang');return}
-  P.playing=true;P.view='play';closeOv();
+  P.playing=true;P.view='play';R.hidden=true;document.body.style.overflow='';
   clearInterval(P.pi);P.pi=setInterval(function(){pushProg(true)},4000+Math.floor(Math.random()*1500));
   window.WordSearch.play({title:(P.S&&P.S.ttl)||'So‘z qidiruv'},P.ws,{leave:pLeave,badge:pBadge,boardHtml:pBoardHtml,left:pLeft,stat:pStat})}
 function pLeave(){if(!P)return;P.resSeen=false;if(window.WordSearch&&window.WordSearch.hide)window.WordSearch.hide();P.view='res';openOv();pResult()}
@@ -245,7 +247,7 @@ function onClick(e){var m=$('#wslmod');if(e.target===m){modalClose();return}
     case'finish':askFinish();break;case'finishok':modalClose();hFinish();break;
     case'replay':hReplay();break;
     case'showqr':showQr();break;case'fs':toggleFs();break;
-    case'back':if(P&&P.S&&P.S.ph==='play'&&P.playing){P.view='play';closeOv();if(window.WordSearch){window.WordSearch.show();window.WordSearch.board()}}break;
+    case'back':if(P&&P.S&&P.S.ph==='play'&&P.playing){P.view='play';R.hidden=true;document.body.style.overflow='';if(window.WordSearch){window.WordSearch.show();window.WordSearch.board()}}break;
     case'share':if(H){var url=joinUrl();if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent||''))navigator.share({title:'So‘z qidiruv',url:url}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){say('Havola nusxalandi')},function(){say(url)});else say(url)}break;
     case'retry':if(P){var s={pin:P.pin,pid:P.pid,n:P.n,a:P.a};netClose();clearInterval(P.hl);P=null;pResume(s)}break}}
 

@@ -210,6 +210,7 @@ function hLobby(){var s=H.set;
   view(topbar('<b class="lgchip">Kutish xonasi</b>')+'<div class="lgc lobby"><div class="lgjoin"><div class="lgpin"><small>Qo\u2018shilish ID</small><b>'+pinFmt(H.pin)+'</b><button class="lgb ghost sm" data-act="share">\ud83d\udd17 Havola</button></div><div id="lgqr" class="lgqr"></div></div>'+
     '<h2 class="lgh">'+esc(H.title)+'</h2><div class="lgset"'+(H.test?' hidden':'')+'><label>Savol vaqti</label>'+seg('time',[10,15,20,30],' s')+'<label>Har duelda savol</label>'+seg('nq',[3,5,7],'')+'</div><div class="lgnote" id="lgnote"></div>'+
     '<div class="lgcnt"><b id="lgcnt">0</b> ishtirokchi</div><div class="lggrid" id="lggrid"></div><div class="lgfoot"><button class="lgb go" data-act="draw" id="lgdraw" disabled>\ud83c\udfb2 Random qur\u2018a tashlash</button></div></div>');
+  if(window.Lobby){var q=function(s){return M.querySelector(s)};window.Lobby.host({mount:q('.lgc'),pin:q('.lgpin'),qr:q('#lgqr'),share:q('.lgpin [data-act=share]'),count:q('.lgcnt'),start:q('#lgdraw'),extra:[q('.lgh'),q('#lgnote')],grid:q('#lggrid'),settings:[q('.lgset:not([hidden])')]})}
   hLobbyUpdate();qr(joinUrl())}
 function hLobbyUpdate(){var g=$('#lggrid');if(!g||!H)return;var l=ros();$('#lgcnt').textContent=l.length;
   g.innerHTML=l.map(function(r){return '<div class="lgpt">'+av(r[2],52,r[1])+'<b>'+esc(r[1])+'</b></div>'}).join('')||'<p class="lgmut">Ishtirokchilar telefondan ID yoki QR orqali qo\u2018shiladi\u2026</p>';obs(g);
@@ -272,7 +273,9 @@ function pSnap(m){var first=!P.got,prev=P.S,samePour=!!(prev&&prev.ph==='pour'&&
 function pRender(prev){var S=P.S;modalClose();clearInterval(P.tm);
   if(S.ph==='pour'){pPour(prev);return}
   ({lobby:pLobby,draw:pDraw,pre:pPre,q:pQ,rev:pRev,tie:pTie,res:pRes,fin:pFin})[S.ph]()}
-function pLobby(){var S=P.S;view(topbar('<b class="lgchip">ID '+pinFmt(P.pin)+'</b>')+'<div class="lgc"><h2 class="lgh">'+esc(S.ttl)+'</h2><p class="lgmut">Tashkilotchi qur\u2018a tashlashini kuting\u2026</p><div class="lgcnt"><b>'+S.ros.length+'</b> ishtirokchi</div><div class="lggrid">'+S.ros.map(function(r){return '<div class="lgpt'+(r[0]===P.i?' me':'')+'">'+av(r[2],52,r[1])+'<b>'+esc(r[1])+'</b></div>'}).join('')+'</div></div>','pl')}
+function lbProf(){if(!P||!window.Lobby)return;window.Lobby.profile({n:P.n,a:P.a},function(n,a){if(!P||!P.S||P.S.ph!=='lobby')return;P.n=cleanName(n);P.a=a;lsSet(LSP,{pin:P.pin,pid:P.pid,n:P.n,a:P.a,ts:Date.now()});P.S.ros.forEach(function(r){if(r[0]===P.i){r[1]=P.n;r[2]=P.a}});pHello();pLobby()},function(){return!!(P&&P.S&&P.S.ph==='lobby')})}
+function pLobby(){var S=P.S;if(M.querySelector('#lgppl')){lgPeople();return}view(topbar('<b class="lgchip">ID '+pinFmt(P.pin)+'</b>')+'<div class="lgc"><h2 class="lgh">'+esc(S.ttl)+'</h2><p class="lgmut">Tashkilotchi qur\u2018a tashlashini kuting\u2026</p><div id="lged"></div><div class="lgcnt"><b id="lgpc">0</b> ishtirokchi</div><div id="lgppl"></div></div>','pl');if(window.Lobby)$('#lged').appendChild(window.Lobby.editButton(lbProf));lgPeople()}
+function lgPeople(){var l=P.S.ros.map(function(r){return r[0]===P.i?[r[0],P.n,P.a]:[r[0],r[1],r[2]]}),c=$('#lgpc');if(c)c.textContent=l.length;if(window.Lobby)window.Lobby.people($('#lgppl'),l,P.i)}
 function status(S,mm){var ros=rosMap(S);
   if(!mm){var out=S.ri>=0&&S.br&&S.br[S.ri]&&!mine(S,S.ri);return{e:out?'\ud83d\udc40':'\u23f3',t:out?'Siz turnirdan chiqdingiz':'Kuting',p:out?'Turnirni tomosha qiling \u2014 chempion kim bo\u2018ladi?':'Bosqich boshlanishini kuting.'}}
   if(mm.m[5]===1)return{e:'\ud83c\udf9f\ufe0f',t:'Omadli chipta (BYE)!',p:'Siz keyingi bosqichga avtomatik o\u2018tdingiz, raqibingizni kuting.'};

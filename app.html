@@ -2385,23 +2385,24 @@ window.confetti=function(x,y,n){if(matchMedia('(prefers-reduced-motion: reduce)'
 </script>
 <script defer src="/ai-test.js?v=10"></script>
 <script defer src="/qrcode.js"></script>
-<script defer src="/watch.js?v=1"></script>
-<script defer src="/live.js?v=18"></script>
-<script defer src="/league.js?v=9"></script>
-<script defer src="/race.js?v=3"></script>
+<script defer src="/watch.js?v=2"></script>
+<script defer src="/lobby.js?v=1"></script>
+<script defer src="/live.js?v=19"></script>
+<script defer src="/league.js?v=10"></script>
+<script defer src="/race.js?v=4"></script>
 <script>(function(){var L=null,rd=0,K=['idAdHost','idAdPlayer'];
-function load(){return L||(L=new Promise(function(ok,no){var s=document.createElement('script');s.src='/adventure.js?v=12';s.onload=function(){rd=1;ok()};s.onerror=function(){L=null;no()};document.head.appendChild(s)}))}
+function load(){return L||(L=new Promise(function(ok,no){var s=document.createElement('script');s.src='/adventure.js?v=13';s.onload=function(){rd=1;ok()};s.onerror=function(){L=null;no()};document.head.appendChild(s)}))}
 function act(){try{return K.some(function(k){var o=JSON.parse(sessionStorage.getItem(k)||'null');return !!(o&&o.pin&&Date.now()-o.ts<108e5&&o.ph!=='fin')})}catch(e){return false}}
 function say(m){if(window.LiveQuiz&&window.LiveQuiz.say)window.LiveQuiz.say(m)}
 function run(f,a){if(!rd)say('Sarguzasht yuklanmoqda…');load().then(function(){var A=window.Adventure;if(A&&!A._stub)A[f].apply(A,a);else say('Sarguzasht yuklanmadi — sahifani yangilang')},function(){say('Sarguzasht yuklanmadi — internetni tekshiring')})}
 window.Adventure={_stub:1,active:act,warm:function(){load()},host:function(l){run('host',[l])},join:function(s){run('join',[s])},open:function(){run('open',[])}};
 if(act())window.addEventListener('load',function(){setTimeout(load,900)})})();</script>
 <script>(function(){var RU={"Sarguzasht":"Приключение","O’rmon bo’ylab poyga":"Гонка по лесу","Sarguzashtni boshlash":"Начать приключение","15–30 daq":"15–30 мин","Hamma bir xil bosqichlardan o’tadi (ko’pi bilan 15 ta). Har bosqichda mahorat topshirig’i bor: stakan ostidan savolni topish, idishlarni qo’lda ushlab quyib saralash, pechenya chetini aylanib chiqish, rasm puzlini sudrab yig’ish — so’ng savol. Har bosqich 50 dan 1000 gacha ball beradi: topshiriq, to’g’ri javob va tezlik hisobga olinadi, ballsiz bosqich yo’q. Hamma tugatgach eng ko’p ball yig’gan g’olib bo’ladi.":"Все проходят одни и те же этапы (не больше 15). На каждом этапе задание на ловкость: найти вопрос под стаканом, руками переливать и сортировать жидкости, обвести печенье по контуру, перетаскивая собрать пазл-картинку — затем вопрос. Каждый этап даёт от 50 до 1000 баллов за задание, верный ответ и скорость, этапа без баллов не бывает. Когда все закончат, побеждает набравший больше всех баллов."},EN={"Sarguzasht":"Adventure","O’rmon bo’ylab poyga":"A race through the forest","Sarguzashtni boshlash":"Start the adventure","15–30 daq":"15–30 min","Hamma bir xil bosqichlardan o’tadi (ko’pi bilan 15 ta). Har bosqichda mahorat topshirig’i bor: stakan ostidan savolni topish, idishlarni qo’lda ushlab quyib saralash, pechenya chetini aylanib chiqish, rasm puzlini sudrab yig’ish — so’ng savol. Har bosqich 50 dan 1000 gacha ball beradi: topshiriq, to’g’ri javob va tezlik hisobga olinadi, ballsiz bosqich yo’q. Hamma tugatgach eng ko’p ball yig’gan g’olib bo’ladi.":"Everyone goes through the same stages (15 at most). Each stage has a skill task: find the question under a cup, pour and sort liquids by hand, trace around a cookie, drag and assemble a picture puzzle — then a question. Every stage is worth 50 to 1000 points for the task, a correct answer and speed; no stage gives zero. When everyone finishes, the highest score wins."};[[window.RX=window.RX||{},RU],[window.EN=window.EN||{},EN]].forEach(function(p){Object.keys(p[1]).forEach(function(k){if(!(k in p[0]))p[0][k]=p[1][k]})})})();</script>
-<script defer src="/cwlive.js?v=18"></script>
+<script defer src="/cwlive.js?v=20"></script>
 <script defer src="/wheel.js?v=3"></script>
-<script defer src="/crossword.js?v=24"></script>
-<script defer src="/wordsearch.js?v=11"></script>
-<script defer src="/wslive.js?v=3"></script>
+<script defer src="/crossword.js?v=25"></script>
+<script defer src="/wordsearch.js?v=12"></script>
+<script defer src="/wslive.js?v=5"></script>
 <script defer src="/debate.js?v=5"></script>
 <script>
 (function(){var r=document.getElementById('bnr');if(!r)return;var t=r.querySelector('.bnr-track'),sl=t.children,d=r.querySelectorAll('.bnr-dots button'),n=sl.length,cur=0,x=null,y=0,dx=0,drag=false,block=false,st,raf=0;

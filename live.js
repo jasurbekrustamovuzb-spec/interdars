@@ -341,6 +341,7 @@ function chipsHTML(){var s=H.set;
 function hLobby(){
   view(topbar('<b class="jq-ttl">'+esc(H.title)+'</b>')+'<div class="jq-lob"><section class="jq-card jq-jn"><div class="jq-pinbig">'+pinFmt(H.pin)+'</div><div class="jq-qrcode" id="jqqr"><div class="jq-qrw">QR…</div></div><button class="jq-share" data-act="share" aria-label="Ulashish" title="Ulashish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a3 3 0 1 0-2.83-4H13a3 3 0 0 0 .18 1.03L7.9 8.1a3 3 0 1 0 0 3.8l5.28 3.07A3 3 0 1 0 14 13.2L8.72 10.1a3.1 3.1 0 0 0 0-.2l5.3-3.07A3 3 0 0 0 16 8Z" fill="currentColor"/></svg></button><div class="jq-btns"><button class="jq-btn ghost" data-act="set">⚙ Sozlamalar</button><button class="jq-btn go" id="jqgo" data-act="start">▶ Boshlash</button></div></section>'
   +'<section class="jq-card jq-pls"><div class="jq-ph"><b>👥 <span id="jqcnt">0</span> ishtirokchi</b><button class="jq-lock" data-act="lock" id="jqlock"></button></div><div class="jq-grid" id="jqgrid"></div><div class="jq-empty" id="jqempty"><div class="bob"><span>🦉</span><span>🦊</span><span>🐬</span><span>🧙‍♀️</span></div><p>Ishtirokchilar kutilmoqda…<br><small>Telefondan QR kodni skanerlang yoki ID kiriting</small></p></div></section></div>','host');
+  if(window.Lobby){var q=function(s){return M.querySelector(s)};window.Lobby.host({mount:q('.jq-lob'),pin:q('.jq-pinbig'),qr:q('#jqqr'),share:q('.jq-share'),count:q('.jq-ph'),start:q('#jqgo'),buttons:[q('#jqlock'),q('[data-act=set]')],grid:q('#jqgrid'),after:[q('#jqempty')]})}
   hLobbyUpdate();qr(joinUrl())}
 function hLobbyUpdate(){
   if(!H||H.ph!=='lobby')return;var l=roster(),g=$('#jqgrid');if(!g)return;setGridSize(g,l.length);syncGrid(g,l,{kick:true,sz:62});
@@ -447,7 +448,7 @@ function pRender(){
   ({lobby:pLobby,count:pCount,info:pInfo,q:pQ,rev:pRev,board:pBoard,fin:pFin})[P.ph]()}
 function pTop(){return topbar('<b class="jq-chip">ID '+pinFmt(P.pin)+'</b>')}
 function pLobby(){
-  view(pTop()+'<div class="jq-pl"><p class="jq-wait">Siz test xonasidasiz! Tashkilotchi boshlashini kuting<span class="dots"></span></p><div class="jq-ph"><b>👥 <span id="jqcnt">0</span> ishtirokchi</b></div><div class="jq-grid sm" id="jqgrid"></div></div>','pl lobby');pLobbyUpdate()}
+  view(pTop()+'<div class="jq-pl"><p class="jq-wait">Siz test xonasidasiz! Tashkilotchi boshlashini kuting<span class="dots"></span></p><div class="jq-ph"><b>👥 <span id="jqcnt">0</span> ishtirokchi</b></div><div class="jq-grid sm" id="jqgrid"></div></div>','pl lobby');var w=M.querySelector('.jq-wait');if(w&&window.Lobby)w.parentNode.insertBefore(window.Lobby.editButton(pEdit),w.nextSibling);pLobbyUpdate()}
 function pLobbyUpdate(){var g=$('#jqgrid');if(!g||!P)return;var mid=P.i!=null?P.i:'me',l=(P.ros||[]).map(function(r){return r[0]===mid?[r[0],P.n,P.a]:r});if(!l.some(function(r){return r[0]===mid}))l.unshift([mid,P.n,P.a]);setGridSize(g,l.length+30);syncGrid(g,l,{me:mid,sz:48});var c=$('#jqcnt');if(c)c.textContent=l.length}
 function pCount(){view(pTop()+'<div class="jq-cd"><small>Tayyor bo‘ling!</small><div class="jq-big" id="jqbig" data-n="">3</div><p>'+esc(P.ttl||'')+'</p></div>','pl');
   var tick=function(){var rem=P.dl-performance.now(),s=Math.max(1,Math.ceil(rem/1000)),b=$('#jqbig');if(b&&b.dataset.n!==String(s)){b.dataset.n=s;b.textContent=s;pulse(b);S.tick()}};tick();PT=setInterval(tick,100)}
