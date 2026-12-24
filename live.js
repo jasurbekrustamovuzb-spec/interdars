@@ -63,9 +63,9 @@ function loadAvatarCategory(id){var c=AV_CATEGORIES.find(function(x){return x.id
 function categoryForAvatar(i){return AV_CATEGORIES.find(function(c){return c.ids.indexOf(i)>=0})||AV_CATEGORIES[0]}
 /* Ekranda ko‘ringan hamma harakatli avatar o‘ynaydi. Qurilma qotmasligi uchun faqat juda yuqori chegara bor;
    o‘z avatari har doim birinchi navbatda. */
-function avLimit(){var weak=(navigator.deviceMemory||8)<=2,small=innerWidth<760;return small?(weak?6:16):(weak?12:40)}
+function avLimit(){var weak=(navigator.deviceMemory||8)<=2,small=innerWidth<760;return small?(weak?6:18):(weak?12:40)}
 function playVisibleAvVideos(){AVVisible.forEach(function(v){if(!v.isConnected)AVVisible.delete(v)});if(document.hidden)return;
-  var mineV=function(v){return v.closest&&v.closest('.me,.lbx-avw')?0:1},limit=avLimit();
+  var mineV=function(v){if(!v.closest)return 2;return v.closest('.jq-prev,.lbx-prev')?0:v.closest('.jq-avg,.lbx-avs')?1:v.closest('.me,.lbx-avw')?2:3},limit=avLimit();
   Array.from(AVVisible).sort(function(a,b){return mineV(a)-mineV(b)}).forEach(function(v,k){if(k<limit){if(v.paused){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){})}}else v.pause()})}
 /* ilovaga qaytganda, video tayyor bo‘lganda yoki ekranga tegilganda to‘xtab qolganlari qayta yuradi */
 var avRaf=0;function avWake(){if(avRaf||!AVVisible.size)return;avRaf=requestAnimationFrame(function(){avRaf=0;playVisibleAvVideos()})}
@@ -74,7 +74,7 @@ var avRaf=0;function avWake(){if(avRaf||!AVVisible.size)return;avRaf=requestAnim
 function observeAvVideos(root){if(!root)return;var videos=$$('.jq-av-video',root);if(!videos.length)return;if(!AVObserver&&'IntersectionObserver'in window)AVObserver=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)AVVisible.add(e.target);else{AVVisible.delete(e.target);e.target.pause()}});playVisibleAvVideos()},{rootMargin:'0px',threshold:.15});videos.forEach(function(v){if(!v.dataset.avBound){v.dataset.avBound='1';v.addEventListener('loadeddata',function(){var f=$('.jq-av-fallback',v.parentNode);if(f)f.remove()},{once:true});v.addEventListener('error',function(){var n=v.parentNode,i=+(n.dataset.avatarIndex||0);n.innerHTML='<span class="jq-av-fallback">'+(AV[i]||AV[0])[0]+'</span>'},{once:true})}if(AVObserver)AVObserver.observe(v);else AVVisible.add(v)});if(!AVObserver)playVisibleAvVideos()}
 function pauseAvVideos(root){if(!root)return;$$('.jq-av-video',root).forEach(function(v){v.pause();AVVisible.delete(v)});playVisibleAvVideos()}
 function resumeAvVideos(root){if(!root)return;$$('.jq-av-video',root).forEach(function(v){if(AVObserver){AVObserver.unobserve(v);AVObserver.observe(v)}})}
-function refreshAvNodes(i){var nodes=$$('[data-avatar-index="'+i+'"]');nodes.forEach(function(n){n.innerHTML=avContent(i);var media=$('img,video',n);if(media)media.addEventListener('error',function(){n.innerHTML='<span class="jq-av-fallback">'+(AV[i]||AV[0])[0]+'</span>'},{once:true})});var m=$('#jqmod');observeAvVideos(m&&!m.hidden?m:M)}
+function refreshAvNodes(i){var nodes=$$('[data-avatar-index="'+i+'"]');nodes.forEach(function(n){n.innerHTML=avContent(i);var media=$('img,video',n);if(media)media.addEventListener('error',function(){n.innerHTML='<span class="jq-av-fallback">'+(AV[i]||AV[0])[0]+'</span>'},{once:true})});/* har qanday oynadagi (boshqa o‘yinlar xonasi ham) videoni kuzatuvga olamiz */observeAvVideos(document.body)}
 function say(m){var t=$('#jqtoast');if(!t){t=document.createElement('div');t.id='jqtoast';t.className='jq-toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){t.classList.remove('on')},2800)}
 function pulse(el){if(!el)return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse')}
 function after(ms,fn){var t=setTimeout(fn,ms);TM.push(t);return t}

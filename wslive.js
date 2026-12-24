@@ -154,6 +154,7 @@ function hLobby(){
   hLobbyUpdate();qr(joinUrl())}
 function hLobbyUpdate(){var g=$('#wslgrid');if(!g||!H)return;var l=plist().filter(function(p){return!p.gone});
   $('#wslcnt').textContent=l.length;
+  var sig=JSON.stringify(l.map(function(p){return [p.n,p.a]}));if(g.dataset.sig===sig){var sb=$('#wslstart');if(sb)sb.disabled=l.length<1;return}g.dataset.sig=sig;
   g.innerHTML=l.map(function(p,k){return '<div class="wsl-pt" style="--k:'+Math.min(k,10)+'">'+av(p.a,52,p.n)+'<b>'+esc(p.n)+'</b></div>'}).join('')||'<p class="wsl-mut">Ishtirokchilar telefondan ID yoki QR orqali qo‘shiladi…</p>';
   obs(g);var b=$('#wslstart');if(b)b.disabled=l.length<1}
 function hTick(){if(!H||H.ph!=='play')return;var r=hRem();
