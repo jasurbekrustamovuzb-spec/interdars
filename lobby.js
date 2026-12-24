@@ -21,7 +21,9 @@ function css(){if(document.getElementById('lbx-css'))return;var s=el('style');s.
 +'.lbx-bar .lbx-gear{border:0;border-radius:14px;padding:10px 14px;background:rgba(255,255,255,.14);color:#fff;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}.lbx-bar .lbx-gear[aria-expanded=true]{background:#FFC53D;color:#1B2150}.lbx-set{position:fixed;inset:0;z-index:100300;display:flex;padding:16px;box-sizing:border-box;overflow:auto;background:rgba(8,10,30,.28);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}.lbx-card{margin:auto;width:min(520px,100%);box-sizing:border-box;border-radius:22px;padding:12px;color:#fff;background:rgba(27,33,80,.74);border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 50px rgba(0,0,0,.4)}.lbx-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding-left:6px;font:800 16px Nunito,system-ui,sans-serif}.lbx-x{width:34px;height:34px;flex:none;padding:0;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font:800 15px/1 system-ui,sans-serif;cursor:pointer}.lbx-x:hover{background:rgba(255,255,255,.28)}.lbx-set[hidden]{display:none}'
 +'@media(max-width:760px){.lbx-h{display:flex;flex-direction:column;overflow-y:auto;flex:1 1 0}.lbx-l{overflow:visible;flex:none;order:-1}.lbx-r{display:contents}.lbx-r>*{flex:none}.lbx-r>.lbx-bar{order:-2}.lbx-h .lbx-qr{width:min(100%,380px)}.lbx-bar{top:0}}'
 +'.lbx-me{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}'
-+'.lbx-edit{border:0;border-radius:99px;padding:10px 18px;background:#fff;color:#1B2150;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2);flex:none}'
++'.lbx-avw{position:relative;display:inline-grid;place-items:center;cursor:pointer}.lbx-pen{position:absolute;right:-8px;bottom:-4px;width:34px;height:34px;display:grid;place-items:center;padding:0;border:3px solid #1B2150;border-radius:50%;background:#FFC53D;font-size:14px;line-height:1;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.35);z-index:2}.lbx-pen:hover{transform:scale(1.1)}'
++'.lbx-i{width:40px;height:40px;flex:none;margin:0 4px;padding:0;border:2px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font:italic 800 20px/1 Georgia,serif;cursor:pointer}'
++'.lbx-info{z-index:100450}.lbx-info .lbx-card{text-align:left;font:600 14.5px/1.5 Nunito,system-ui,sans-serif}.lbx-info p{margin:4px 6px 8px}.lbx-info ul{margin:0 6px 6px;padding-left:20px}.lbx-info li{margin:4px 0}'
 +'.lbx-pls{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px;width:100%;max-width:720px;margin:0 auto;align-content:start}'
 +'.lbx-p{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:10px 4px;border-radius:16px;background:rgba(128,128,170,.18);border:2px solid transparent;animation:lbx-in .35s ease}.lbx-p b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbx-p.me{border-color:#FFC53D;background:rgba(255,197,61,.22)}'
 +'@keyframes lbx-in{from{transform:scale(.6);opacity:0}}@media(prefers-reduced-motion:reduce){.lbx-p{animation:none}}'
@@ -60,7 +62,39 @@ function people(box,list,me){if(!box)return;css();box.classList.add('lbx-pls');v
     if(c.dataset.sig!==sig){c.dataset.sig=sig;c.innerHTML='';c.appendChild(av(r[2],52,r[1]));c.appendChild(el('b',null,r[1]));obs(c)}
     if(box.children[k]!==c)box.insertBefore(c,box.children[k]||null)});
   Object.keys(old).forEach(function(k){old[k].remove()})}
-function editButton(cb){css();var b=el('button','lbx-edit','✏️ Profilni tahrirlash');b.type='button';b.onclick=cb;return b}
+/* Avatar burchagidagi qalamcha: bosilsa profil tahrirlanadi */
+function pencil(avatar,cb,act){if(!avatar||!avatar.parentNode)return;css();
+  var w=el('span','lbx-avw'),b=el('button','lbx-pen','✏️');b.type='button';b.title='Profilni tahrirlash';b.setAttribute('aria-label',b.title);
+  if(act)b.setAttribute('data-act',act);if(cb)b.onclick=cb;
+  avatar.parentNode.insertBefore(w,avatar);w.appendChild(avatar);w.appendChild(b);
+  if(!act)w.onclick=function(e){if(e.target!==b&&!b.contains(e.target))b.click()}}
+/* alohida avatari yo'q zallar uchun: avatar + ism + qalamcha */
+function mine(box,a,n,cb){if(!box)return;css();var sig=a+'|'+n;if(box.dataset.sig===sig&&box.firstChild)return;
+  box.dataset.sig=sig;box.className='lbx-me';box.innerHTML='';var v=av(a,84,n);box.appendChild(v);box.appendChild(el('b',null,n));pencil(v,cb);obs(box)}
+
+var ABOUT={
+ quiz:['⚡ Jonli viktorina','Savollar hammaga bir vaqtda chiqadi, javobni o‘z telefoningizdan tanlaysiz.',['Tashkilotchi boshlashini kuting','Vaqt tugamasdan javob bering','Tez va to‘g‘ri javob ko‘proq ball keltiradi']],
+ dars:['📚 Interaktiv dars','Mavzu qismlarga bo‘lib o‘tiladi: tushuntirish va topshiriqlar navbatma-navbat keladi.',['Tushuntirishni diqqat bilan o‘qing','Topshiriqlarga telefoningizdan javob bering','Yakunda natijangizni ko‘rasiz']],
+ ws:['🔎 So‘z qidiruv','Harflar maydoni ichiga yashiringan atamalarni topasiz.',['Atama harflarini ketma-ket belgilang','Har bir topilgan atama ball beradi','Ko‘proq va tezroq topgan yuqori o‘rin oladi']],
+ cw:['🧩 Krossvord','Ta’riflarga qarab so‘zlarni topib, kataklarni to‘ldirasiz.',['So‘zni tanlab, ta’rifini o‘qing','Javob harflarini kataklarga yozing','Jamoaviy rejimda jamoa bitta krossvordni birga yechadi']],
+ race:['🏁 Jamoaviy jang','Ishtirokchilar tasodifiy jamoalarga bo‘linib, marraga poyga qiladi.',['To‘g‘ri javob faqat bitta jamoadoshingiz telefonida bo‘ladi','Jamoa bilan gaplashib, kimda ekanini toping','Xato variant bosilsa, jamoa boshiga qaytadi']],
+ league:['🏆 Chempionlar ligasi','Yakkama-yakka bellashuvlardan iborat saralash turniri.',['Juftliklar qur’a orqali tuziladi','Duelda g‘olib bo‘lgan keyingi bosqichga o‘tadi','Teng natija bo‘lsa, Quyish dueli hal qiladi']],
+ cola:['🥤 Kola sinovi','Ikki ishtirokchi navbat bilan stakanga kola quyadi.',['Navbatingizda xohlagan miqdorda quying','Stakandan toshirib yubormang','Toshirib yuborgan yutqazadi']],
+ adv:['🌲 Sarguzasht','O‘rmon bo‘ylab yurib, marraga yetib borasiz. Har kim o‘z tezligida yuradi.',['Yo‘ldagi mahorat topshirig‘ini bajaring','Keyin ochilgan savolga javob bering','To‘g‘ri javob sizni oldinga siljitadi']]
+};
+var inf=null,infT=0;
+function infoClose(){if(inf){inf.remove();inf=null}clearInterval(infT)}
+function infoOpen(d,root){infoClose();css();inf=el('div','lbx-set lbx-info');var c=el('div','lbx-card'),h=el('div','lbx-head'),x=el('button','lbx-x','✕'),ul=el('ul');
+  x.type='button';x.title='Yopish';x.setAttribute('aria-label','Yopish');x.onclick=infoClose;h.appendChild(el('span',null,d[0]));h.appendChild(x);
+  c.appendChild(h);c.appendChild(el('p',null,d[1]));d[2].forEach(function(t){ul.appendChild(el('li',null,t))});c.appendChild(ul);
+  c.setAttribute('role','dialog');c.setAttribute('aria-label',d[0]);inf.appendChild(c);inf.onclick=function(e){if(e.target===inf)infoClose()};document.body.appendChild(inf);
+  /* kutish zali tugasa (o'yin boshlansa yoki chiqilsa) oyna o'zi yopiladi */
+  infT=setInterval(function(){if(!root.isConnected||!root.querySelector('.lbx-i'))infoClose()},300)}
+/* tepa panel burchagidagi "i" */
+function info(root,key){var d=ABOUT[key];if(!root||!d||root.querySelector('.lbx-i'))return;css();var sp=root.querySelector('.sp');if(!sp)return;
+  var b=el('button','lbx-i','i');b.type='button';b.title='Metod haqida';b.setAttribute('aria-label',b.title);b.onclick=function(){infoOpen(d,root)};
+  sp.parentNode.insertBefore(b,sp.nextSibling)}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')infoClose()});
 
 var mod=null,timer=0;
 function close(){if(mod){mod.remove();mod=null}clearInterval(timer)}
@@ -78,10 +112,10 @@ function profile(cur,save,alive){close();css();var cats=LQ().avCats||[],E={n:cur
   ok.onclick=function(){var n=inp.value.trim().slice(0,20);if(!n){inp.focus();return}close();if(LQ().saveProf)LQ().saveProf(n,E.a);save(n,E.a)};
   row.appendChild(no);row.appendChild(ok);box.appendChild(row);mod.appendChild(box);paint();show();document.body.appendChild(mod);center();if(alive)timer=setInterval(function(){if(!alive())close()},300)}
 /* oynadan tashqariga bosilsa yoki Esc: sozlamalar yopiladi */
-function shut(){var p=document.querySelector('.lbx-set:not([hidden])');if(p)p.parentNode.querySelector('.lbx-gear').click()}
+function shut(){var p=document.querySelector('.lbx-set:not([hidden]):not(.lbx-info)');if(p)p.parentNode.querySelector('.lbx-gear').click()}
 document.addEventListener('click',function(e){if(e.target.closest&&!e.target.closest('.lbx-card,.lbx-gear'))shut()},true);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')shut()});
-window.Lobby={host:host,people:people,editButton:editButton,profile:profile};
+window.Lobby={host:host,people:people,pencil:pencil,mine:mine,info:info,profile:profile};
 })();
 
 /* Avatar kategoriyalarini klaviatura emojilari kabi surib almashtirish (live.js, lobby.js, adventure.js oynalari) */

@@ -208,7 +208,7 @@ function lbProf(){if(!P||!window.Lobby)return;window.Lobby.profile({n:P.n,a:P.a}
 function pRender(){var S=P.S;if(!S||S.ph!=='lobby')return;
   var info='';
   if(S.lim)info+='<p>⏳ Vaqt: <b>'+Math.round(S.lim/60)+' daqiqa</b></p>';
-  view(topbar('<b class="wsl-chip">Kutish xonasi</b>')+'<div class="wsl-c lobby"><div class="wsl-cd"><div class="wsl-me">'+av(P.a,84,P.n)+'<b>'+esc(P.n)+'</b></div><h2>Siz xonadasiz!</h2><div class="wsl-inf">'+info+'</div><div class="wsl-cnt"><b id="wslcnt">'+S.ros.filter(function(r){return!r[3]}).length+'</b> ishtirokchi</div></div><div id="wslppl"></div></div>');var me=M.querySelector('.wsl-me');if(me&&window.Lobby)me.parentNode.insertBefore(window.Lobby.editButton(lbProf),me.nextSibling);pLobbyUpdate()}
+  view(topbar('<b class="wsl-chip">Kutish xonasi</b>')+'<div class="wsl-c lobby"><div class="wsl-cd"><div class="wsl-me">'+av(P.a,84,P.n)+'<b>'+esc(P.n)+'</b></div><h2>Siz xonadasiz!</h2><div class="wsl-inf">'+info+'</div><div class="wsl-cnt"><b id="wslcnt">'+S.ros.filter(function(r){return!r[3]}).length+'</b> ishtirokchi</div></div><div id="wslppl"></div></div>');var me=M.querySelector('.wsl-me');if(me&&window.Lobby)window.Lobby.pencil(me.firstElementChild,lbProf);if(window.Lobby)window.Lobby.info(M,'ws');pLobbyUpdate()}
 function pLobbyUpdate(){var c=$('#wslcnt');if(!c||!P.S)return;c.textContent=P.S.ros.filter(function(r){return!r[3]}).length;if(window.Lobby)window.Lobby.people($('#wslppl'),P.S.ros.filter(function(r){return!r[3]}).map(function(r){return r[0]===P.i?[r[0],P.n,P.a]:[r[0],r[1],r[2]]}),P.i)}
 function pStart(){if(!P||P.playing||!P.ws)return;
   if(!window.WordSearch||!window.WordSearch.play){say('So‘z qidiruv yuklanmadi — sahifani yangilang');return}

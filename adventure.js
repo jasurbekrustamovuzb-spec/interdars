@@ -391,13 +391,13 @@ function pSnap(m){var first=!P.got,prev=P.S;P.got=true;conn(false);if(m.you)P.i=
   if(m.ph==='lobby')pLobbyUpdate();else if(m.ph==='play')pStrip()}
 function pRender(){var S=P.S;if(!S)return;pClear();R.classList.remove('cupmode');
   if($('#admod').dataset.k==='prof'&&S.ph!=='lobby')modalClose();
-  if(S.ph==='lobby'){view(topbar('<b class="adchip">Kutish xonasi</b>')+'<div class="adc lobby"><div class="adcd"><div class="adme" id="adme"></div><button class="adb ghost sm" data-act="prof">✏️ Profilni tahrirlash</button><h2>Siz xonadasiz!</h2><p>Tashkilotchi boshlashini kuting.</p></div><div class="adcnt"><b id="adcnt">0</b> ishtirokchi</div><div class="adgrid" id="adgrid"></div></div>','pl');pLobbyMe();pLobbyUpdate()}
+  if(S.ph==='lobby'){view(topbar('<b class="adchip">Kutish xonasi</b>')+'<div class="adc lobby"><div class="adcd"><div class="adme" id="adme"></div><h2>Siz xonadasiz!</h2><p>Tashkilotchi boshlashini kuting.</p></div><div class="adcnt"><b id="adcnt">0</b> ishtirokchi</div><div class="adgrid" id="adgrid"></div></div>','pl');pLobbyMe();if(window.Lobby)window.Lobby.info(M,'adv');pLobbyUpdate()}
   else if(S.ph==='count'){view(topbar('<b class="adchip">Tayyor bo‘ling</b>')+'<div class="adc"><div class="adcount"><div class="adnum" id="adnum">3</div><h2 class="adh">Diqqat bilan bo‘ling!</h2><p class="admut c">Har xil topshiriqlar kutmoqda — diqqat bilan o‘qing 👀</p></div></div>','pl');
     ['3','2','1','Marsh!'].forEach(function(t,k){pT(k*(COUNTMS-600)/3,function(){var n=$('#adnum');if(n){n.textContent=t;n.classList.remove('pulse');void n.offsetWidth;n.classList.add('pulse');n.classList.toggle('go',k===3)}})})}
   else if(S.ph==='play'){view(topbar()+'<div class="adprog" id="adprog"></div><div class="adbody" id="adbody"></div>','pl play');pStrip();
     if(P.fin)pWaitFin();else if(P.pq){var e=P.pq;P.pq=null;encShow(e)}else{$('#adbody').innerHTML='<div class="adcd"><div class="adspin"></div><p>Yo‘l tayyorlanmoqda…</p></div>';pT(2500,pHello)}}
   else if(S.ph==='fin')pFin()}
-function pLobbyMe(){var m=$('#adme');if(m){m.innerHTML=av(P.a,84,P.n)+'<b>'+esc(P.n)+'</b>';obs(m)}}
+function pLobbyMe(){var m=$('#adme');if(m){m.innerHTML=av(P.a,84,P.n)+'<b>'+esc(P.n)+'</b>';if(window.Lobby)window.Lobby.pencil(m.firstElementChild,null,'prof');obs(m)}}
 function pLobbyUpdate(){var g=$('#adgrid');if(!g||!P.S||!P.S.ros)return;var l=P.S.ros.filter(function(r){return!r[5]});$('#adcnt').textContent=l.length;gridSync(g,l,P.i)}
 /* profil: ism va avatar (avatarlar ro‘yxati live.js dan olinadi) */
 var E=null;
