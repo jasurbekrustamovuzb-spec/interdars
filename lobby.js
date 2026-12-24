@@ -76,7 +76,7 @@ window.Lobby={host:host,people:people,editButton:editButton,profile:profile};
 
 /* Avatar kategoriyalarini klaviatura emojilari kabi surib almashtirish (live.js, lobby.js, adventure.js oynalari) */
 (function(){var SEL='.lbx-avs,.adavg,.jq-avg',g=null,x=0,y=0,dx=0,dir=0,mute=0;
-var st=document.createElement('style');st.textContent=SEL+'{touch-action:pan-y;overscroll-behavior:contain;min-height:150px;align-content:start}';document.head.appendChild(st);
+var st=document.createElement('style');st.textContent=SEL+'{touch-action:pan-y}';document.head.appendChild(st);
 function tabs(){var p=g.parentNode,t=null;while(p&&!(t=p.querySelector('.lbx-cats,#adcats,.jq-avcats')))p=p.parentNode;return t}
 function idx(b){for(var i=0;i<b.length;i++)if(b[i].classList.contains('on'))return i;return 0}
 function move(v,anim){g.style.transition=anim?'transform .18s ease,opacity .18s ease':'none';g.style.transform=v?'translateX('+v+'px)':'';g.style.opacity=v?String(Math.max(.35,1-Math.abs(v)/g.clientWidth)):''}
@@ -87,7 +87,7 @@ document.addEventListener('touchmove',function(e){if(!g)return;var a=e.touches[0
 function end(e){if(!g)return;var el=g;if(dir===1){mute=Date.now()+350;var t=tabs(),b=t?t.children:[],i=idx(b),j=i+(dx<0?1:-1);
   if(e.type==='touchend'&&Math.abs(dx)>45&&b[j]){var w=el.clientWidth,s=dx<0?1:-1,tab=b[j];mute=0;tab.click();mute=Date.now()+350;
     move(s*w*.5);void el.offsetWidth;move(0,true);el.scrollTop=0;
-    var cur=(tabs()||t).children[j];if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'})}
+    var cur=(tabs()||t).children[j];if(cur){var p=cur.parentNode,cr=cur.getBoundingClientRect(),pr=p.getBoundingClientRect();p.scrollLeft+=cr.left+cr.width/2-(pr.left+pr.width/2)}}
   else move(0,true)}g=null}
 document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
 /* surishdan keyin avatar tasodifan tanlanib qolmasin */

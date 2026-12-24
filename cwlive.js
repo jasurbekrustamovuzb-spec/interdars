@@ -216,11 +216,11 @@ function hLobbyUpdate(){var g=$('#cwgrid');if(!g||!H)return;var l=plist().filter
     return '<div class="cwpt'+(T?' tt':'')+'"'+(T?' style="--c:'+T.c+'"':'')+'>'+av(p.a,52,p.n)+'<b>'+esc(p.n)+'</b>'+(team?'<em>'+(T?T.e+' '+T.n.replace(' jamoa',''):'')+'</em>':'')+'</div>'}).join('')||'<p class="cwmut">Ishtirokchilar telefondan ID yoki QR orqali qo‘shiladi…</p>';
   obs(g);
   var b=$('#cwstart');if(b)b.disabled=l.length<(team?2:1);
-  var nt=$('#cwnote');if(nt){if(!team)nt.innerHTML='Har kim o‘z krossvordini yechadi, natijalar solishtiriladi';
+  var nt=$('#cwnote');if(nt){if(!team)nt.innerHTML='';
     else if(l.length<2)nt.innerHTML='Jamoaviy rejim uchun kamida <b>2</b> ishtirokchi kerak';
     else if(H.pk==='rand'){var tc=minTeams(l.length,H.tc);nt.innerHTML='Boshlaganda <b>'+tc+'</b> jamoaga tasodifiy bo‘linadi'}
     else if(H.pk==='host')nt.innerHTML=HSEL!=null?'Endi jamoadagi <b>bo‘sh o‘rinni</b> bosing':'Ishtirokchini bosib tanlang, so‘ng jamoadagi <b>bo‘sh o‘rinni</b> bosing. Joylashmaganlar boshlanganda o‘zi joylashadi';
-    else nt.innerHTML='O‘quvchilar telefonida <b>bo‘sh o‘rinni bosib</b> jamoasini tanlaydi va joyini almashtira oladi. Tanlamaganlar boshlanganda o‘zi joylashadi'}}
+    else nt.innerHTML='O‘quvchilar telefonida <b>bo‘sh o‘rinni bosib</b> jamoasini tanlaydi va joyini almashtira oladi. Tanlamaganlar boshlanganda o‘zi joylashadi';nt.style.display=nt.innerHTML?'':'none'}}
 /* o‘rinlar setkasi: kind = 'p' (ishtirokchi: bo‘sh o‘rinni bosadi), 'h' (mezbon belgilaydi: avval ishtirokchi, keyin o‘rin), 'r' (faqat ko‘rish) */
 function seatsHtml(S,me,kind,sel){var live=S.ros.filter(function(r){return!r[4]}),cap=S.cap||3,h='<div class="cwsg">',t,s;
   for(t=0;t<S.tc;t++){var T=tm(t),seats=[],cnt=0;
@@ -299,7 +299,7 @@ function pSnap(m){var first=!P.got,prev=P.S;P.got=true;conn(false);if(m.you)P.i=
 function lbProf(){if(!P||!window.Lobby)return;window.Lobby.profile({n:P.n,a:P.a},function(n,a){if(!P||!P.S||P.S.ph!=='lobby')return;P.n=cleanName(n);P.a=a;lsSet(LSP,{pin:P.pin,pid:P.pid,n:P.n,a:P.a,ts:Date.now()});P.S.ros.forEach(function(r){if(r[0]===P.i){r[1]=P.n;r[2]=P.a}});pHello();pRender()},function(){return!!(P&&P.S&&P.S.ph==='lobby')})}
 function pRender(){var S=P.S;if(!S||S.ph!=='lobby')return;
   var team=S.mode==='team',my=myTeam(),info='';
-  if(!team)info='<p>Har kim o‘z krossvordini yechadi. Tashkilotchi boshlashini kuting.</p>';
+  if(!team)info='';
   else if(S.pk==='rand')info='<p>Jamoalar boshlanganda tasodifiy tuziladi.</p>';
   else if(S.pk==='host')info=(my>=0&&my<S.tc?'<p>Jamoangiz: <b style="color:'+tm(my).c+'">'+tm(my).e+' '+tm(my).n+'</b></p>':'<p>Tashkilotchi jamoangizni belgilaydi…</p>')+seatsHtml(S,P.i,'r');
   else{info='<p>'+(my>=0&&my<S.tc?'Jamoangiz: <b style="color:'+tm(my).c+'">'+tm(my).e+' '+tm(my).n+'</b> · boshqa joyga o‘tish uchun bo‘sh o‘rinni bosing':'<b>Bo‘sh o‘rinni bosing</b> — jamoangiz shu yerda tanlanadi')+'</p>'+seatsHtml(S,P.i,'p')}

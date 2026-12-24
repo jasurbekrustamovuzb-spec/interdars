@@ -206,7 +206,7 @@ function pSnap(m){var first=!P.got,prev=P.S;P.got=true;conn(false);if(m.you)P.i=
   if(first||!prev||prev.ph!==m.ph||prev.lim!==m.lim)pRender();else pLobbyUpdate()}
 function lbProf(){if(!P||!window.Lobby)return;window.Lobby.profile({n:P.n,a:P.a},function(n,a){if(!P||!P.S||P.S.ph!=='lobby')return;P.n=cleanName(n);P.a=a;lsSet(LSP,{pin:P.pin,pid:P.pid,n:P.n,a:P.a,ts:Date.now()});P.S.ros.forEach(function(r){if(r[0]===P.i){r[1]=P.n;r[2]=P.a}});pHello();pRender()},function(){return!!(P&&P.S&&P.S.ph==='lobby')})}
 function pRender(){var S=P.S;if(!S||S.ph!=='lobby')return;
-  var info='<p>Har kim o‘z to‘rini yechadi. Tashkilotchi boshlashini kuting.</p>';
+  var info='';
   if(S.lim)info+='<p>⏳ Vaqt: <b>'+Math.round(S.lim/60)+' daqiqa</b></p>';
   view(topbar('<b class="wsl-chip">Kutish xonasi</b>')+'<div class="wsl-c lobby"><div class="wsl-cd"><div class="wsl-me">'+av(P.a,84,P.n)+'<b>'+esc(P.n)+'</b></div><h2>Siz xonadasiz!</h2><div class="wsl-inf">'+info+'</div><div class="wsl-cnt"><b id="wslcnt">'+S.ros.filter(function(r){return!r[3]}).length+'</b> ishtirokchi</div></div><div id="wslppl"></div></div>');var me=M.querySelector('.wsl-me');if(me&&window.Lobby)me.parentNode.insertBefore(window.Lobby.editButton(lbProf),me.nextSibling);pLobbyUpdate()}
 function pLobbyUpdate(){var c=$('#wslcnt');if(!c||!P.S)return;c.textContent=P.S.ros.filter(function(r){return!r[3]}).length;if(window.Lobby)window.Lobby.people($('#wslppl'),P.S.ros.filter(function(r){return!r[3]}).map(function(r){return r[0]===P.i?[r[0],P.n,P.a]:[r[0],r[1],r[2]]}),P.i)}
