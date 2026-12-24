@@ -29,7 +29,7 @@ function css(){if(document.getElementById('lbx-css'))return;var s=el('style');s.
 +'.lbx-box{width:min(560px,100%);max-height:94vh;overflow:auto;border-radius:20px;background:#fff;color:#1B2150;padding:18px;font:600 14px/1.4 Nunito,system-ui,sans-serif;text-align:center;box-sizing:border-box}.lbx-box h3{margin:0 0 10px}'
 +'.lbx-box input{width:100%;box-sizing:border-box;padding:11px 14px;border:2px solid #E3E7F8;border-radius:12px;font:700 16px Nunito,system-ui,sans-serif;color:#1B2150;background:#fff}'
 +'.lbx-prev{display:flex;justify-content:center;margin:0 0 12px}.lbx-cats{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;margin:12px 0;padding-bottom:4px;scrollbar-width:none}.lbx-cats::-webkit-scrollbar{display:none}.lbx-cats button{flex:0 0 auto;white-space:nowrap}.lbx-box button{border:0;border-radius:11px;padding:8px 12px;font:800 13px Nunito,system-ui,sans-serif;background:#EEF0FB;color:#1B2150;cursor:pointer}.lbx-box button.on{background:#4B6BFF;color:#fff}'
-+'.lbx-avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-height:42vh;overflow:auto;padding:2px}.lbx-avs button{display:grid;place-items:center;padding:6px}.lbx-btns2{display:flex;gap:10px;justify-content:center;margin-top:14px}';
++'.lbx-avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;height:42vh;align-content:start;overflow:auto;padding:2px}.lbx-avs button{display:grid;place-items:center;padding:6px}.lbx-btns2{display:flex;gap:10px;justify-content:center;margin-top:14px}';
 document.head.appendChild(s)}
 
 /* Ustoz: mavjud elementlarni (tugma, id, hodisalar saqlanadi) ikki ustunga qayta joylaydi.
