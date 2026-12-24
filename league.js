@@ -204,7 +204,7 @@ function hPourTurn(msg){if(!H||H.ph!=='pour'||!msg||!Array.isArray(msg.mi)||!msg
 
 /* ----- tashkilotchi ekranlari ----- */
 function hRender(){if(!H)return;if(hostTimerFrame){cancelAnimationFrame(hostTimerFrame);hostTimerFrame=0}modalClose();({lobby:hLobby,draw:hDrawV,pre:hPre,q:hQ,rev:hQ,tie:hTie,pour:hPour,res:hRes,fin:hFin})[H.ph]()}
-function joinUrl(){return location.origin+(H.test?'/kola-test.html#j=':'/home#j=')+H.pin}
+function joinUrl(){return location.origin+(H.test?'/kola-test.html#j=':'/join#j=')+H.pin}
 function hLobby(){var s=H.set;
   function seg(k,vals,suf){return '<div class="seg">'+vals.map(function(v){return '<button class="'+(s[k]===v?'on':'')+'" data-act="cfg" data-k="'+k+'" data-v="'+v+'">'+v+suf+'</button>'}).join('')+'</div>'}
   view(topbar('<b class="lgchip">Kutish xonasi</b>')+'<div class="lgc lobby"><div class="lgjoin"><div class="lgpin"><small>Qo\u2018shilish ID</small><b>'+pinFmt(H.pin)+'</b><button class="lgb ghost sm" data-act="share">\ud83d\udd17 Havola</button></div><div id="lgqr" class="lgqr"></div></div>'+
@@ -214,6 +214,7 @@ function hLobby(){var s=H.set;
   hLobbyUpdate();qr(joinUrl())}
 function hLobbyUpdate(){var g=$('#lggrid');if(!g||!H)return;var l=ros();$('#lgcnt').textContent=l.length;
   g.innerHTML=l.map(function(r){return '<div class="lgpt">'+av(r[2],52,r[1])+'<b>'+esc(r[1])+'</b></div>'}).join('')||'<p class="lgmut">Ishtirokchilar telefondan ID yoki QR orqali qo\u2018shiladi\u2026</p>';obs(g);
+  if(window.Watch&&window.Watch.kickable)window.Watch.kickable(g.querySelectorAll('.lgpt'),l.map(function(r){return r[0]}));
   var b=$('#lgdraw');if(b)b.disabled=l.length<2;
   var N=l.length,Mx=1;while(Mx<Math.max(2,N))Mx*=2;var Rr=Math.round(Math.log(Mx)/Math.LN2),need=Rr*H.set.nq,nt=$('#lgnote');
   if(nt)nt.innerHTML=N>=2?('Taxminan <b>'+rname(Mx)+'</b>'+(Mx>N?' \u00b7 <b>'+(Mx-N)+'</b> ta BYE':'')+' \u00b7 '+Rr+' bosqich'+(!H.test&&H.src.length<need?' \u00b7 <span class="w">savollar yetarli emas ('+H.src.length+' ta) \u2014 duelda savollar soni kamaytiriladi</span>':'')):''}
@@ -417,7 +418,7 @@ function onClick(e){var m=$('#lgmod');if(e.target===m){modalClose();return}
     case'retry':if(P){var s={pin:P.pin,pid:P.pid,n:P.n,a:P.a};stopPourFlow();netClose();clearInterval(P.hl);P=null;pResume(s)}break}}
 
 /* ===== ochiq API ===== */
-window.League={host:host,join:function(s){setTimeout(function(){join(s)},0)},active:function(){return !!(H||P)},open:function(){if(H||P)openOv()},_t:{mkBracket:mkBracket,rname:rname}};
+window.League={quit:function(){if(P)leave()},host:host,join:function(s){setTimeout(function(){join(s)},0)},active:function(){return !!(H||P)},open:function(){if(H||P)openOv()},_t:{mkBracket:mkBracket,rname:rname}};
 function boot(){if(LQ().active&&LQ().active())return;var h=ls(LSH),p=ls(LSP);
   if(h&&h.pin&&h.ph==='lobby'&&Date.now()-h.ts<STALE){H=h;hBoot();return}else if(h)lsDel(LSH);
   if(p&&p.pin&&Date.now()-p.ts<STALE){pResume(p);return}else if(p)lsDel(LSP)}

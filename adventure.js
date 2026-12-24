@@ -138,7 +138,7 @@ function leave(msg){clearTMR();pClear();TK={};if(H){send({t:'end'});clearInterva
   if(P){send({t:'bye',p:P.pid});clearInterval(P.hl);clearInterval(P.wt);P=null;lsDel(LSP)}
   netClose(350);modalClose();closeOv();if(msg)say(msg)}
 function topbar(extra,right){return '<div class="adt"><button class="adib" data-act="exit" aria-label="Chiqish">✕</button><span class="adpill">🌲 SARGUZASHT</span>'+(extra||'')+'<span class="sp"></span>'+(right||'')+'</div>'}
-function joinUrl(){return location.origin+'/home#j='+H.pin}
+function joinUrl(){return location.origin+'/join#j='+H.pin}
 function qr(text,sel){var b=$(sel||'#adqr');if(!b)return;
   function go(){try{var q=window.qrcode(0,'M');q.addData(text);q.make();var n=q.getModuleCount(),d='';for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+='M'+c+' '+r+'h1v1h-1z';b.innerHTML='<svg viewBox="-2 -2 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges"><path d="'+d+'" fill="#12351F"/></svg>'}catch(e){b.textContent=text}}
   if(window.qrcode)go();else b.textContent=text}
@@ -289,6 +289,7 @@ function gridSync(g,list,me){var old={},empty=g.querySelector('.admut');if(empty
   if(!list.length)g.innerHTML='<p class="admut">Ishtirokchilar telefondan ID yoki QR orqali qo‘shiladi…</p>'}
 function hLobbyUpdate(){var g=$('#adgrid');if(!g||!H)return;var l=ros().filter(function(r){return!r[5]});$('#adcnt').textContent=l.length;
   gridSync(g,l,0);
+  if(window.Watch&&window.Watch.kickable)window.Watch.kickable(g.querySelectorAll('.adpt'));
   var b=$('#adstart');if(b)b.disabled=l.length<MINP}
 function hCount(){
   view(topbar('<b class="adchip">Boshlanmoqda</b>')+'<div class="adc"><div class="adcount"><div class="adnum" id="adnum">3</div><h2 class="adh big">Tayyor bo‘ling!</h2><p class="admut c">Hamma bir xil bosqichlardan o‘tadi — tez va aniq bo‘lsangiz ball ko‘p!</p></div></div>');
@@ -408,7 +409,7 @@ function pProfile(){if(!P||!P.S||P.S.ph!=='lobby')return;var cats=LQ().avCats||[
 function pAvGrid(){var g=$('#adavg'),c=(LQ().avCats||[])[E.cat];if(!g||!c)return;
   [].forEach.call($('#adcats').children,function(b,i){b.classList.toggle('on',i===E.cat)});
   var tb=$('#adcats'),on=tb.children[E.cat];if(on){var a=on.getBoundingClientRect(),r=tb.getBoundingClientRect();tb.scrollLeft+=a.left+a.width/2-(r.left+r.width/2)}
-  g.innerHTML=c.ids.map(function(i){return '<button class="'+(+E.a===i?'on':'')+'" data-act="pav" data-v="'+i+'" aria-label="Avatar '+(i+1)+'">'+av(i,52,E.n)+'</button>'}).join('');obs(g)}
+  g.innerHTML=c.ids.map(function(i){return '<button class="'+(+E.a===i?'on':'')+'"'+(window.idGuest&&window.idGuest.locked(i)?' data-locked':'')+' data-act="pav" data-v="'+i+'" aria-label="Avatar '+(i+1)+'">'+av(i,52,E.n)+'</button>'}).join('');obs(g)}
 function pPick(v){E.a=v;var pv=$('#adprev');if(pv){pv.innerHTML=av(v,96,E.n);obs(pv)}[].forEach.call($('#adavg').children,function(b){b.classList.toggle('on',+b.dataset.v===v)})}
 function pSaveProf(){if(!P||!E)return;var raw=$('#adname').value.trim();if(!raw){say('Ismingizni kiriting');return}
   P.n=cleanName(raw);P.a=E.a;lsSet(LSP,{pin:P.pin,pid:P.pid,n:P.n,a:P.a,ts:Date.now()});if(LQ().saveProf)LQ().saveProf(P.n,P.a);
@@ -768,7 +769,7 @@ function onClick(e){var m=$('#admod');if(e.target===m){modalClose();return}
     case'cfg':if(H&&H.ph==='lobby'){var k=b.dataset.k;H.set[k]=(k==='lv')?v:+v;persist();hSettings()}break;
     case'settings':hSettings();break;
     case'qrbig':if(H){modal('<div id="adqrb" class="adqr big"></div><h3>'+pinFmt(H.pin)+'</h3><div class="adbtns"><button class="adb ghost" data-act="mclose">Yopish</button></div>','qr');$('.admb').classList.add('wide');qr(joinUrl(),'#adqrb')}break;
-    case'prof':pProfile();break;case'pcat':if(E){E.cat=+v;pAvGrid()}break;case'pav':if(E)pPick(+v);break;case'psave':pSaveProf();break;
+    case'prof':pProfile();break;case'pcat':if(E){E.cat=+v;pAvGrid()}break;case'pav':if(E){if(window.idGuest&&window.idGuest.locked(+v))window.idGuest.ask($('#adname').value,+v);else pPick(+v)}break;case'psave':pSaveProf();break;
     case'start':hStart();break;
     case'endearly':if(H&&H.ph==='play')modal('<div class="em">⏹</div><h3>Hozir yakunlaymizmi?</h3><p>Natijalar hozirgi holat bo‘yicha chiqadi: avval marraga yetganlar, keyin yo‘lda ko‘p qadam bosganlar.</p><div class="adbtns"><button class="adb ghost" data-act="mclose">Davom etish</button><button class="adb bad" data-act="finok">Yakunlash</button></div>','end');break;
     case'finok':modalClose();hFinish();break;
@@ -784,7 +785,7 @@ function onClick(e){var m=$('#admod');if(e.target===m){modalClose();return}
     case'retry':if(P){var s={pin:P.pin,pid:P.pid,n:P.n,a:P.a};netClose();clearInterval(P.hl);P=null;pResume(s)}break}}
 
 /* ===== ochiq API ===== */
-window.Adventure={host:host,join:function(s){setTimeout(function(){join(s)},0)},active:function(){return !!(H||P)},open:function(){if(H||P)openOv()},
+window.Adventure={quit:function(){if(P)leave()},host:host,join:function(s){setTimeout(function(){join(s)},0)},active:function(){return !!(H||P)},open:function(){if(H||P)openOv()},
   _t:{ckShape:ckShape,wsGen:wsGen,wsSolve:wsSolve,mkPerm:mkPerm,jzTabs:jzTabs,jzPath:jzPath,usable:usable,opts4:opts4,toks:toks,mkCells:mkCells,mkSwaps:mkSwaps,trackPos:trackPos,feat:feat,standings:standings,needN:needN,myRank:myRank,layout:layout,pathD:pathD}};
 function boot(){if(H||P)return;var other=['LiveQuiz','League','TeamRace','CwRoom','WsRoom'];for(var i=0;i<other.length;i++){var o=window[other[i]];if(o&&o.active&&o.active())return}
   var h=ls(LSH),p=ls(LSP);

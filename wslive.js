@@ -53,7 +53,7 @@ function modal(h,k){var m=$('#wslmod');m.dataset.k=k||'';m.innerHTML='<div class
 function modalClose(){var m=$('#wslmod');if(m){m.hidden=true;m.innerHTML='';m.dataset.k=''}}
 function conn(bad){var c=$('#wslconn');if(c)c.hidden=!bad}
 function topbar(extra){return '<div class="wsl-t"><button class="wsl-ib" data-act="exit" aria-label="Chiqish">✕</button><span class="wsl-pill">🔎 SO‘Z QIDIRUV</span>'+(extra||'')+'<span class="sp"></span>'+(H?'<button class="wsl-ib" data-act="fs" aria-label="To‘liq ekran" title="To‘liq ekran (proyektor uchun)">⛶</button>':'')+'</div>'}
-function joinUrl(){return location.origin+'/home#j='+H.pin}
+function joinUrl(){return location.origin+'/join#j='+H.pin}
 function qr(text){var b=$('#wslqr');if(!b)return;
   function go(){try{var q=window.qrcode(0,'M');q.addData(text);q.make();var n=q.getModuleCount(),d='';for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+='M'+c+' '+r+'h1v1h-1z';b.innerHTML='<svg viewBox="-2 -2 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges"><path d="'+d+'" fill="#111"/></svg>'}catch(e){b.textContent=text}}
   if(window.qrcode)go();else b.textContent=text}
@@ -154,9 +154,9 @@ function hLobby(){
   hLobbyUpdate();qr(joinUrl())}
 function hLobbyUpdate(){var g=$('#wslgrid');if(!g||!H)return;var l=plist().filter(function(p){return!p.gone});
   $('#wslcnt').textContent=l.length;
-  var sig=JSON.stringify(l.map(function(p){return [p.n,p.a]}));if(g.dataset.sig===sig){var sb=$('#wslstart');if(sb)sb.disabled=l.length<1;return}g.dataset.sig=sig;
+  var sig=JSON.stringify(l.map(function(p){return [p.i,p.n,p.a]}));if(g.dataset.sig===sig){var sb=$('#wslstart');if(sb)sb.disabled=l.length<1;return}g.dataset.sig=sig;
   g.innerHTML=l.map(function(p,k){return '<div class="wsl-pt" style="--k:'+Math.min(k,10)+'">'+av(p.a,52,p.n)+'<b>'+esc(p.n)+'</b></div>'}).join('')||'<p class="wsl-mut">Ishtirokchilar telefondan ID yoki QR orqali qo‘shiladi…</p>';
-  obs(g);var b=$('#wslstart');if(b)b.disabled=l.length<1}
+  obs(g);if(window.Watch&&window.Watch.kickable)window.Watch.kickable(g.querySelectorAll('.wsl-pt'),l.map(function(p){return p.i}));var b=$('#wslstart');if(b)b.disabled=l.length<1}
 function hTick(){if(!H||H.ph!=='play')return;var r=hRem();
   if(H.lim&&r<=0){hFinish('time');return}
   var t=$('#wsltm');if(t){t.textContent=H.lim?'⏳ '+tfmt(r):'⏱ '+tfmt(hEl());t.classList.toggle('low',!!H.lim&&r<=30)}}
@@ -253,7 +253,7 @@ function onClick(e){var m=$('#wslmod');if(e.target===m){modalClose();return}
     case'retry':if(P){var s={pin:P.pin,pid:P.pid,n:P.n,a:P.a};netClose();clearInterval(P.hl);P=null;pResume(s)}break}}
 
 /* ===== ochiq API ===== */
-window.WsRoom={choose:choose,host:hostRoom,join:function(s){setTimeout(function(){join(s)},0)},active:function(){return !!(H||P)},
+window.WsRoom={quit:function(){if(P)leave()},choose:choose,host:hostRoom,join:function(s){setTimeout(function(){join(s)},0)},active:function(){return !!(H||P)},
   open:function(){if(H||P)openOv()},_t:{rankRows:rankRows}};
 function boot(){if(H||P||otherActive())return;var h=ls(LSH),p=ls(LSP);
   if(h&&h.pin&&Date.now()-h.ts<STALE){H=h;hBoot();return}else if(h)lsDel(LSH);

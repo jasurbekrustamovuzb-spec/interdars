@@ -53,7 +53,7 @@ function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()
 function uinfo(){return ls('idUser')||{}}
 function rid(){var s='',c='abcdefghjkmnpqrstuvwxyz23456789';for(var k=0;k<10;k++)s+=c.charAt(Math.floor(Math.random()*c.length));return s}
 function pinFmt(p){return p.slice(0,3)+' '+p.slice(3)}
-function randAv(){return PFAV[Math.floor(Math.random()*PFAV.length)]}
+function randAv(){var G=window.idGuest,l=G?PFAV.filter(function(i){return !G.locked(i)}):PFAV;return l[Math.floor(Math.random()*l.length)]}
 function normalizeAv(a,key){if(a==null||a===''||+a===-1)return -1;a=+a;if(a===46||a===49)return -1;return PFAV.indexOf(a)>=0?a:-1}
 function cleanName(s,d){s=String(s||'').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,20);return s||d||'Ishtirokchi'}
 function avContent(i){var d=AV[i]||AV[0],src=AVCache[i];if(!src)return '<span class="jq-av-fallback">'+d[0]+'</span>';var fit=d[7]||'cover',pos=d[6]||'50% 50%';return d[5]==='video'?'<video class="jq-av-video" src="'+src+'" muted loop playsinline preload="metadata" style="object-fit:'+fit+';object-position:'+pos+'"></video>':'<img src="'+src+'" alt="" loading="lazy" style="object-fit:'+fit+';object-position:'+pos+'">'}
@@ -343,7 +343,7 @@ function hTick(){
   if(n-hbT>5000){hbT=n;send({t:'h',ph:H.ph,qi:H.qi})}}
 function hQCount(){var el=$('#jqans');if(!el||!H)return;var live=Object.keys(H.pl).filter(function(k){return !H.pl[k].gone}),done=live.filter(function(k){return H.pl[k].ans}).length;el.innerHTML='<b>'+done+'</b><small>/ '+live.length+' javob</small>'}
 function hRender(){fxStop();if(!H)return;modalClose();({lobby:hLobby,count:hCount,info:hInfo,q:hQ,rev:hRev,board:hBoard,fin:hFin})[H.ph]()}
-function joinUrl(){return location.origin+'/home#j='+H.pin}
+function joinUrl(){return location.origin+'/join#j='+H.pin}
 function chipsHTML(){var s=H.set;
   if(H.mode)return '<span>⏱ '+s.time+' s</span><span>'+(s.gap?'⏭ '+s.gap+' s':'⏭ qo‘lda')+'</span>'+(s.mix?'<span>🎲 turli topshiriqlar</span>':'')+(s.teams>=2?'<span>👥 '+s.teams+' jamoa</span>':'<span>👤 yakka</span>')+(s.expl?'<span>📖 izoh</span>':'')+(s.board?'<span>📊 reyting</span>':'');
   return '<span>⏱ '+s.time+' s</span><span>'+(s.gap?'⏭ '+s.gap+' s':'⏭ qo‘lda')+'</span>'+(s.lim?'<span>🔢 '+s.lim+' savol</span>':'<span>🔢 hammasi ('+H.src.length+')</span>')+(s.shufQ?'<span>🔀 savollar</span>':'')+(s.shufA?'<span>🔀 javoblar</span>':'')+(s.board?'<span>📊 reyting</span>':'')}
@@ -413,6 +413,8 @@ function join(pin,forceProfile){
     var prof=ls(LSF)||{},u=uinfo();LiveQuiz.err='';
     P={pin:pin,pid:rid(),n:prof.n||u.name||'',a:prof.a!=null?normalizeAv(prof.a):-1,ph:'conn',max:4,probe:true,tot:0,my:-1};
     if(prof.a!=null&&prof.a!==P.a){prof.a=P.a;lsSet(LSF,prof)}
+    var G=window.idGuest;if(G){G.pin=pin;if(G.locked(P.a))P.a=-1}
+    if(forceProfile&&P.a>=0)AVCategory=categoryForAvatar(P.a).id;
     SND=prof.snd!==false;var me=P;
     me.done=function(r){if(me.fin)return;me.fin=true;if(r!=='ok'){clearInterval(me.hl);if(P===me){P=null;netClose()}if(me.profileGate){modalClose();closeOv()}}resolve(r)};
     me.fail=function(){LiveQuiz.err='Faol jonli test topilmadi yoki tashkilotchi bilan aloqa uzildi. ID/QR va internetni tekshiring.';me.done('none')};
@@ -520,7 +522,7 @@ function setAvatarSelection(i){E.a=normalizeAv(i);var m=$('#jqmod');if(!m)return
 function avGridHTML(cat){
   var list=cat.ids.map(function(i){return{d:AV[i],i:i}}).filter(function(x){return !!x.d});
   var none=cat.id==='simple'?'<button class="'+(E.a===-1?'on':'')+'" data-act="pfav" data-v="-1" aria-label="Ism bosh harfini ishlatish" title="Ism bosh harfi">'+av(-1,48,E.n,false)+'<small class="jq-av-none-label">Ism harfi</small></button>':'';
-  return none+list.map(function(x){return '<button class="'+(E.a===x.i?'on':'')+'" data-act="pfav" data-v="'+x.i+'" aria-label="'+esc(x.d[1])+'" title="'+esc(x.d[1])+'">'+av(x.i,48,E.n,false)+'</button>'}).join('')}
+  return none+list.map(function(x){return '<button class="'+(E.a===x.i?'on':'')+'"'+(window.idGuest&&window.idGuest.locked(x.i)?' data-locked':'')+' data-act="pfav" data-v="'+x.i+'" aria-label="'+esc(x.d[1])+'" title="'+esc(x.d[1])+'">'+av(x.i,48,E.n,false)+'</button>'}).join('')}
 function setAvatarCategory(id){
   var cat=AV_CATEGORIES.find(function(c){return c.id===id})||AV_CATEGORIES[0];AVCategory=cat.id;
   var m=$('#jqmod'),g=m&&!m.hidden?$('.jq-avg',m):null;if(!g){pEditModal(true);return}
@@ -563,17 +565,18 @@ function onClick(e){
     case'kick':if(H){Object.keys(H.pl).forEach(function(id){if(String(H.pl[id].i)===v){send({t:'kick',to:id});if(window.Watch)window.Watch.ban(H.pin,id);delete H.pl[id]}});rosDirty();persistH()}break;
     case'ans':pAnswer(+v);break;
     case'edit':if(P)pEdit();break;
-    case'pfav':E.n=($('#jqname')||{}).value||E.n;setAvatarSelection(+v);break;
+    case'pfav':E.n=($('#jqname')||{}).value||E.n;if(window.idGuest&&window.idGuest.locked(+v)){window.idGuest.ask(E.n,+v);break}setAvatarSelection(+v);break;
     case'avcat':E.n=($('#jqname')||{}).value||E.n;setAvatarCategory(v);break;
     case'pfrnd':E.n=($('#jqname')||{}).value||E.n;E.a=randAv();setAvatarCategory((categoryForAvatar(E.a)||AV_CATEGORIES[0]).id);setAvatarSelection(E.a);var sel=$('#jqmod .jq-avg [data-act="pfav"].on');if(sel&&sel.scrollIntoView)try{sel.scrollIntoView({block:'nearest'})}catch(x){}break;
     case'pfsave':if(P){E.n=($('#jqname')||{}).value||E.n;pSave()}break;
     case'retry':if(P){var s={pin:P.pin,pid:P.pid,n:P.n,a:P.a};netClose();clearInterval(P.hl);P=null;pResume(s)}break}}
 
 /* ===== ochiq API va ishga tushirish ===== */
-var LiveQuiz={host:host,join:join,avCats:AV_CATEGORIES,saveProf:function(n,a){var p=ls(LSF)||{};p.n=n;p.a=a;lsSet(LSF,p)},av:function(a,s,n,l){return av(a,s,n,l)},say:say,observe:observeAvVideos,err:'',active:function(){return !!(H||P)},open:function(){if(H||P)openOv()}};
+var LiveQuiz={host:host,join:join,resume:function(s){mount();if(window.idGuest)window.idGuest.pin=s.pin;pResume(s)},quit:function(){if(P)leave()},avCats:AV_CATEGORIES,saveProf:function(n,a){var p=ls(LSF)||{};p.n=n;p.a=a;lsSet(LSF,p)},av:function(a,s,n,l){return av(a,s,n,l)},say:say,observe:observeAvVideos,err:'',active:function(){return !!(H||P)},open:function(){if(H||P)openOv()}};
 window.LiveQuiz=LiveQuiz;
 function cancelJoin(){if(!P||!P.joining)return;var me=P;P=null;me.done('cancelled');modalClose();closeOv()}
 function boot(){
+  if(window.idNoAutoBoot)return;
   mount();
   var h=ls(LSH),p=ls(LSP),m=location.hash.match(/^#j=(\d{6})$/),pend=null;try{pend=localStorage.getItem('idPendingLive');localStorage.removeItem('idPendingLive')}catch(e){}
   var pin=m?m[1]:pend;if(m){try{history.replaceState(null,'','#bosh')}catch(e){}}

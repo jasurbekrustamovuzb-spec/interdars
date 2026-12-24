@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/join",
+      "destination": "/join.html"
+    },
+    {
       "source": "/home",
       "destination": "/app.html"
     },

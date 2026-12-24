@@ -78,7 +78,7 @@ function leave(msg){clearTMR();if(H){send({t:'end'});clearInterval(HT);H=null;ls
   if(P){send({t:'bye',p:P.pid});clearInterval(P.hl);P=null;lsDel(LSP)}
   netClose(350);modalClose();closeOv();if(msg)say(msg)}
 function topbar(extra){return '<div class="trt"><button class="trib" data-act="exit" aria-label="Chiqish">✕</button><span class="trpill">🏁 JAMOAVIY JANG</span>'+(extra||'')+'<span class="sp"></span></div>'}
-function joinUrl(){return location.origin+'/home#j='+H.pin}
+function joinUrl(){return location.origin+'/join#j='+H.pin}
 function qr(text){var b=$('#trqr');if(!b)return;
   function go(){try{var q=window.qrcode(0,'M');q.addData(text);q.make();var n=q.getModuleCount(),d='';for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+='M'+c+' '+r+'h1v1h-1z';b.innerHTML='<svg viewBox="-2 -2 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges"><path d="'+d+'" fill="#1B2150"/></svg>'}catch(e){b.textContent=text}}
   if(window.qrcode)go();else b.textContent=text}
@@ -153,6 +153,7 @@ function hLobby(){var s=H.set;
   hLobbyUpdate();qr(joinUrl())}
 function hLobbyUpdate(){var g=$('#trgrid');if(!g||!H)return;var l=ros().filter(function(r){return!r[4]});$('#trcnt').textContent=l.length;
   g.innerHTML=l.map(function(r){return '<div class="trpt">'+av(r[2],52,r[1])+'<b>'+esc(r[1])+'</b></div>'}).join('')||'<p class="trmut">Ishtirokchilar telefondan ID yoki QR orqali qo‘shiladi…</p>';obs(g);
+  if(window.Watch&&window.Watch.kickable)window.Watch.kickable(g.querySelectorAll('.trpt'),l.map(function(r){return r[0]}));
   var b=$('#trstart');if(b)b.disabled=l.length<MINP;
   var nt=$('#trnote');if(nt){if(l.length<MINP)nt.innerHTML='Boshlash uchun kamida <b>'+MINP+'</b> ishtirokchi kerak';else{var tc=teamCount(l.length,H.set.tc);nt.innerHTML='<b>'+tc+'</b> jamoa · har birida taxminan <b>'+Math.floor(l.length/tc)+(l.length%tc?'–'+Math.ceil(l.length/tc):'')+'</b> kishi'}}}
 function hDrawV(){var S=snap();
@@ -225,7 +226,7 @@ function onClick(e){var m=$('#trmod');if(e.target===m){modalClose();return}
     case'retry':if(P){var s={pin:P.pin,pid:P.pid,n:P.n,a:P.a};netClose();clearInterval(P.hl);P=null;pResume(s)}break}}
 
 /* ===== ochiq API ===== */
-window.TeamRace={host:host,join:function(s){setTimeout(function(){join(s)},0)},active:function(){return !!(H||P)},open:function(){if(H||P)openOv()},_t:{usable:usable,teamCount:teamCount,split:split,buildOpts:buildOpts,poolFor:poolFor,rank:rank}};
+window.TeamRace={quit:function(){if(P)leave()},host:host,join:function(s){setTimeout(function(){join(s)},0)},active:function(){return !!(H||P)},open:function(){if(H||P)openOv()},_t:{usable:usable,teamCount:teamCount,split:split,buildOpts:buildOpts,poolFor:poolFor,rank:rank}};
 function boot(){if(LQ().active&&LQ().active())return;if(window.League&&window.League.active&&window.League.active())return;var h=ls(LSH),p=ls(LSP);
   if(h&&h.pin&&h.ph!=='fin'&&Date.now()-h.ts<STALE){H=h;hBoot();return}else if(h)lsDel(LSH);
   if(p&&p.pin&&Date.now()-p.ts<STALE){pResume(p);return}else if(p)lsDel(LSP)}

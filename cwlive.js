@@ -81,7 +81,7 @@ function modal(h,k){var m=$('#cwmod');m.dataset.k=k||'';m.innerHTML='<div class=
 function modalClose(){var m=$('#cwmod');if(m){m.hidden=true;m.innerHTML='';m.dataset.k=''}}
 function conn(bad){var c=$('#cwconn');if(c)c.hidden=!bad}
 function topbar(extra){return '<div class="cwt"><button class="cwib" data-act="exit" aria-label="Chiqish">✕</button><span class="cwpill">🧩 KROSSVORD</span>'+(extra||'')+'<span class="sp"></span>'+(H?'<button class="cwib" data-act="fs" aria-label="To‘liq ekran" title="To‘liq ekran (proyektor uchun)">⛶</button>':'')+'</div>'}
-function joinUrl(){return location.origin+'/home#j='+H.pin}
+function joinUrl(){return location.origin+'/join#j='+H.pin}
 function qr(text){var b=$('#cwqr');if(!b)return;
   function go(){try{var q=window.qrcode(0,'M');q.addData(text);q.make();var n=q.getModuleCount(),d='';for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+='M'+c+' '+r+'h1v1h-1z';b.innerHTML='<svg viewBox="-2 -2 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges"><path d="'+d+'" fill="#111"/></svg>'}catch(e){b.textContent=text}}
   if(window.qrcode)go();else b.textContent=text}
@@ -214,7 +214,7 @@ function hLobbyUpdate(){var g=$('#cwgrid');if(!g||!H)return;var l=plist().filter
   if(seatMode&&l.length){var SS=snap();g.innerHTML=seatsHtml(SS,-1,H.pk==='host'?'h':'r',H.pk==='host'?HSEL:null)}
   else g.innerHTML=l.map(function(p){var T=team&&p.t>=0&&p.t<H.tc?tm(p.t):null;
     return '<div class="cwpt'+(T?' tt':'')+'"'+(T?' style="--c:'+T.c+'"':'')+'>'+av(p.a,52,p.n)+'<b>'+esc(p.n)+'</b>'+(team?'<em>'+(T?T.e+' '+T.n.replace(' jamoa',''):'')+'</em>':'')+'</div>'}).join('')||'<p class="cwmut">Ishtirokchilar telefondan ID yoki QR orqali qo‘shiladi…</p>';
-  obs(g);
+  obs(g);if(window.Watch&&window.Watch.kickable)window.Watch.kickable(g.querySelectorAll(seatMode?'.cwseat[data-i]':'.cwpt'),l.map(function(p){return p.i}));
   var b=$('#cwstart');if(b)b.disabled=l.length<(team?2:1);
   var nt=$('#cwnote');if(nt){if(!team)nt.innerHTML='';
     else if(l.length<2)nt.innerHTML='Jamoaviy rejim uchun kamida <b>2</b> ishtirokchi kerak';
@@ -366,7 +366,7 @@ function onClick(e){var m=$('#cwmod');if(e.target===m){modalClose();return}
     case'retry':if(P){var s={pin:P.pin,pid:P.pid,n:P.n,a:P.a};netClose();clearInterval(P.hl);P=null;pResume(s)}break}}
 
 /* ===== ochiq API ===== */
-window.CwRoom={choose:choose,host:hostRoom,join:function(s){setTimeout(function(){join(s)},0)},active:function(){return !!(H||P)},
+window.CwRoom={quit:function(){if(P)leave()},choose:choose,host:hostRoom,join:function(s){setTimeout(function(){join(s)},0)},active:function(){return !!(H||P)},
   open:function(){if(H||P)openOv()},_t:{assign:assign,minTeams:minTeams,rankRows:rankRows}};
 function boot(){if(H||P||otherActive())return;var h=ls(LSH),p=ls(LSP);
   if(h&&h.pin&&Date.now()-h.ts<STALE){H=h;hBoot();return}else if(h)lsDel(LSH);

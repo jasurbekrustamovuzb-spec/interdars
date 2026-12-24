@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Xonaga qo‘shilish — Metodify</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<script>try{var th=localStorage.getItem("idTheme");if(th==="dark"||th==="light")document.documentElement.setAttribute("data-theme",th)}catch(e){}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+<link rel="preload" as="script" href="/live.js?v=24">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--bg:#F3F5FF;--card:#fff;--ink:#1B2150;--muted:#6B7199;--line:#E3E7F8;--blue:#4B6BFF;--blue-d:#3149D6;--sun:#FFC53D;--mint:#27C99A;--coral:#FF6F61;--violet:#8A63F5;--shadow:0 6px 0 rgba(27,33,80,.08),0 12px 28px rgba(27,33,80,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10142F;--card:#1A2048;--ink:#EEF0FF;--muted:#9AA1D0;--line:#2A3166}}
+:root[data-theme="dark"]{--bg:#10142F;--card:#1A2048;--ink:#EEF0FF;--muted:#9AA1D0;--line:#2A3166}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-weight:600;line-height:1.45;min-height:100vh}
+h1,h2,h3,.disp{font-family:"Baloo 2",Nunito,sans-serif;font-weight:700;line-height:1.1}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:10px}
+.jx-gw [hidden],.jx-gc[hidden],.jx-gask[hidden],.jx-gask [hidden]{display:none!important}
+.cf{position:fixed;top:0;left:0;width:9px;height:14px;border-radius:2px;z-index:99;pointer-events:none;will-change:transform,opacity}
+
+.jx-gw{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px}
+.jx-gc{width:min(400px,100%);background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:28px 22px;text-align:center;display:flex;flex-direction:column;gap:14px}
+.jx-gc h1{font-size:28px}
+.jx-gc p{color:var(--muted);font-size:14px}
+.jx-gc input{width:100%;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 28px "Baloo 2",Nunito,sans-serif;text-align:center;letter-spacing:.2em}
+.jx-gbtn{display:block;width:100%;padding:14px;border-radius:16px;background:var(--sun);color:#3F2E00;font:800 18px "Baloo 2",Nunito,sans-serif;box-shadow:0 5px 0 #D79A12;text-decoration:none}
+.jx-gbtn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none;font-size:15px}
+.jx-gmsg{color:var(--coral)!important;font-weight:800}
+
+[data-locked]{position:relative;opacity:.6}
+[data-locked]::after{content:'🔒';position:absolute;right:2px;bottom:2px;font-size:15px;line-height:1;z-index:4;pointer-events:none}
+.jx-gask{position:fixed;inset:0;z-index:100600;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,10,30,.72)}
+.jx-gask .jx-gc{color:var(--ink)}
+.jx-gask h2{font-size:22px}
+</style>
+</head>
+<body>
+
+<main class="jx-gw">
+  <div class="jx-gc" id="gload"><h1>Xonaga ulanmoqda…</h1><p>Biroz kuting.</p><button type="button" class="jx-gbtn" id="gretry" hidden>Qayta urinish</button></div>
+  <form class="jx-gc" id="gform" hidden novalidate>
+    <h1 id="gtitle">Xonaga qo‘shilish</h1>
+    <p id="gsub">Ekrandagi 6 xonali ID raqamini yozing.</p>
+    <p class="jx-gmsg" id="gmsg" role="alert" hidden></p>
+    <input id="gpin" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" aria-label="Xona ID raqami">
+    <button type="submit" class="jx-gbtn">Qo‘shilish</button>
+    <a class="jx-gbtn alt" href="/">O‘zingiz ham dars yarating</a>
+  </form>
+</main>
+
+<div class="jx-gask" id="gask" role="dialog" aria-modal="true" aria-labelledby="gasktitle" hidden>
+  <div class="jx-gc">
+    <h2 id="gasktitle">🔒 Harakatli stikerlar</h2>
+    <p>Google bilan kirsangiz, ular ochiladi va shu xonaga qaytasiz.</p>
+    <p class="jx-gmsg" id="gaskwarn" hidden>Siz ilova ichidagi brauzerdasiz — Google bu yerda kirishga ruxsat bermasligi mumkin. Havolani nusxalab, Chrome yoki Safari’da oching.</p>
+    <button type="button" class="jx-gbtn" id="ggoogle">Google bilan kirish</button>
+    <button type="button" class="jx-gbtn alt" id="gcopy" hidden>Havolani nusxalash</button>
+    <button type="button" class="jx-gbtn alt" id="glater">Keyinroq</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+'use strict';
+var STALE=3*3600*1000;
+function $(id){return document.getElementById(id)}
+function get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function del(k){try{localStorage.removeItem(k)}catch(e){}}
+/* liga localStorage'da, qolgan xonalar sessionStorage'da saqlaydi */
+function store(r){return r.ses?sessionStorage:localStorage}
+function roomGet(r){try{return JSON.parse(store(r).getItem(r.key)||'null')}catch(e){return null}}
+function roomDel(r){try{store(r).removeItem(r.key)}catch(e){}}
+function hashPin(){var m=location.hash.match(/^#j=(\d{6})$/);return m?m[1]:''}
+function screen(n){$('gload').hidden=n!=='load';$('gform').hidden=n!=='form'}
+function form(msg,thanks){screen('form');$('gtitle').textContent=thanks?'Rahmat!':'Xonaga qo‘shilish';
+  $('gmsg').hidden=!msg;$('gmsg').textContent=msg||''}
+function failLoad(){screen('load');$('gload').querySelector('h1').textContent='Yuklab bo‘lmadi';$('gload').querySelector('p').textContent='Internetni tekshirib, qayta urinib ko‘ring.';$('gretry').hidden=false}
+$('gretry').onclick=function(){location.reload()};
+var bootPin=hashPin();
+/* boshqa xona havolasi shu oynada ochilsa. Bir xil ID'ga "orqaga" qaytish qayta ulanishga olib kelmasin. */
+window.addEventListener('hashchange',function(){if(hashPin()&&hashPin()!==bootPin)location.reload()});
+/* xonadan chiqqach manzildan ID olinadi (live.js'ning history.back() chaqiruvidan keyin) */
+function clearHash(){setTimeout(function(){try{history.replaceState(null,'',location.pathname)}catch(e){}},300)}
+$('gpin').addEventListener('input',function(){var v=this.value.replace(/\D/g,'').slice(0,6);this.value=v.length>3?v.slice(0,3)+' '+v.slice(3):v});
+$('gform').addEventListener('submit',function(e){e.preventDefault();var p=$('gpin').value.replace(/\D/g,'');
+  if(p.length!==6){form('ID 6 ta raqamdan iborat bo‘lishi kerak');return}
+  history.replaceState(null,'','/join#j='+p);location.reload()});
+
+var client;
+try{client=window.supabase.createClient('https://kikehcuwjcucyspxdopd.supabase.co','sb_publishable_aBqimXgAK3ia1K_keuaICg_wIRBHx14')}catch(e){failLoad();return}
+
+client.auth.getSession().then(function(r){
+  /* Akkaunti bor foydalanuvchi odatdagi sahifaga o‘tadi */
+  if(r.data&&r.data.session){location.replace('/home'+(hashPin()?'#j='+hashPin():''));return}
+  guest()
+}).catch(guest);
+
+var started=false;
+function guest(){
+  if(started)return;started=true;
+  del('idUser');
+  if(!hashPin()){form();return}
+  start(hashPin())
+}
+
+/* ---------- mehmon rejimi ---------- */
+function start(pin){
+  window.sb=client;window.idNoAutoBoot=true;window.idAuthReady=true;window.idAuthenticated=false;
+  var leaving=false;
+  /* Google’ga o‘tishda "sahifadan chiqasizmi?" oynasi chiqmasin (boshqa skriptlardan oldin ro‘yxatga olinadi) */
+  window.addEventListener('beforeunload',function(e){if(leaving)e.stopImmediatePropagation()});
+  window.addEventListener('pageshow',function(e){if(e.persisted)location.reload()});
+
+  window.confetti=function(x,y,n){if(matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.animate)return;var C=['#4B6BFF','#8A63F5','#FF7AB6','#FFC53D','#27C99A','#FF6F61'];for(var i=0;i<(n||30);i++){var e=document.createElement('i');e.className='cf';e.style.background=C[i%6];document.body.appendChild(e);var a=Math.random()*Math.PI*2,v=120+Math.random()*220,dx=Math.cos(a)*v,dy=Math.sin(a)*v-140;e.animate([{transform:'translate('+x+'px,'+y+'px) rotate(0)',opacity:1},{transform:'translate('+(x+dx)+'px,'+(y+dy+260)+'px) rotate('+(Math.random()*720)+'deg)',opacity:0}],{duration:1100+Math.random()*600,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=(function(el){return function(){el.remove()}})(e)}};
+
+  var loaded={};
+  function load(src){return loaded[src]||(loaded[src]=new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.async=false;s.onload=ok;s.onerror=function(){delete loaded[src];s.remove();no()};document.head.appendChild(s)}))}
+
+  /* Boshqa metodlar faqat xona turi ma’lum bo‘lganda yuklanadi */
+  var ROOMS={
+    League:{files:['/league.js?v=13'],key:'idLgPlayer'},
+    TeamRace:{files:['/race.js?v=7'],key:'idTrPlayer',ses:1},
+    Adventure:{files:['/adventure.js?v=18'],key:'idAdPlayer',ses:1},
+    CwRoom:{files:['/crossword.js?v=25','/cwlive.js?v=24'],key:'idCwPlayer',ses:1},
+    WsRoom:{files:['/wordsearch.js?v=12','/wslive.js?v=10'],key:'idWsPlayer',ses:1}
+  };
+  var pending=false;
+  function loadRoom(name){return Promise.all(ROOMS[name].files.map(load))}
+  Object.keys(ROOMS).forEach(function(name){
+    var stub={_stub:1,active:function(){return false},open:function(){},join:function(s){
+      pending=true;screen('load');roomDel(ROOMS[name]);
+      loadRoom(name).then(function(){pending=false;window[name].join(s)},failLoad)}};
+    window[name]=stub});
+  /* stub'ni haqiqiy modul bilan almashtirish uchun: modul "allaqachon bor" deb o‘ylamasin */
+  function unstub(name){if(window[name]&&window[name]._stub&&name!=='Adventure')delete window[name]}
+  var rawLoadRoom=loadRoom;
+  loadRoom=function(name){var stub=window[name];unstub(name);return rawLoadRoom(name).catch(function(e){window[name]=stub;throw e})};
+
+  var motion=[];
+  var G=window.idGuest={
+    locked:function(i){return motion.indexOf(+i)>=0},
+    ask:function(name,av){
+      G.want={n:String(name||'').trim().slice(0,20),a:+av};
+      var inApp=/Telegram|Instagram|FBAN|FBAV|FB_IAB|Line\/|; wv\)/i.test(navigator.userAgent)||!!window.TelegramWebviewProxy;
+      $('gaskwarn').hidden=$('gcopy').hidden=!inApp;$('gask').hidden=false}
+  };
+  $('glater').onclick=function(){$('gask').hidden=true};
+  $('gcopy').onclick=function(){var b=this,u=location.origin+'/join#j='+pin;
+    function ok(){b.textContent='✓ Nusxalandi'}function no(){window.prompt('Havolani nusxalang:',u)}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,no);else no()};
+  $('ggoogle').onclick=function(){
+    this.disabled=true;var btn=this;
+    var p=get('idLiveProf')||{};if(G.want.n)p.n=G.want.n;p.a=G.want.a;set('idLiveProf',p);
+    set('idJoinReturn',{pin:pin,ts:Date.now()});
+    leaving=true;
+    /* xonada eski (mehmon) nusxa qolib ketmasin */
+    ['LiveQuiz'].concat(Object.keys(ROOMS)).forEach(function(n){var o=window[n];if(o&&o.quit)o.quit()});
+    setTimeout(function(){
+      client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/home'}}).then(function(r){
+        if(r&&r.error){leaving=false;del('idJoinReturn');btn.disabled=false;alert('Kirishda xatolik: '+r.error.message);location.reload()}})
+    },400)};
+
+  load('/watch.js?v=3').then(function(){return load('/lobby.js?v=15')}).then(function(){return load('/live.js?v=24')}).then(function(){
+    var LQ=window.LiveQuiz;
+    (LQ.avCats||[]).forEach(function(c){if(c.id==='motion')motion=c.ids.slice()});
+
+    var was=false,idle=0;
+    function busy(){return pending||['LiveQuiz'].concat(Object.keys(ROOMS)).some(function(n){var o=window[n];return o&&o.active&&o.active()})}
+    var timer=0;
+    function watchExit(){timer=setInterval(function(){if(leaving)return;var now=busy();
+      /* xona turi almashayotgan qisqa oraliq "chiqdi" deb hisoblanmasin */
+      idle=now?0:idle+1;if(now)was=true;
+      if(was&&idle>=3){was=false;$('gask').hidden=true;clearHash();
+        form(LQ.err||'',!LQ.err)}},500)}
+
+    /* sahifa yangilansa — o‘sha xonadagi o‘yinga qaytish */
+    var fresh=function(s){return s&&s.pin===pin&&Date.now()-s.ts<STALE};
+    var room=Object.keys(ROOMS).filter(function(n){return fresh(roomGet(ROOMS[n]))})[0];
+    Object.keys(ROOMS).forEach(function(n){if(n!==room)roomDel(ROOMS[n])});
+    del('idLiveHost');
+    var live=get('idLivePlayer');if(!fresh(live)){del('idLivePlayer');live=null}
+
+    if(room){pending=true;loadRoom(room).then(function(){
+        var n=0,iv=setInterval(function(){if(window[room].active()||++n>30){clearInterval(iv);pending=false}},100)},failLoad);was=true;watchExit()}
+    else if(live){LQ.resume(live);was=true;watchExit()}
+    else{LQ.join(pin,true).then(function(r){
+        if(r==='none')form(LQ.err||'Faol jonli xona topilmadi — ID/QRni tekshiring');
+        else if(r==='closed')form(LQ.err||'Xonaga kirib bo‘lmadi');
+        else if(r==='cancelled'){clearHash();form()}
+        if(r!=='ok'){was=false;clearInterval(timer)}});
+      was=true;watchExit()}
+  }).catch(failLoad)
+}
+})();
+</script>
+</body>
+</html>

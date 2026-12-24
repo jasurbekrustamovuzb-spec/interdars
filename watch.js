@@ -53,6 +53,7 @@ function css(){if(document.getElementById('wch-css'))return;var s=el('style');s.
 +'.wch-box{position:fixed;left:14px;bottom:70px;z-index:100500;width:min(380px,calc(100vw - 28px));max-height:65vh;overflow:auto;border-radius:18px;background:#fff;color:#1B2150;font:600 14px/1.4 Nunito,system-ui,sans-serif;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.4);text-align:left}'
 +'.wch-box h4{margin:0 0 4px;font-size:16px}.wch-box small{display:block;color:#6B7199}.wch-r{border-top:1px solid #E3E7F8;padding:10px 0}.wch-r summary{cursor:pointer;font-weight:800;overflow-wrap:anywhere}'
 +'.wch-r ul{margin:6px 0;padding-left:18px;color:#444a70}.wch-r li.long{color:#C62A2F}.wch-r button{border:0;border-radius:9px;padding:7px 11px;margin:4px 6px 0 0;font:700 13px Nunito,system-ui,sans-serif;background:#EEF0FB;color:#1B2150;cursor:pointer}.wch-r button.bad{background:#E5484D;color:#fff}'
++'.wch-x{position:absolute;top:-4px;right:-4px;width:24px;height:24px;border-radius:50%;background:#E5484D;color:#fff;font:800 12px/24px Nunito,system-ui,sans-serif;text-align:center;cursor:pointer;z-index:5}'
 +'.wch-toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:100600;width:max-content;max-width:90vw;padding:12px 18px;border-radius:14px;background:#1B2150;color:#fff;font:700 14px/1.4 Nunito,system-ui,sans-serif;text-align:center}';
 document.head.appendChild(s)}
 function hide(){if(btn)btn.remove();if(box)box.remove();btn=box=null;sig='';open=false}
@@ -83,7 +84,18 @@ function draw(){var H=st().H;if(!H){hide();return}var r=rows(H.pin);
   root.appendChild(box)}
 setInterval(function(){if(!API)return;var s=st();if(s.P){cameBack();flush()}draw()},500);
 
-window.Watch={banned:banned,ban:ban,
+/* kutish zalidagi ✕: els[k] — ids[k] raqamli ishtirokchi (data-i bo'lsa, o'shanisi olinadi) */
+function kickable(els,ids){Array.prototype.forEach.call(els,function(n,k){
+  var i=n.dataset.i!=null?+n.dataset.i:ids&&ids[k];if(i==null)return;
+  var b=n.querySelector('.wch-x');
+  if(!b){css();n.style.position='relative';b=el('span','wch-x','✕');b.setAttribute('role','button');b.setAttribute('aria-label','Chiqarish');b.title='Chiqarish';b.tabIndex=0;
+    b.onclick=function(e){e.stopPropagation();e.preventDefault();kickNum(+b.dataset.n)};
+    b.onkeydown=function(e){if(e.key==='Enter'||e.key===' ')b.onclick(e)};n.appendChild(b)}
+  b.dataset.n=i})}
+function kickNum(i){var H=st().H;if(!H||H.ph!=='lobby')return;
+  Object.keys(H.pl).forEach(function(pid){if(H.pl[pid].i===i){ban(H.pin,pid);send({k:'kick',to:pid});API.drop(pid);delete load(H.pin)[pid];save(H.pin)}})}
+
+window.Watch={banned:banned,ban:ban,kickable:kickable,
   tap:function(ch,api){CH=ch;API=api;
     ch.on('broadcast',{event:'w'},function(e){try{if(CH===ch)onEvent(e.payload)}catch(x){console.warn('watch',x)}});
     setTimeout(function(){var P=st().P;if(!P)return;if(ss('idBan_'+P.pin)){kicked(P.pin);return}
