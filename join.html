@@ -9,7 +9,7 @@
 <script>try{var th=localStorage.getItem("idTheme");if(th==="dark"||th==="light")document.documentElement.setAttribute("data-theme",th)}catch(e){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-<link rel="preload" as="script" href="/live.js?v=24">
+<link rel="preload" as="script" href="/live.js?v=25">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -38,6 +38,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .jx-gask{position:fixed;inset:0;z-index:100600;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,10,30,.72)}
 .jx-gask .jx-gc{color:var(--ink)}
 .jx-gask h2{font-size:22px}
+*{-webkit-tap-highlight-color:transparent}button,a,summary,label,input,select,textarea,[role=button]{touch-action:manipulation}:where(button,[role=button],summary,.btn,.pill,.rel a){transition:transform .14s cubic-bezier(.2,.8,.3,1)}:where(button:not(:disabled),[role=button],summary,.btn,.rel a):active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){button,.jx-gbtn{transition:none!important}}
 </style>
 </head>
 <body>
@@ -168,7 +170,7 @@ function start(pin){
         if(r&&r.error){leaving=false;del('idJoinReturn');btn.disabled=false;alert('Kirishda xatolik: '+r.error.message);location.reload()}})
     },400)};
 
-  load('/watch.js?v=3').then(function(){return load('/lobby.js?v=15')}).then(function(){return load('/live.js?v=24')}).then(function(){
+  load('/watch.js?v=3').then(function(){return load('/lobby.js?v=15')}).then(function(){return load('/live.js?v=25')}).then(function(){
     var LQ=window.LiveQuiz;
     (LQ.avCats||[]).forEach(function(c){if(c.id==='motion')motion=c.ids.slice()});
 
@@ -188,6 +190,8 @@ function start(pin){
     del('idLiveHost');
     var live=get('idLivePlayer');if(!fresh(live)){del('idLivePlayer');live=null}
 
+    /* avatar uslublari: bu yo‘lda join() chaqirilmaydi, shuning uchun o‘zimiz ulaymiz */
+    if(LQ.mount)LQ.mount();
     if(room){pending=true;loadRoom(room).then(function(){
         var n=0,iv=setInterval(function(){if(window[room].active()||++n>30){clearInterval(iv);pending=false}},100)},failLoad);was=true;watchExit()}
     else if(live){LQ.resume(live);was=true;watchExit()}
