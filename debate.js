@@ -198,7 +198,7 @@ function vEdit(){
   var d=S.d,h='<header class="db-eh"><button class="db-ic" data-a="close" aria-label="Yopish">✕</button>'
   +'<span class="db-sp"></span>'
   +'<button class="db-shr" data-a="share" title="Saqlab, havolani ulashish — talabalar mavzularni oldindan ko‘rib tayyorlansin">'+ico('share')+'<span>Ulashish</span></button><button class="db-sec" data-a="start">Boshlash</button><button class="db-pri" data-a="save">Saqlash</button></header><main class="db-em">'
-  +'<div class="db-top"><label class="db-nm"><small>Mavzu</small><span><input id="db-title" class="db-ti" maxlength="80" placeholder="Masalan: Innovatsiya siyosati" value="'+esc(S.title)+'"><i aria-hidden="true">✏️</i></span></label>'
+  +'<div class="db-top"><label class="db-nm"><small>Mavzu</small><span><input id="db-title" class="db-ti" maxlength="80" placeholder="Mavzuni kiriting" value="'+esc(S.title)+'"><i aria-hidden="true">✏️</i></span></label>'
   +'<button class="db-pri" data-a="ai"'+(S.busy?' disabled':'')+'>'+'✨ AI<span class="db-aw"> tavsiyalari</span></button></div>'
   +(S.busy?aiWait():S.aiOpen?aiPanel():'')
   +(S.msg?'<p class="db-msg" role="status">'+esc(S.msg)+'</p>':'')
