@@ -108,13 +108,19 @@ function fxStop(){TM.forEach(clearTimeout);TM=[];IV.forEach(clearInterval);IV=[]
 function centerOf(el){if(!el)return{x:innerWidth/2,y:innerHeight/2};var r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
 
 /* ===== tarmoq: Supabase Realtime Broadcast ===== */
-var NET={ch:null,ok:false};
+var NET={ch:null,ok:false,own:null,out:{}};
 function netOpen(pin,onMsg,onSt){netClose();var sb=window.sb;if(!sb||!sb.channel)return false;
   var ch=sb.channel('idlive-'+pin,{config:{broadcast:{self:false,ack:false}}});
   ch.on('broadcast',{event:'m'},function(e){try{if(NET.ch===ch)onMsg(e.payload||{})}catch(err){console.warn('live',err)}});
   if(window.Watch)window.Watch.tap(ch,{get:function(){return{H:H,P:P}},drop:function(id){hMsg({t:'bye',p:id})},leave:function(msg){leave(msg)}});
   ch.subscribe(function(s){if(NET.ch!==ch)return;NET.ok=s==='SUBSCRIBED';onSt(s)});NET.ch=ch;return true}
-function netClose(delay){var ch=NET.ch;NET.ch=null;NET.ok=false;if(!ch)return;setTimeout(function(){try{window.sb.removeChannel(ch)}catch(e){}},delay||0)}
+function netClose(delay){var ch=NET.ch,all=[ch,NET.own];for(var k in NET.out)all.push(NET.out[k]);NET.ch=null;NET.own=null;NET.out={};NET.ok=false;if(!ch)return;setTimeout(function(){all.forEach(function(c){if(c)try{window.sb.removeChannel(c)}catch(e){}})},delay||0)}
+/* Signal soni kam bo‘lishi uchun: javoblar faqat tashkilotchiga (…-a), tasdiq faqat o‘sha o‘quvchiga (…-p-<id>) boradi */
+function netOwn(topic,onMsg){var ch=window.sb.channel(topic,{config:{broadcast:{self:false,ack:false}}});
+  ch.on('broadcast',{event:'m'},function(e){try{if(NET.own===ch)onMsg(e.payload||{})}catch(err){console.warn('live',err)}});NET.own=ch;ch.subscribe()}
+/* kanalga obuna bo‘lmasdan yuboramiz (HTTP orqali) */
+function sendTo(topic,p){if(!NET.ch)return;try{var ch=NET.out[topic]||(NET.out[topic]=window.sb.channel(topic));
+  var r=ch.httpSend?ch.httpSend('m',p):ch.send({type:'broadcast',event:'m',payload:p});if(r&&r.catch)r.catch(function(){})}catch(e){}}
 function send(p){var ch=NET.ch;if(!ch)return;if(ch.state?ch.state!=='joined':!NET.ok)return;try{var r=ch.send({type:'broadcast',event:'m',payload:p});if(r&&r.catch)r.catch(function(){})}catch(e){}}
 
 /* ===== qo‘riqlash: orqaga tugmasi, yangilash, chiqish ===== */
@@ -184,8 +190,8 @@ function rowsHTML(top,max,small){return top.map(function(r,k){var rk=r[5],pr=r[6
 function podiumHTML(all){
   var top=all.slice(0,3),rest=all.slice(3),n=top.length,order=n>=3?[1,0,2]:n===2?[1,0]:[0],H3={0:1,1:.75,2:.56};
   var dl={};for(var k=n-1,j=0;k>=0;k--,j++)dl[k]=.6+j*1.8+(k===0&&n>1?.5:0);
-  var cols=order.map(function(k){var r=top[k];return '<div class="jq-pc r'+(k+1)+'" style="--d:'+dl[k]+'s;--k:'+H3[k]+'">'+(k===0?'<div class="jq-rays"></div>':'')+'<div class="jq-pwho">'+(k===0?'<span class="crown">👑</span>':'')+'<span class="pav">'+av(r[2],k===0?96:76,r[1])+'</span><b>'+esc(r[1])+'</b><em>'+fmt(r[3])+'</em></div><div class="jq-pbar"><span>'+(k+1)+'</span></div></div>'}).join('');
-  var rs=rest.length?'<div class="jq-rest" style="--d:'+(dl[0]+1.2)+'s">'+rest.slice(0,60).map(function(r,k){return '<div class="rr"><span class="rk">'+(k+4)+'</span>'+av(r[2],34,r[1])+'<b>'+esc(r[1])+'</b><em>'+fmt(r[3])+'</em></div>'}).join('')+'</div>':'';
+  var cols=order.map(function(k){var r=top[k];return '<div class="jq-pc r'+(k+1)+'" style="--d:'+dl[k]+'s;--k:'+H3[k]+'">'+(k===0?'<div class="jq-rays"></div>':'')+'<div class="jq-pwho">'+(k===0?'<span class="crown">👑</span>':'')+'<span class="pav">'+av(r[2],k===0?96:76,r[1])+'</span><b>'+esc(r[1])+'</b><em>✓ '+r[4]+' · '+fmt(r[3])+'</em></div><div class="jq-pbar"><span>'+(k+1)+'</span></div></div>'}).join('');
+  var rs=rest.length?'<div class="jq-rest" style="--d:'+(dl[0]+1.2)+'s">'+rest.map(function(r,k){return '<div class="rr"><span class="rk">'+(k+4)+'</span>'+av(r[2],34,r[1])+'<b>'+esc(r[1])+'</b><em>✓ '+r[4]+' · '+fmt(r[3])+'</em></div>'}).join('')+'</div>':'';
   return '<div class="jq-pods">'+cols+'</div>'+rs}
 function celebrate(all){
   fxStop();var n=Math.min(3,all.length),t=.6,seq=[];for(var k=n-1,j=0;k>=0;k--,j++)seq.push({k:k,at:(.6+j*1.8+(k===0&&n>1?.5:0)+.9)*1000});
@@ -242,7 +248,7 @@ function host(l,opts){
   else{H.src=l.qs.filter(function(x){return x.a&&x.a.length>=2&&x.c!=null&&(!x.k||x.k==='mcq'||x.k==='tf')}).map(function(x){return{q:x.q,a:x.a.slice(),c:x.c}});if(!H.src.length){H=null;say('Savollar topilmadi');return false}}
   H.set.snd=(ls(LSF)||{}).snd!==false;hBoot();return true}
 function hBoot(){H.qst=H.qst||[];SND=H.set.snd;openOv();
-  netOpen(H.pin,hMsg,function(s){var bad=s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED';conn(bad);if(s==='SUBSCRIBED')bcast()});
+  if(netOpen(H.pin,hMsg,function(s){var bad=s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED';conn(bad);if(s==='SUBSCRIBED')bcast()}))netOwn('idlive-'+H.pin+'-a',hMsg);
   persistH(1);hRender();clearInterval(HT);HT=setInterval(hTick,150)}
 function hResume(h){H=h;Object.keys(H.pl||{}).forEach(function(k){var p=H.pl[k];if(p)p.a=normalizeAv(p.a,'host:'+H.pin+':'+(p.pid||k))});lsSet(LSH,H);hBoot()}
 function roster(){return Object.keys(H.pl).map(function(k){return H.pl[k]}).filter(function(p){return !p.gone}).sort(function(a,b){return a.i-b.i}).map(function(p){return[p.i,p.n,p.a]})}
@@ -283,7 +289,7 @@ function hAns(m){
   if(!p.ans){a.ms=Math.min(H.dur,Date.now()-H.t0);p.ans=a;persistH();hQCount();
     var live=Object.keys(H.pl).filter(function(k2){return !H.pl[k2].gone}),done=live.filter(function(k2){return H.pl[k2].ans}).length;
     if(live.length&&done>=live.length&&!H.early)H.early=Date.now()+700}
-  send({t:'k',to:m.p,qi:H.qi})}
+  sendTo('idlive-'+H.pin+'-p-'+m.p,{t:'k',to:m.p,qi:H.qi})}
 function hPrepare(){
   if(H.mode==='class'){H.qs=composeItems(H.title,H.raw,H.set);H.qs.forEach(prepItem);H.ng=H.qs.filter(isGraded).length;return}
   var qs=H.src.map(function(x){return{q:x.q,a:x.a.slice(),c:x.c}});
@@ -420,7 +426,7 @@ function join(pin,forceProfile){
     me.fail=function(){LiveQuiz.err='Faol jonli test topilmadi yoki tashkilotchi bilan aloqa uzildi. ID/QR va internetni tekshiring.';me.done('none')};
     if(forceProfile||(!prof.n&&!u.name)){me.joining=true;me.profileGate=true;openOv();view(topbar('')+'<div class="jq-cd"><div class="jq-spin"></div><p>Jonli testga ulanmoqda…</p></div>','pl');E={n:me.n,a:me.a,g:AV[me.a]?AV[me.a][3]:'a'};pEditModal();return}
     pNet();setTimeout(function(){if(!me.got&&!me.fin)me.fail()},7000)})}
-function pNet(){netOpen(P.pin,pMsg,function(s){var bad=s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED';conn(bad&&P&&P.got);if(s==='SUBSCRIBED'&&P)pLoop()})}
+function pNet(){if(netOpen(P.pin,pMsg,function(s){var bad=s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED';conn(bad&&P&&P.got);if(s==='SUBSCRIBED'&&P)pLoop()}))netOwn('idlive-'+P.pin+'-p-'+P.pid,pMsg)}
 function pHello(){if(P)send({t:'hi',p:P.pid,n:P.n,a:P.a})}
 function pLoop(){var me=P;clearInterval(me.hl);var k=0;pHello();me.hl=setInterval(function(){if(P!==me||me.got){clearInterval(me.hl);return}if(++k>=me.max){clearInterval(me.hl);me.fail&&me.fail();return}pHello()},800)}
 function pResume(s){
@@ -467,7 +473,7 @@ function pFoot(){var f=$('.jq-pfoot');if(f)f.innerHTML=av(P.a,34,P.n)+'<b>'+esc(
 function pHead(){var k=P.k;return '<div class="jq-ptop"><b>'+(P.qi+1)+' / '+P.nq+'</b><div class="jq-tb" id="jqtbar"><i></i></div><b id="jqtm">'+Math.ceil(Math.max(0,P.dl-performance.now())/1000)+'</b></div>'+(k&&k!=='mcq'?'<div class="jq-kcw"><span class="jq-kc">'+KE[k]+' '+KN[k]+(k==='poll'?' — ball yo‘q':'')+'</span></div>':'')}
 function pQtxt(){return '<h2 class="jq-pqt">'+esc(P.q)+'</h2>'+(P.st?'<div class="jq-st2 p">👉 '+esc(P.st)+'</div>':'')}
 function pTimer(lock){clearInterval(PT);var tot=P.dur,tick=function(){var rem=P.dl-performance.now(),tb=$('#jqtbar'),tm=$('#jqtm');if(tb)tb.style.setProperty('--w',(Math.max(0,rem)/tot*100)+'%');var s2=Math.max(0,Math.ceil(rem/1000));if(tm&&tm.textContent!==String(s2)){tm.textContent=s2;if(s2<=5&&s2>0)S.tick()}if(rem<=0){clearInterval(PT);lock()}};tick();PT=setInterval(tick,100)}
-function sendAns(extra){var qi=P.qi,tries=0;(function go(){if(!P||P.qi!==qi||P.ph!=='q'||P.ak||tries>4)return;tries++;send(Object.assign({t:'ans',p:P.pid,qi:qi},extra));setTimeout(go,800)})()}
+function sendAns(extra){var qi=P.qi,tries=0;(function go(){if(!P||P.qi!==qi||P.ph!=='q'||P.ak||tries>4)return;tries++;sendTo('idlive-'+P.pin+'-a',Object.assign({t:'ans',p:P.pid,qi:qi},extra));setTimeout(go,800)})()}
 function pQ(){var k=P.k||'mcq';if(k==='text')return pQText();if(k==='order')return pQOrder();return pQc()}
 function pQText(){var locked=P.mx!=null;
   view(pHead()+pQtxt()+'<div class="jq-tin"><input class="jq-inp big" id="jqtx" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Javobingizni yozing"'+(locked?' disabled value="'+esc(P.mx)+'"':'')+'><button class="jq-btn go" data-act="txsend"'+(locked?' disabled':'')+'>Yuborish ✓</button></div><div class="jq-sent" id="jqsent"'+(locked?'':' hidden')+'>✓ Javob qabul qilindi — natijani kuting</div><div class="jq-pfoot"></div>','pl q');pFoot();
@@ -490,7 +496,7 @@ function pQc(){
     if(rem<=0){var po=$('#jqpo');if(po&&!po.classList.contains('locked')){po.classList.add('locked');var se=$('#jqsent');if(se){se.hidden=false;se.textContent=P.my<0?'⏰ Vaqt tugadi':'✓ Javob qabul qilindi'}}}};tick();PT=setInterval(tick,100)}
 function pAnswer(k){
   if(!P||P.ph!=='q'||P.my>=0||P.dl-performance.now()<=0)return;P.my=k;S.pop();var qi=P.qi,tries=0;
-  function go(){if(!P||P.qi!==qi||P.ph!=='q'||P.ak||tries>4)return;tries++;send({t:'ans',p:P.pid,qi:qi,c:k});setTimeout(go,800)}go();
+  function go(){if(!P||P.qi!==qi||P.ph!=='q'||P.ak||tries>4)return;tries++;sendTo('idlive-'+P.pin+'-a',{t:'ans',p:P.pid,qi:qi,c:k});setTimeout(go,800)}go();
   var po=$('#jqpo');if(po){po.classList.add('locked');$$('.jq-ab',po).forEach(function(b,i){b.classList.toggle('sel',i===k);b.classList.toggle('dim',i!==k)})}var se=$('#jqsent');if(se){se.hidden=false;se.textContent='✓ Javob qabul qilindi — natijani kuting'}}
 function pInfo(){view(pTop()+'<div class="jq-info sm"><div class="jq-ic">'+(P.ic?'🎓':'📖')+'</div><small>'+(P.ic?'Bugungi dars':'Ma’lumot')+'</small><h2>'+esc(P.q)+'</h2>'+(P.tx?'<p>'+esc(P.tx)+'</p>':'')+'</div><p class="jq-wait">Ustoz davom ettirishini kuting<span class="dots"></span></p>','pl')}
 function corrTxt(){var k=P.k||'mcq';
@@ -616,7 +622,7 @@ var CSS='.jq{position:fixed;inset:0;z-index:90;color:#fff;font-family:Nunito,sys
 +'.jq-fin{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden}.jq-ft{text-align:center;font-size:clamp(26px,4.4vw,48px);animation:jqpu .8s both}.jq-pods{flex:1;min-height:200px;display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,22px)}.jq-pc{position:relative;flex:1;max-width:250px;display:flex;flex-direction:column;align-items:center;min-width:0}.jq-pwho{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;max-width:100%;position:relative;z-index:2;animation:jqdr .9s calc(var(--d) + .55s) cubic-bezier(.2,1.5,.4,1) both}@keyframes jqdr{from{opacity:0;transform:translateY(-80px) scale(.5)}}.jq-pwho b{font:800 clamp(15px,2.2vw,24px) "Baloo 2",sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jq-pwho em{font-style:normal;font-size:clamp(14px,1.8vw,20px);background:rgba(255,255,255,.16);border-radius:99px;padding:1px 12px}.crown{font-size:clamp(28px,4vw,44px);animation:jqcr 1.6s ease-in-out infinite;margin-bottom:-8px}@keyframes jqcr{50%{transform:translateY(-6px) rotate(8deg)}}'
 +'.jq-pbar{width:100%;height:calc(var(--k)*clamp(90px,30vh,280px));border-radius:22px 22px 0 0;display:grid;place-items:start center;padding-top:10px;font:800 clamp(34px,6vh,64px) "Baloo 2",sans-serif;transform-origin:bottom;animation:jqri .9s var(--d) cubic-bezier(.2,1.3,.4,1) both;background:linear-gradient(180deg,#9A7BFF,#5B3BD6);box-shadow:inset 0 6px 0 rgba(255,255,255,.25)}.r1 .jq-pbar{background:linear-gradient(180deg,#FFD95E,#F2A516);color:#5B3D00}.r2 .jq-pbar{background:linear-gradient(180deg,#E3E8F5,#9AA4C8);color:#2A3166}.r3 .jq-pbar{background:linear-gradient(180deg,#FFB47A,#D9743A);color:#5A2A08}@keyframes jqri{from{transform:scaleY(0)}}'
 +'.jq-rays{position:absolute;left:50%;bottom:20%;width:min(90vw,720px);aspect-ratio:1;transform:translateX(-50%);background:repeating-conic-gradient(rgba(255,214,90,.28) 0 8deg,transparent 8deg 20deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 0,transparent 70%);mask:radial-gradient(circle,#000 0,transparent 70%);animation:jqsp 14s linear infinite,jqfi 1s calc(var(--d) + .6s) both;z-index:0}@keyframes jqfi{from{opacity:0}}'
-+'.jq-rest{flex:none;max-height:26vh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;animation:jqfi .8s var(--d) both}.jq-rest .rr{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:14px;padding:6px 10px}.jq-rest .rk{font:800 16px "Baloo 2",sans-serif;width:26px;text-align:center}.jq-rest b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jq-rest em{font-style:normal;font-weight:800;font-size:14px}'
++'.jq-rest{flex:none;max-height:34vh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;animation:jqfi .8s var(--d) both}.jq-rest .rr{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:14px;padding:6px 10px}.jq-rest .rk{font:800 16px "Baloo 2",sans-serif;width:26px;text-align:center}.jq-rest b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jq-rest em{font-style:normal;font-weight:800;font-size:14px}'
 /* ishtirokchi */
 +'.jq-pl{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}.jq-me{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}.jq-me b{font:800 26px "Baloo 2",sans-serif}.jq-meav{animation:jqbob 3s ease-in-out infinite}.jq-wait{text-align:center;opacity:.9;flex:none}.dots::after{content:"";animation:jqdt 1.4s steps(4) infinite}@keyframes jqdt{0%{content:""}25%{content:"."}50%{content:".."}75%,100%{content:"..."}}.jq-grid.sm{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.jq-grid.sm .jq-pt{padding:8px 4px}.jq-grid.sm .jq-pt b{font-size:12px}'
 +'.jq-ptop{display:flex;align-items:center;gap:12px;flex:none;font:800 18px "Baloo 2",sans-serif}.jq-pqt{font-size:clamp(20px,5.6vw,34px);text-align:center;padding:10px 4px;flex:none;max-height:32vh;overflow:auto}.jq-popts{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px}.jq-popts.n3 .jq-ab:last-child{grid-column:1/-1}@media(max-width:420px){.jq-popts.n4,.jq-popts.n3{grid-template-columns:1fr}.jq-popts.n3 .jq-ab:last-child{grid-column:auto}}'
