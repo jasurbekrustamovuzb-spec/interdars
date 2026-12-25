@@ -133,6 +133,10 @@ var CSS='#db{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:col
 +'#db .db-shr{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:12px;border:2px solid #4B6BFF;color:#3149D6;font-weight:700;background:#fff;flex:none}'
 +'#db .db-shr .sv{width:19px;height:19px}'
 +'@media(max-width:520px){#db .db-shr span{display:none}#db .db-shr{padding:11px 12px}}'
++'#db .db-wt{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:#fff;border:1.5px solid #CBD5FF;border-radius:20px;padding:24px 16px;margin-bottom:12px}#db .db-wt b{font-size:18px}#db .db-wt small{color:#69739A}'
++'#db .db-scw{width:150px;fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}#db .db-scw .st{stroke:#1B2340}#db .db-scw .pr{fill:#27C99A}#db .db-scw .cn{fill:#FF6F61}#db .db-scw .kn{fill:#FFC53D}'
++'#db .db-scw .bm{transform-origin:60px 22px;animation:dbbm 2.2s ease-in-out infinite}#db .db-scw .lf{animation:dblf 2.2s ease-in-out infinite}#db .db-scw .rt{animation:dbrt 2.2s ease-in-out infinite}'
++'@keyframes dbbm{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(11deg)}}@keyframes dblf{0%,100%{transform:translate(.7px,7.6px)}50%{transform:translate(.7px,-7.6px)}}@keyframes dbrt{0%,100%{transform:translate(-.7px,-7.6px)}50%{transform:translate(-.7px,7.6px)}}'
 +'@keyframes dbp{50%{transform:scale(1.18)}}@media(prefers-reduced-motion:reduce){#db *{transition:none!important;animation:none!important}}';
 
 function open(){
@@ -160,8 +164,7 @@ function flush(){if(S&&S.pend){S.pend=0;var a=App();if(a.saveLesson)a.saveLesson
 /* ===== AI sozlamalari ===== */
 function oo(){return S.o||(S.o={q:'',web:0,n:6,lv:2,file:null,rd:0})}
 function aiPanel(){
-  var o=oo(),h='<section class="db-ap" aria-label="AI tavsiyalari"><p class="db-apt"><b>✨ AI yordamchi</b><small>Soha yozsangiz, barcha mavzular aynan shu haqida bo‘ladi. Yozmasangiz, munozara nomidan foydalaniladi.</small></p>'
-  +'<label class="db-fl"><small>Soha yoki mavzu</small><input id="db-aq" class="db-inp" maxlength="120" placeholder="Masalan: Sun’iy intellekt, Amir Temur, Fotosintez" value="'+esc(o.q)+'"></label>';
+  var o=oo(),h='<section class="db-ap" aria-label="AI tavsiyalari"><p class="db-apt"><b>✨ AI yordamchi</b><small>Tavsiyalar yuqoridagi mavzu bo‘yicha tuziladi.</small></p>';
   if(window.XT){
     h+='<div class="db-fr">'+(o.file?'<span class="db-fn">📄 '+esc(o.file.name)+'</span><button class="db-sec" data-a="fx">Olib tashlash</button>'
       :'<button class="db-sec" data-a="pick"'+(o.rd?' disabled':'')+'>'+(o.rd?'O‘qilmoqda…':'📄 Darslik yuklash')+'</button><small>PDF, Word, PowerPoint · 3 MB gacha</small>')+'</div>'
@@ -172,6 +175,9 @@ function aiPanel(){
   +'<div class="db-cr"><b>Qiyinlik</b><div>'+[[1,'Oson'],[2,'O‘rtacha'],[3,'Murakkab']].map(function(x){return '<button class="db-cp" data-a="ol" data-n="'+x[0]+'" aria-pressed="'+(o.lv===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>'
   +'<button class="db-pri db-go" data-a="aigo"'+(S.busy||o.rd?' disabled':'')+'>'+(S.busy?(o.web?'Internetdan izlanmoqda…':'Mavzular tuzilmoqda…'):'✨ Mavzularni topish')+'</button></section>';
   return h}
+var SCW='<svg class="db-scw" viewBox="0 0 120 90" aria-hidden="true"><path class="st" d="M60 18v60M40 80h40"/><g class="bm"><path class="st" d="M20 22h80"/></g><g class="lf"><path class="st" d="M20 22L8 50M20 22l12 28"/><path class="pr" d="M6 50h28a14 12 0 0 1-28 0z"/></g><g class="rt"><path class="st" d="M100 22L88 50M100 22l12 28"/><path class="cn" d="M86 50h28a14 12 0 0 1-28 0z"/></g><circle class="kn" cx="60" cy="20" r="5"/></svg>';
+function phases(){return [oo().web?'Internetdan izlanmoqda…':'Mavzu o‘rganilmoqda…','Tasdiq tomoni o‘ylanmoqda…','Inkor tomoni o‘ylanmoqda…','Bahsli savollar saralanmoqda…']}
+function aiWait(){var t=aiTitle();return '<section class="db-wt" role="status">'+SCW+'<b id="db-ph">'+phases()[S.ph||0]+'</b>'+(t?'<small>“'+esc(t)+'”</small>':'')+'</section>'}
 function fileMsg(c){return{big:'Fayl 3 MB dan katta',type:'Bu format qo‘llanmaydi',enc:'Fayl parol bilan himoyalangan',long:'PDF 160 sahifadan oshmasligi kerak',read:'Faylni o‘qib bo‘lmadi'}[c]||'Faylni o‘qib bo‘lmadi'}
 function readFile(f){
   var o=oo();sync();
@@ -192,9 +198,9 @@ function vEdit(){
   var d=S.d,h='<header class="db-eh"><button class="db-ic" data-a="close" aria-label="Yopish">✕</button>'
   +'<span class="db-sp"></span>'
   +'<button class="db-shr" data-a="share" title="Saqlab, havolani ulashish — talabalar mavzularni oldindan ko‘rib tayyorlansin">'+ico('share')+'<span>Ulashish</span></button><button class="db-sec" data-a="start">Boshlash</button><button class="db-pri" data-a="save">Saqlash</button></header><main class="db-em">'
-  +'<div class="db-top"><label class="db-nm"><small>Munozara nomi</small><span><input id="db-title" class="db-ti" maxlength="80" placeholder="Munozara nomini yozing" value="'+esc(S.title)+'"><i aria-hidden="true">✏️</i></span></label>'
-  +'<button class="db-pri" data-a="ai"'+(S.busy?' disabled':'')+'>'+(S.busy?'Qidirilmoqda…':'✨ AI<span class="db-aw"> tavsiyalari</span>')+'</button></div>'
-  +(S.aiOpen?aiPanel():'')
+  +'<div class="db-top"><label class="db-nm"><small>Mavzu</small><span><input id="db-title" class="db-ti" maxlength="80" placeholder="Masalan: Innovatsiya siyosati" value="'+esc(S.title)+'"><i aria-hidden="true">✏️</i></span></label>'
+  +'<button class="db-pri" data-a="ai"'+(S.busy?' disabled':'')+'>'+'✨ AI<span class="db-aw"> tavsiyalari</span></button></div>'
+  +(S.busy?aiWait():S.aiOpen?aiPanel():'')
   +(S.msg?'<p class="db-msg" role="status">'+esc(S.msg)+'</p>':'')
   +d.topics.map(topicCard).join('')+(d.topics.length>1?'<p class="db-hint">Belgilangan mavzular guruhlar o’rtasida juftlanadi. Keraklisini tanlang.</p>':'')+'<button class="db-add" data-a="add">＋ Mavzu tuzish</button>'
   +'<div class="db-tm"><div><b>Guruhlar</b><small>'+(d.teams%2?'Bitta guruh juftsiz qoladi':Math.floor(d.teams/2)+' ta munozara')+'</small></div>'
@@ -256,9 +262,12 @@ function token(){
 /* munozara nomi (agar standart bo‘lmasa) — AI uchun mavzu ishorasi: soha yozilmasa shundan foydalaniladi */
 function aiTitle(){var t=(S.title||'').trim();if(!t||t===defTitle())return '';return t}
 function doAI(){
-  sync();var o=oo();S.busy=1;S.msg='';render();
+  sync();if(S.busy)return;var o=oo();
+  if(!aiTitle()&&!o.file){S.msg='Avval mavzuni yozing.';render();var f=$('#db-title');if(f)f.focus();return}
+  S.busy=1;S.ph=0;S.msg='';render();
+  var me=S,pi=setInterval(function(){if(S!==me||!me.busy){clearInterval(pi);return}me.ph=(me.ph+1)%phases().length;var el=$('#db-ph');if(el)el.textContent=phases()[me.ph]},2200);
   var ex=S.d.topics.map(function(x){return x.t.trim()}).filter(Boolean).slice(0,30);
-  token().then(function(tk){return fetch('/api/generate-debate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({count:o.n,level:o.lv,topic:o.q.trim(),title:aiTitle(),web:!!o.web,text:o.file?o.file.text:'',exclude:ex})})})
+  token().then(function(tk){return fetch('/api/generate-debate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({count:o.n,level:o.lv,topic:aiTitle(),title:aiTitle(),web:!!o.web,text:o.file?o.file.text:'',exclude:ex})})})
   .then(function(r){if(r.status===404)throw new Error('soon');return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error)||'err');return j})})
   .then(function(j){if(!S)return;var a=(j.topics||[]).filter(function(x){return x&&typeof x.t==='string'&&x.t.trim()}).slice(0,10);
     S.d.topics=S.d.topics.filter(function(x){return x.t.trim()});
@@ -269,7 +278,7 @@ function doAI(){
   .then(function(){if(S){S.busy=0;if(S.v==='edit')render()}})}
 
 /* ===== saqlash ===== */
-function sync(){var t=$('#db-title'),a=$('#db-ai'),q=$('#db-aq');if(t)S.title=t.value;if(a)S.ai=a.value;if(q)oo().q=q.value}
+function sync(){var t=$('#db-title'),a=$('#db-ai');if(t)S.title=t.value;if(a)S.ai=a.value;}
 function save(go){
   sync();var d=S.d;
   d.topics=d.topics.filter(function(x){return x.t.trim()});d.topics.forEach(function(x){x.t=x.t.trim()});
@@ -277,7 +286,7 @@ function save(go){
   if(!d.topics.some(function(x){return x.on})){S.msg='Kamida bitta mavzuni belgilang.';return render()}
   if(d.dirty||!d.duels.length)draw(d);
   var a=App();if(!a.saveLesson){S.msg='Saqlab bo’lmadi: app.html eski. app.html va debate.js ni birga joylang va sahifani yangilang.';return render()}
-  S.l.title=(S.title||'').trim()||defTitle();S.l.deb=d;
+  S.l.title=(S.title||'').trim()||d.topics[0].t.slice(0,80);S.l.deb=d;
   try{a.saveLesson(S.l,S.isNew)}catch(err){console.error('Munozara saqlash xatosi:',err);if(S.isNew&&!S.l.id){S.msg='Saqlab bo’lmadi: '+((err&&err.message)||err);return render()}}
   S.isNew=false;S.chg=0;S.own=true;say('Saqlandi');
   if(go==='keep'){S.msg='';render();return true}
@@ -289,7 +298,6 @@ function onInput(e){
   var t=e.target;if(!S)return;
   if(t.id==='db-title'){S.title=t.value;S.chg=1;return}
   if(t.id==='db-ai'){S.ai=t.value;return}
-  if(t.id==='db-aq'){oo().q=t.value;return}
   if(t.dataset&&t.dataset.nm){var dx=S.d.duels&&S.d.duels[S.cur];if(dx&&S.own){var v=t.value.slice(0,24);if(t.dataset.nm==='p')dx.pn=v;else dx.cn=v;persist()}return}
   if(!t.dataset||!t.dataset.f)return;
   var x=S.d.topics[+t.dataset.i];if(!x)return;
@@ -325,7 +333,7 @@ function onClick(e){
   else if(a==='sc'&&x){var f=b.dataset.s==='p'?'ps':'cs',n=+b.dataset.n;x[f]=x[f]===n?0:n;persist();render()}}
 function onKey(e){
   if(!S||!R||R.hidden)return;var tg=e.target;
-  if(tg&&/INPUT|TEXTAREA/.test(tg.tagName)){if(e.key==='Enter'&&(tg.id==='db-ai'||tg.id==='db-aq')){e.preventDefault();doAI()}return}
+  if(tg&&/INPUT|TEXTAREA/.test(tg.tagName)){if(e.key==='Enter'&&(tg.id==='db-ai'||tg.id==='db-title')){e.preventDefault();doAI()}return}
   if(e.key==='Escape'){if(S.v==='stage'||S.v==='res'){stopT();S.v='list';render()}else if(S.v==='edit')leaveEdit();else close();return}
   if(S.v!=='stage')return;
   if(e.key==='ArrowRight')goDuel(S.cur+1);else if(e.key==='ArrowLeft')goDuel(S.cur-1);
@@ -333,7 +341,7 @@ function onKey(e){
 
 /* ===== ochiq API ===== */
 function startEdit(l,isNew){
-  open();S={l:l,isNew:isNew,v:'edit',own:true,aiOpen:0,o:null,title:l.title||(isNew?defTitle():''),ai:'',msg:'',chg:0,d:clone(l.deb),cur:0,tm:0,sp:''};
+  open();S={l:l,isNew:isNew,v:'edit',own:true,aiOpen:0,o:null,title:l.title||'',ai:'',msg:'',chg:0,d:clone(l.deb),cur:0,tm:0,sp:''};
   S.d.topics=S.d.topics||[];if(!S.d.topics.length)S.d.topics.push({t:'',h:[],on:1});
   S.d.teams=S.d.teams||4;S.d.duels=S.d.duels||[];render();if(isNew){var f=R.querySelector('.db-tc textarea');if(f)f.focus()}}
 window.Debate={
