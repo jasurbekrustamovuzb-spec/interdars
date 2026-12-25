@@ -788,6 +788,9 @@ html{background:var(--bg)}
 .my-c.dn .pic{font-size:calc(var(--cw)*.26)}
 .my-c.dn .nm{background:rgba(0,0,0,.4);color:#fff;font-size:calc(var(--cw)*.15)}
 .my-c.dn .tb{position:absolute;z-index:1;top:calc(var(--cw)*.035);left:calc(var(--cw)*.06);font-size:calc(var(--cw)*.14);line-height:1}
+.ms-h{flex-wrap:wrap}.ms-h .ms-act{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.ms-b{font:700 15px Nunito,system-ui,sans-serif;padding:11px 20px;border-radius:12px;border:2px solid #4B6BFF;background:transparent;color:#4B6BFF;cursor:pointer}
+.ms-b.pri{background:#4B6BFF;color:#fff}
 /* Sirli kartalar: bitta jiddiy dizayn, rang uslubi o'zgaradi */
 .my.t-ink,.ms-th.t-ink{--bgf:#0E1A2E;--card:#1F3A5F;--num:#F2E9D0;--line:#C9A45C;--tx:#fff}
 .my.t-graphite,.ms-th.t-graphite{--bgf:#1C1E22;--card:#33373E;--num:#F4F4F2;--line:#8FB8A8;--tx:#fff}
@@ -2090,7 +2093,7 @@ function mysDraw(){var l=MYS.les,xc=Array.isArray(l.xc)?l.xc:null,pl=xc?mysPlanX
     +'<span class="lab">'+T('Nechta guruh qatnashadi?')+'</span><div class="pills">'+[2,3,4,5,6].map(function(n){return '<button class="pill" data-my="n" data-v="'+n+'" aria-pressed="'+(MYS.n===n)+'">'+n+'</button>'}).join('')+'</div><div class="ms-names">'+MYS.nm.slice(0,MYS.n).map(function(t,i){return '<label class="ms-nm"><input class="inp" data-myn="'+i+'" maxlength="24" value="'+esc(t.n)+'" aria-label="'+T('Guruh nomi')+' '+(i+1)+'"></label>'}).join('')+'</div>'
     +'<span class="lab">'+T('Ballar')+'</span><div class="ms-pts">'+[['q','','To’g’ri javob'],['w','','Xato javob jarimasi']].map(function(x){var v=MYS.pt[x[0]];return '<div class="ms-pr"><span>'+x[1]+'</span><b>'+T(x[2])+'</b><button data-my="pt" data-k="'+x[0]+'" data-d="-1" aria-label="−1">−</button><em>'+(x[0]==='w'?(v?'−'+v:'0'):v)+'</em><button data-my="pt" data-k="'+x[0]+'" data-d="1" aria-label="+1">+</button></div>'}).join('')+'</div>'
     +'<div class="ms-go"><button class="cta" data-my="go">'+T('Kartalarni tanlashga o’tish')+'</button></div><div class="ms-go" style="margin-top:8px"><button class="go alt" data-my="cfg2">'+T('Boshqa sozlamalar')+'</button></div></div></div>');return}
-  var h='<div class="mys-setup"><div class="ms-in"><div class="ms-h"><button class="icon-btn" data-my="exit0" aria-label="'+T('Yopish')+'">✕</button><div><h1>'+T('Sirli kartalar')+'</h1><small>'+esc(l.title)+' · '+l.qs.length+' '+T('savol')+'</small></div></div>';
+  var h='<div class="mys-setup"><div class="ms-in"><div class="ms-h"><button class="icon-btn" data-my="exit0" aria-label="'+T('Yopish')+'">✕</button><div><h1>'+T('Sirli kartalar')+'</h1><small>'+esc(l.title)+' · '+l.qs.length+' '+T('savol')+'</small></div><div class="ms-act"><button class="ms-b" data-my="share">'+T('Saqlash va ulashish')+'</button><button class="ms-b pri" data-my="go">'+T('Boshlash')+'</button></div></div>';
   h+='<span class="lab">'+T('1. Rang uslubi')+'</span><div class="ms-ths">'+MYORD.map(function(k){var t=MYT[k];return '<button class="ms-th t-'+k+'" data-my="theme" data-v="'+k+'" aria-pressed="'+(MYS.theme===k)+'">'+'<span class="msw"><i></i><i></i><i></i></span>'+'<b>'+T(t.n)+'</b></button>'}).join('')+'</div>';
   h+='<span class="lab">'+T('2. Guruhlar soni')+'</span><div class="pills">'+[2,3,4,5,6].map(function(n){return '<button class="pill" data-my="n" data-v="'+n+'" aria-pressed="'+(MYS.n===n)+'">'+n+'</button>'}).join('')+'</div><div class="ms-names">'+MYS.nm.slice(0,MYS.n).map(function(t,i){return '<label class="ms-nm"><input class="inp" data-myn="'+i+'" maxlength="24" value="'+esc(t.n)+'" aria-label="'+T('Guruh nomi')+' '+(i+1)+'"></label>'}).join('')+'</div>';
   h+='<span class="lab">'+T('3. Kartalar soni')+'</span><div class="pills">'+[12,16,20,24].map(function(n){return '<button class="pill" data-my="cnt" data-v="'+n+'" aria-pressed="'+(MYS.cnt===n)+'">'+n+'</button>'}).join('')+'</div>';
@@ -2098,7 +2101,7 @@ function mysDraw(){var l=MYS.les,xc=Array.isArray(l.xc)?l.xc:null,pl=xc?mysPlanX
   h+='<span class="lab">'+T('5. Maxsus kartalar (ixtiyoriy)')+'</span><div class="ms-tgs">'+[['b','','Yutuqli kartalar','Har xil yutuqli: tekin ball beradi'],['m','','Zararli kartalar','Tuzoq: guruhdan ball ayiriladi']].map(function(x){return '<button class="ms-tg" data-my="tg" data-v="'+x[0]+'" aria-pressed="'+!!MYS[x[0]]+'"><span class="e">'+x[1]+'</span><span><b>'+T(x[2])+'</b><small>'+T(x[3])+'</small></span><span class="sw2"></span></button>'}).join('')+'</div>';
   if(xc)h+='<p class="ms-xi">'+T('Bu darsning o’zingiz tuzgan maxsus kartalari ishlatiladi')+'</p>';
   h+='<p class="ms-pv">'+pl.q+' '+T('savol')+(pl.c?' · '+pl.c+' '+T('shartli'):'')+(pl.b?' · '+pl.b+' '+T('yutuqli'):'')+(pl.m?' · '+pl.m+' '+T('zararli'):'')+' = <b>'+pl.t+' '+T('karta')+'</b>'+(l.qs.length>used?'<br><small style="color:var(--muted)">'+T('Savollardan')+' '+used+' / '+l.qs.length+' '+T('tasi tasodifiy tanlanadi')+'</small>':'')+'</p>';
-  h+='<div class="ms-go"><button class="cta" data-my="go">'+T('O’yinni boshlash')+'</button></div><div class="ms-go" style="margin-top:8px"><button class="go alt" data-my="share">'+T('Saqlash va ulashish')+'</button></div></div></div>';
+  h+='</div></div>';
   mysSetSetup(h)}
 function mysStart(){var l=MYS.les,th=MYT[MYS.theme];if(MY){stopTmr();clearTimeout(MY.cT)}
   lss('idMys',JSON.stringify({theme:MYS.theme,n:MYS.n,cnt:MYS.cnt,c:MYS.c,b:MYS.b,m:MYS.m,custom:MYS.custom,pt:MYS.pt}));
