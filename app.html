@@ -788,6 +788,17 @@ html{background:var(--bg)}
 .my-c.dn .pic{font-size:calc(var(--cw)*.26)}
 .my-c.dn .nm{background:rgba(0,0,0,.4);color:#fff;font-size:calc(var(--cw)*.15)}
 .my-c.dn .tb{position:absolute;z-index:1;top:calc(var(--cw)*.035);left:calc(var(--cw)*.06);font-size:calc(var(--cw)*.14);line-height:1}
+/* Sirli kartalar: bitta jiddiy dizayn, rang uslubi o'zgaradi */
+.my.t-ink,.ms-th.t-ink{--bgf:#0E1A2E;--card:#1F3A5F;--num:#F2E9D0;--line:#C9A45C;--tx:#fff}
+.my.t-graphite,.ms-th.t-graphite{--bgf:#1C1E22;--card:#33373E;--num:#F4F4F2;--line:#8FB8A8;--tx:#fff}
+.my.t-paper,.ms-th.t-paper{--bgf:#ECEBE6;--card:#fff;--num:#14233D;--line:#14233D;--tx:#14233D}
+.my{color:var(--tx)}.ms-th{color:var(--tx)}.ms-th .msw{display:flex;gap:5px;justify-content:center;margin-bottom:10px}.ms-th .msw i{width:34px;height:22px;background:var(--card);border-top:3px solid var(--line);border-radius:3px}
+.my .my-c{background:var(--card);border-radius:4px;border-top:4px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.my .my-c::before,.my .my-c::after{display:none}
+.my .my-c .my-no{position:static;background:none;color:var(--num);height:auto;padding:0;font-size:calc(var(--ch)*.38);font-weight:700;box-shadow:none}
+.my .my-c.dn{background:transparent;border:1px solid var(--line);opacity:.45;box-shadow:none}
+.my .my-c.dn .my-reveal{color:var(--tx)}
+@media(hover:hover){.my .my-c:not(.dn):hover{transform:translateY(-3px)}}
 /* ochilgan karta */
 .my-ov:empty{display:none}
 .my-ov{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:clamp(8px,1.6vw,22px);background:rgba(4,6,22,.74);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:myfade .2s}
@@ -2050,17 +2061,12 @@ $('#pl').addEventListener('click',function(e){var t=e.target,b;
 
 /* ===== Sirli kartalar (proyektor uchun kartali metod) ===== */
 var MYQ=false,MY=null,MYS=null,MYSH=['▲','◆','●','■'];
-var MYK={q:{n:'Savol kartasi',e:'❓',d1:'#3B5BFF',d2:'#7C93FF'},c:{n:'Shartli karta',e:'⚡',d1:'#F26B1D',d2:'#FFB83D'},b:{n:'Yutuqli karta',e:'🎁',d1:'#D99A00',d2:'#FFE066'},m:{n:'Zararli karta',e:'💣',d1:'#B3123F',d2:'#4A0B27'}};
-var MYT={
-edu:{n:'Sirli jumboq',e:'📚',art:'<svg class="ms-art" viewBox="0 0 100 82" aria-hidden="true"><defs><linearGradient id="msA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FA5FF"/><stop offset="1" stop-color="#4B6BFF"/></linearGradient><linearGradient id="msB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9CC8"/><stop offset="1" stop-color="#E94F9A"/></linearGradient><linearGradient id="msC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD866"/><stop offset="1" stop-color="#F2A516"/></linearGradient></defs><g transform="rotate(-15 32 44)"><rect x="12" y="14" width="38" height="52" rx="8" fill="url(#msC)"/></g><g transform="rotate(15 68 44)"><rect x="50" y="14" width="38" height="52" rx="8" fill="url(#msB)"/></g><rect x="29" y="8" width="42" height="60" rx="9" fill="url(#msA)" stroke="#fff" stroke-width="2.5"/><circle cx="50" cy="38" r="14" fill="#fff"/><text x="50" y="46.5" text-anchor="middle" font-family="Baloo 2,Nunito,Arial,sans-serif" font-weight="800" font-size="22" fill="#4B6BFF">?</text><path d="M83 8l1.8 4.2L89 14l-4.2 1.8L83 20l-1.8-4.2L77 14l4.2-1.8Z" fill="#FFC53D"/><path d="M14 56l1.2 2.8L18 60l-2.8 1.2L14 64l-1.2-2.8L10 60l2.8-1.2Z" fill="#4B6BFF" opacity=".55"/></svg>',pics:['📚','✏️','🔍','🎨','🧠','🧩','💡','📝','🔬','🌟'],pal:[['#4B6BFF','#7C93FF'],['#1FB98C','#59E0B6'],['#8A63F5','#B093FF'],['#F2A516','#FFCB4A'],['#E94F9A','#FF8FB8'],['#1AA9CC','#4FD3F0']],teams:[['📘','Kitoblar'],['✏️','Qalamlar'],['🔍','Izlanuvchilar'],['🎨','Ijodkorlar'],['🧠','Zukkolar'],['🌟','Yulduzlar']]},
-animals:{n:'Hayvonot olami',e:'🦁',pics:['🦁','🐘','🦒','🐼','🦊','🐯','🦓','🐧','🦉','🐬'],pal:[['#E8742A','#F5B94B'],['#2E9E5B','#7BD27A'],['#C2562B','#F08A5D'],['#6B8E23','#B5D56A']],teams:[['🦁','Sherlar'],['🦅','Burgutlar'],['🐬','Delfinlar'],['🐘','Fillar'],['🐼','Pandalar'],['🦊','Tulkilar']]},
-space:{n:'Kosmos',e:'🚀',pics:['🚀','🪐','🌙','⭐','👽','☄️','🛸','🌍','🛰️','☀️'],pal:[['#6A3DE8','#B58CFF'],['#1F6FEB','#6FB1FF'],['#D13FA0','#FF8AD0'],['#0FA3B1','#6EE7E0']],teams:[['🚀','Raketalar'],['🪐','Sayyoralar'],['⭐','Yulduzlar'],['☄️','Kometalar'],['👽','Musofirlar'],['🌙','Oylar']]},
-cars:{n:'Avtomobillar',e:'🏎️',pics:['🏎️','🚗','🚓','🚑','🚒','🚌','🚜','🏍️','🚚','🚕'],pal:[['#D62828','#FF7A59'],['#1D4ED8','#60A5FA'],['#F59E0B','#FCD34D'],['#16A34A','#86EFAC']],teams:[['🏎️','Poygachilar'],['🚓','Politsiya'],['🚒','O’t o’chiruvchilar'],['🚑','Tez yordam'],['🚜','Traktorchilar'],['🚌','Avtobuschilar']]},
-fun:{n:'Qiziqarli olam',e:'🎈',pics:['🍭','🎈','🍩','🎮','🧸','🎨','🦄','🍕','🎪','🎁'],pal:[['#FF4F9A','#FF9CC8'],['#7C4DFF','#B39DFF'],['#00B8D9','#7DE3F4'],['#FF8F00','#FFD54F']],teams:[['🍕','Pitsa'],['🍩','Donat'],['🎈','Sharlar'],['🍭','Konfetlar'],['🧸','Ayiqchalar'],['🦄','Yakkashoxlar']]}};
-var MYORD=['edu','animals','space','cars','fun'];
+var MYK={q:{n:'Savol kartasi',e:'',d1:'#1F3A5F',d2:'#2C4A73'},c:{n:'Shartli karta',e:'',d1:'#1F3A5F',d2:'#2C4A73'},b:{n:'Yutuqli karta',e:'',d1:'#1D5C4A',d2:'#27705B'},m:{n:'Zararli karta',e:'',d1:'#6E2632',d2:'#853140'}};
+var MYT={ink:{n:'To‘q ko‘k',teams:[1,2,3,4,5,6].map(function(n){return['',n+'-guruh']}),pics:[],pal:[]},graphite:{n:'Grafit',teams:[1,2,3,4,5,6].map(function(n){return['',n+'-guruh']}),pics:[],pal:[]},paper:{n:'Oq',teams:[1,2,3,4,5,6].map(function(n){return['',n+'-guruh']}),pics:[],pal:[]}};
+var MYORD=['ink','graphite','paper'];
 var MYC=['Javobni 10 soniya ichida ayting','Javobni o’rnidan turib, to’liq gap bilan ayting','Javobni bitta misol keltirib izohlang','Javob berishdan oldin mavzuga oid bitta atama ayting','Javobni guruh bo’lib, bir ovozdan ayting'];
 function mysLoad(){var s={};try{s=JSON.parse(lsg('idMys')||'{}')||{}}catch(e){}
-  return{theme:MYT[s.theme]?s.theme:'edu',n:Math.min(6,Math.max(2,+s.n||3)),cnt:[12,16,20,24].indexOf(+s.cnt)>-1?+s.cnt:20,c:s.c!==false,b:s.b!==false,m:s.m!==false,custom:String(s.custom||'').slice(0,600),pt:mysPt(s.pt),nm:null,ed:{}}}
+  return{theme:MYT[s.theme]?s.theme:'ink',n:Math.min(6,Math.max(2,+s.n||3)),cnt:[12,16,20,24].indexOf(+s.cnt)>-1?+s.cnt:20,c:false,b:s.b!==false,m:s.m!==false,custom:String(s.custom||'').slice(0,600),pt:mysPt(s.pt),nm:null,ed:{}}}
 function mysPt(p){p=p||{};function g(k,d,lo,hi,old){var v=Math.round(+p[k]);if(v===old)v=d;return isFinite(v)&&v>=lo&&v<=hi?v:d}return{q:g('q',1,0,100,20),c:g('c',1,0,100,40),b:g('b',1,0,100,30),m:g('m',1,0,100,10),w:g('w',0,0,100)}}
 function mysNames(th,old,ed){return MYT[th].teams.map(function(x,i){return{e:x[0],n:(old&&ed&&ed[i]&&old[i])?old[i].n:(i+1)+'-'+T('guruh')}})}
 function mysPlan(nq,t0,o){var cap=Math.max(1,Math.floor(nq/4)),nm=o.m?Math.min(Math.max(1,Math.round(t0*.1)),cap):0,nb=o.b?Math.min(Math.max(1,Math.round(t0*.1)),cap):0,
@@ -2074,26 +2080,25 @@ function myQFs(s){var n=s.length;return n<45?'clamp(30px,min(5.4vw,9vh),96px)':n
 function myOFs(a){var m=0;a.forEach(function(t){if(t.length>m)m=t.length});return m<18?'clamp(22px,min(3.8vw,6.4vh),58px)':m<45?'clamp(20px,min(3.1vw,5.2vh),46px)':'clamp(18px,min(2.5vw,4.2vh),36px)'}
 function mysDeco(th){if(th==='edu')return '';var d='',p=MYT[th].pics;for(var i=0;i<7;i++)d+='<i style="left:'+Math.round(Math.random()*92)+'%;top:'+Math.round(Math.random()*86)+'%;font-size:'+(70+Math.round(Math.random()*90))+'px;animation-delay:-'+(Math.random()*9).toFixed(1)+'s">'+p[i%p.length]+'</i>';return '<div class="my-deco" aria-hidden="true">'+d+'</div>'}
 function mysApply(s){if(s.theme&&MYT[s.theme])MYS.theme=s.theme;if([12,16,20,24].indexOf(+s.cnt)>-1)MYS.cnt=+s.cnt;['c','b','m'].forEach(function(k){if(typeof s[k]==='boolean')MYS[k]=s[k]});if(s.pt)MYS.pt=mysPt(s.pt);if(s.n>=2&&s.n<=6)MYS.n=s.n;MYS.ed={};MYS.nm=mysNames(MYS.theme)}
-function mysSetup(l){if(!MYS)MYS=mysLoad();var q=MYQ;MYQ=false;if(l.my&&(q||MYS.les!==l))mysApply(l.my);MYS.quick=q;MYS.les=l;if(!MYS.nm)MYS.nm=mysNames(MYS.theme);MY=null;mysDraw()}
+function mysSetup(l){if(!MYS)MYS=mysLoad();var q=MYQ;MYQ=false;if(l.my&&(q||MYS.les!==l))mysApply(l.my);MYS.c=false;MYS.quick=q;MYS.les=l;if(!MYS.nm)MYS.nm=mysNames(MYS.theme);MY=null;mysDraw()}
 function mysShared(l){MYQ=true;play(l.id)}
 function mysShare(){var l=MYS.les;if(!l||l.id.charAt(0)!=='u'){say('Ulashish uchun avval darsni o’z darslaringizga qo’shing');return}
   l.my={theme:MYS.theme,n:MYS.n,cnt:MYS.cnt,c:MYS.c,b:MYS.b,m:MYS.m,pt:MYS.pt};l.updated=Date.now();saveD();cloudPush(l);setTimeout(function(){shareL(l)},700)}
 function mysSetSetup(h){var sc=$('#play'),top=sc?sc.scrollTop:0;$('#pl').innerHTML=h;if(sc)sc.scrollTop=top}
 function mysDraw(){var l=MYS.les,xc=Array.isArray(l.xc)?l.xc:null,pl=xc?mysPlanX(l.qs.length,MYS.cnt,MYS,xc):mysPlan(l.qs.length,MYS.cnt,MYS),used=pl.q+pl.c;
-  if(MYS.quick){mysSetSetup('<div class="mys-setup"><div class="ms-in"><div class="ms-h"><button class="icon-btn" data-my="exit0" aria-label="'+T('Yopish')+'">✕</button><div><h1>'+MYI+' '+esc(l.title)+'</h1><small>'+T('Sirli kartalar')+' · '+l.qs.length+' '+T('savol')+'</small></div></div>'
+  if(MYS.quick){mysSetSetup('<div class="mys-setup"><div class="ms-in"><div class="ms-h"><button class="icon-btn" data-my="exit0" aria-label="'+T('Yopish')+'">✕</button><div><h1>'+esc(l.title)+'</h1><small>'+T('Sirli kartalar')+' · '+l.qs.length+' '+T('savol')+'</small></div></div>'
     +'<span class="lab">'+T('Nechta guruh qatnashadi?')+'</span><div class="pills">'+[2,3,4,5,6].map(function(n){return '<button class="pill" data-my="n" data-v="'+n+'" aria-pressed="'+(MYS.n===n)+'">'+n+'</button>'}).join('')+'</div><div class="ms-names">'+MYS.nm.slice(0,MYS.n).map(function(t,i){return '<label class="ms-nm"><input class="inp" data-myn="'+i+'" maxlength="24" value="'+esc(t.n)+'" aria-label="'+T('Guruh nomi')+' '+(i+1)+'"></label>'}).join('')+'</div>'
-    +'<span class="lab">'+T('Ballar')+'</span><div class="ms-pts">'+[['q','✅','To’g’ri javob'],['w','❌','Xato javob jarimasi']].map(function(x){var v=MYS.pt[x[0]];return '<div class="ms-pr"><span>'+x[1]+'</span><b>'+T(x[2])+'</b><button data-my="pt" data-k="'+x[0]+'" data-d="-1" aria-label="−1">−</button><em>'+(x[0]==='w'?(v?'−'+v:'0'):v)+'</em><button data-my="pt" data-k="'+x[0]+'" data-d="1" aria-label="+1">+</button></div>'}).join('')+'</div>'
-    +'<div class="ms-go"><button class="cta" data-my="go">▶ '+T('Kartalarni tanlashga o’tish')+'</button></div><div class="ms-go" style="margin-top:8px"><button class="go alt" data-my="cfg2">⚙️ '+T('Boshqa sozlamalar')+'</button></div></div></div>');return}
-  var h='<div class="mys-setup"><div class="ms-in"><div class="ms-h"><button class="icon-btn" data-my="exit0" aria-label="'+T('Yopish')+'">✕</button><div><h1>'+MYI+' '+T('Sirli kartalar')+'</h1><small>'+esc(l.title)+' · '+l.qs.length+' '+T('savol')+'</small></div></div>';
-  h+='<span class="lab">'+T('1. Fon mavzusini tanlang')+'</span><div class="ms-ths">'+MYORD.map(function(k){var t=MYT[k];return '<button class="ms-th t-'+k+'" data-my="theme" data-v="'+k+'" aria-pressed="'+(MYS.theme===k)+'">'+(t.art||'<span class="mspe">'+t.pics.slice(0,3).join('')+'</span>')+'<b>'+T(t.n)+'</b></button>'}).join('')+'</div>';
+    +'<span class="lab">'+T('Ballar')+'</span><div class="ms-pts">'+[['q','','To’g’ri javob'],['w','','Xato javob jarimasi']].map(function(x){var v=MYS.pt[x[0]];return '<div class="ms-pr"><span>'+x[1]+'</span><b>'+T(x[2])+'</b><button data-my="pt" data-k="'+x[0]+'" data-d="-1" aria-label="−1">−</button><em>'+(x[0]==='w'?(v?'−'+v:'0'):v)+'</em><button data-my="pt" data-k="'+x[0]+'" data-d="1" aria-label="+1">+</button></div>'}).join('')+'</div>'
+    +'<div class="ms-go"><button class="cta" data-my="go">'+T('Kartalarni tanlashga o’tish')+'</button></div><div class="ms-go" style="margin-top:8px"><button class="go alt" data-my="cfg2">'+T('Boshqa sozlamalar')+'</button></div></div></div>');return}
+  var h='<div class="mys-setup"><div class="ms-in"><div class="ms-h"><button class="icon-btn" data-my="exit0" aria-label="'+T('Yopish')+'">✕</button><div><h1>'+T('Sirli kartalar')+'</h1><small>'+esc(l.title)+' · '+l.qs.length+' '+T('savol')+'</small></div></div>';
+  h+='<span class="lab">'+T('1. Rang uslubi')+'</span><div class="ms-ths">'+MYORD.map(function(k){var t=MYT[k];return '<button class="ms-th t-'+k+'" data-my="theme" data-v="'+k+'" aria-pressed="'+(MYS.theme===k)+'">'+'<span class="msw"><i></i><i></i><i></i></span>'+'<b>'+T(t.n)+'</b></button>'}).join('')+'</div>';
   h+='<span class="lab">'+T('2. Guruhlar soni')+'</span><div class="pills">'+[2,3,4,5,6].map(function(n){return '<button class="pill" data-my="n" data-v="'+n+'" aria-pressed="'+(MYS.n===n)+'">'+n+'</button>'}).join('')+'</div><div class="ms-names">'+MYS.nm.slice(0,MYS.n).map(function(t,i){return '<label class="ms-nm"><input class="inp" data-myn="'+i+'" maxlength="24" value="'+esc(t.n)+'" aria-label="'+T('Guruh nomi')+' '+(i+1)+'"></label>'}).join('')+'</div>';
   h+='<span class="lab">'+T('3. Kartalar soni')+'</span><div class="pills">'+[12,16,20,24].map(function(n){return '<button class="pill" data-my="cnt" data-v="'+n+'" aria-pressed="'+(MYS.cnt===n)+'">'+n+'</button>'}).join('')+'</div>';
-  h+='<span class="lab">'+T('4. Ballar')+'</span><div class="ms-pts">'+[['q','❓','Savol kartasi (to’g’ri javob)'],['c','⚡','Shartli karta (shart bajarilsa)'],['b','🎁','Yutuqli karta'],['m','💣','Zararli karta (ayiriladi)'],['w','❌','Xato javob uchun jarima']].map(function(x){var v=MYS.pt[x[0]];return '<div class="ms-pr"><span>'+x[1]+'</span><b>'+T(x[2])+'</b><button data-my="pt" data-k="'+x[0]+'" data-d="-1" aria-label="−1">−</button><em>'+(x[0]==='m'||x[0]==='w'?(v?'−'+v:'0'):v)+'</em><button data-my="pt" data-k="'+x[0]+'" data-d="1" aria-label="+1">+</button></div>'}).join('')+'</div>';
-  h+='<span class="lab">'+T('5. Maxsus kartalar (ixtiyoriy)')+'</span><div class="ms-tgs">'+[['c','⚡','Shartli kartalar','Savol + shart. Shart bajarilsa ko’proq ball, bajarilmasa 0'],['b','🎁','Yutuqli kartalar','Har xil yutuqli: tekin ball beradi'],['m','💣','Zararli kartalar','Tuzoq: guruhdan ball ayiriladi']].map(function(x){return '<button class="ms-tg" data-my="tg" data-v="'+x[0]+'" aria-pressed="'+!!MYS[x[0]]+'"><span class="e">'+x[1]+'</span><span><b>'+T(x[2])+'</b><small>'+T(x[3])+'</small></span><span class="sw2"></span></button>'}).join('')+'</div>';
-  if(xc)h+='<p class="ms-xi">'+MYI+' '+T('Bu darsning o’zingiz tuzgan maxsus kartalari ishlatiladi')+'</p>';
+  h+='<span class="lab">'+T('4. Ballar')+'</span><div class="ms-pts">'+[['q','','Savol kartasi (to’g’ri javob)'],['b','','Yutuqli karta'],['m','','Zararli karta (ayiriladi)'],['w','','Xato javob uchun jarima']].map(function(x){var v=MYS.pt[x[0]];return '<div class="ms-pr"><span>'+x[1]+'</span><b>'+T(x[2])+'</b><button data-my="pt" data-k="'+x[0]+'" data-d="-1" aria-label="−1">−</button><em>'+(x[0]==='m'||x[0]==='w'?(v?'−'+v:'0'):v)+'</em><button data-my="pt" data-k="'+x[0]+'" data-d="1" aria-label="+1">+</button></div>'}).join('')+'</div>';
+  h+='<span class="lab">'+T('5. Maxsus kartalar (ixtiyoriy)')+'</span><div class="ms-tgs">'+[['b','','Yutuqli kartalar','Har xil yutuqli: tekin ball beradi'],['m','','Zararli kartalar','Tuzoq: guruhdan ball ayiriladi']].map(function(x){return '<button class="ms-tg" data-my="tg" data-v="'+x[0]+'" aria-pressed="'+!!MYS[x[0]]+'"><span class="e">'+x[1]+'</span><span><b>'+T(x[2])+'</b><small>'+T(x[3])+'</small></span><span class="sw2"></span></button>'}).join('')+'</div>';
+  if(xc)h+='<p class="ms-xi">'+T('Bu darsning o’zingiz tuzgan maxsus kartalari ishlatiladi')+'</p>';
   h+='<p class="ms-pv">'+pl.q+' '+T('savol')+(pl.c?' · '+pl.c+' '+T('shartli'):'')+(pl.b?' · '+pl.b+' '+T('yutuqli'):'')+(pl.m?' · '+pl.m+' '+T('zararli'):'')+' = <b>'+pl.t+' '+T('karta')+'</b>'+(l.qs.length>used?'<br><small style="color:var(--muted)">'+T('Savollardan')+' '+used+' / '+l.qs.length+' '+T('tasi tasodifiy tanlanadi')+'</small>':'')+'</p>';
-  h+=(MYS.c&&!xc)?'<details class="ms-cu"><summary>'+T('O’z shartlaringizni yozish')+'</summary><textarea class="inp" id="my-cu" rows="4" maxlength="600" placeholder="'+T('Har qatorda bitta shart. Bo’sh qoldirsangiz, tayyor shartlar ishlatiladi.')+'">'+esc(MYS.custom)+'</textarea></details>':'';
-  h+='<div class="ms-go"><button class="cta" data-my="go">▶ '+T('O’yinni boshlash')+'</button></div><div class="ms-go" style="margin-top:8px"><button class="go alt" data-my="share">🔗 '+T('Saqlash va ulashish')+'</button></div></div></div>';
+  h+='<div class="ms-go"><button class="cta" data-my="go">'+T('O’yinni boshlash')+'</button></div><div class="ms-go" style="margin-top:8px"><button class="go alt" data-my="share">'+T('Saqlash va ulashish')+'</button></div></div></div>';
   mysSetSetup(h)}
 function mysStart(){var l=MYS.les,th=MYT[MYS.theme];if(MY){stopTmr();clearTimeout(MY.cT)}
   lss('idMys',JSON.stringify({theme:MYS.theme,n:MYS.n,cnt:MYS.cnt,c:MYS.c,b:MYS.b,m:MYS.m,custom:MYS.custom,pt:MYS.pt}));
@@ -2114,18 +2119,18 @@ function mysStart(){var l=MYS.les,th=MYT[MYS.theme];if(MY){stopTmr();clearTimeou
   mysShell()}
 function mysShell(){
   $('#pl').innerHTML='<div class="my t-'+MY.theme+'" id="my">'+mysDeco(MY.theme)
-  +'<div class="my-top"><button class="ib" data-my="exit" aria-label="'+T('Yopish')+'">✕</button><div class="my-ttl"><b>'+MYI+' '+esc(MY.les.title)+'</b><div class="my-prog"><i id="my-pg"></i></div></div><span class="my-cnt" id="my-cn"></span>'
+  +'<div class="my-top"><button class="ib" data-my="exit" aria-label="'+T('Yopish')+'">✕</button><div class="my-ttl"><b>'+esc(MY.les.title)+'</b><div class="my-prog"><i id="my-pg"></i></div></div><span class="my-cnt" id="my-cn"></span>'
   +'<button class="ib" id="my-adj" data-my="adjt" title="'+T('Ballni qo’lda tuzatish')+'" aria-label="'+T('Ballni qo’lda tuzatish')+'">±</button><button class="ib" data-my="fs" title="'+T('To’liq ekran')+'" aria-label="'+T('To’liq ekran')+'">⛶</button><button class="ib" data-my="end" title="'+T('Yakunlash')+'" aria-label="'+T('Yakunlash')+'">🏁</button></div>'
   +'<div class="my-sc" id="my-sc"></div><div class="my-grid" id="my-grid"></div><div class="my-ov" id="my-ov"></div></div>';
   mysScore();mysCards();mysTop()}
-function mysTop(){var n=MY.cards.length;$('#my-cn').innerHTML=MYI+' '+MY.done+' / '+n;$('#my-pg').style.width=(MY.done/n*100)+'%'}
+function mysTop(){var n=MY.cards.length;$('#my-cn').innerHTML=MY.done+' / '+n;$('#my-pg').style.width=(MY.done/n*100)+'%'}
 function mysScore(){$('#my-sc').innerHTML=MY.teams.map(function(t,j){return '<div class="my-tm'+(j===MY.turn?' on':'')+'" data-my="turn" data-t="'+j+'">'+(j===MY.turn?'<span class="tag">'+T('NAVBAT')+'</span>':'')+'<span class="n">'+esc(t.n)+'</span><b class="s">'+t.s+'</b>'+(MY.adj?'<span class="ab"><button data-my="adj" data-t="'+j+'" data-d="-1" aria-label="−1">−</button><button data-my="adj" data-t="'+j+'" data-d="1" aria-label="+1">+</button></span>':'')+'</div>'}).join('');
   var a=$('#my-adj');if(a)a.classList.toggle('on',!!MY.adj)}
 function mysCardHTML(c,i){var st=c.pal?' style="--d1:'+c.pal[0]+';--d2:'+c.pal[1]+'"':'';
   if(c.st)return '<div class="my-c dn"'+st+' aria-label="'+T('Ochildi')+' · '+T('Karta')+' '+(i+1)+': '+fpt(c.res)+'"><span class="my-reveal">'+fpt(c.res)+'</span></div>';
-  return '<button class="my-c" data-my="open" data-i="'+i+'"'+st+' aria-label="'+T('Karta')+' '+(i+1)+'"><span class="my-no">'+(i+1)+'</span><span class="my-q" aria-hidden="true">?</span><span class="my-pe" aria-hidden="true">'+(c.pic||'')+'</span></button>'}
+  return '<button class="my-c" data-my="open" data-i="'+i+'"'+st+' aria-label="'+T('Karta')+' '+(i+1)+'"><span class="my-no">'+(i+1)+'</span></button>'}
 function mysCards(){$('#my-grid').innerHTML=MY.cards.map(mysCardHTML).join('');mysFit()}
-function mysFit(){var g=$('#my-grid');if(!g||!MY)return;var W=g.clientWidth-24,H=g.clientHeight-18,n=MY.cards.length,r=1.35,gap=Math.max(6,Math.min(16,Math.round(Math.min(W,H)/55))),best=null;
+function mysFit(){var g=$('#my-grid');if(!g||!MY)return;var W=g.clientWidth-24,H=g.clientHeight-18,n=MY.cards.length,r=1.55,gap=Math.max(6,Math.min(16,Math.round(Math.min(W,H)/55))),best=null;
   for(var c=1;c<=n;c++){var rows=Math.ceil(n/c),cw=Math.min((W-gap*(c-1))/c,(H-gap*(rows-1))/rows*r),a=cw*cw;if(cw>0&&(!best||a>best.a+1))best={c:c,cw:cw,a:a}}
   if(!best)return;g.style.setProperty('--cols',best.c);g.style.setProperty('--cw',Math.floor(best.cw)+'px');g.style.setProperty('--ch',Math.floor(best.cw/r)+'px');g.style.gap=gap+'px'}
 function mysWho(){return '<div class="my-who">'+MY.teams.map(function(t,j){return '<button class="my-wt'+(j===MY.sel?' on':'')+'" data-my="sel" data-t="'+j+'"><b>'+esc(t.n)+'</b><em>'+t.s+'</em></button>'}).join('')+'</div>'}
@@ -2133,7 +2138,7 @@ function mysOpen(i){if(!MY||MY.open!=null||MY.splash)return;var c=MY.cards[i];if
 function mysFitOv(){var bb=document.querySelector('#my-ov .my-bb');if(!bb)return;var els=[].slice.call(bb.querySelectorAll('.my-qt,.my-ops,.my-ans,.my-cond')),b=els.map(function(x){return parseFloat(getComputedStyle(x).fontSize)}),k=1;
   for(var i=0;i<8&&bb.scrollHeight>bb.clientHeight+2;i++){k*=.88;els.forEach(function(x,j){x.style.fontSize=Math.max(15,b[j]*k)+'px'})}}
 function mysView(){var c=MY.cards[MY.open],K=MYK[c.k],q=c.k==='q'||c.k==='c',rev=MY.rev,it=c.it;
-  var bd=c.k==='m'?'−'+Math.abs(c.p):c.k==='b'?'+'+c.p:(c.k==='c'?'✅ ':'')+c.p;
+  var bd=c.k==='m'?'−'+Math.abs(c.p):c.k==='b'?'+'+c.p:(c.k==='c'?'':'')+c.p;
   var h='<div class="my-big k-'+c.k+(MY.fresh?' fresh':'')+'" style="--d1:'+K.d1+';--d2:'+K.d2+'"><div class="my-bh"><span class="mic">'+K.e+'</span><div class="tt"><b>'+T(K.n)+'</b><small>'+T('Karta')+' № '+(MY.open+1)+'</small></div>'
    +(q?'<button class="my-tmr" id="my-tmr" data-my="tmr" aria-label="'+T('Taymer')+'">⏱ 30</button>':'')+'<span class="my-pt"><button data-my="cp" data-d="-1" aria-label="−1">−</button>'+bd+' '+T('ball')+'<button data-my="cp" data-d="1" aria-label="+1">+</button></span></div><div class="my-bb">';
   if(q){if(c.k==='c')h+='<div class="my-cond">⚡ '+T('SHART')+': '+esc(c.cond)+'</div>';
@@ -2141,10 +2146,10 @@ function mysView(){var c=MY.cards[MY.open],K=MYK[c.k],q=c.k==='q'||c.k==='c',rev
   else if(c.k==='b')h+='<div class="my-fx">🎁</div><div class="my-qt" style="font-size:clamp(26px,min(5vw,8vh),72px)">'+(c.tt?esc(c.tt):T('Yutuqli karta!'))+'</div><div class="my-sub">'+T('Kimga beramiz? Guruhni tanlang.')+'</div>';
   else h+='<div class="my-fx">💣</div><div class="my-qt" style="font-size:clamp(26px,min(5vw,8vh),72px)">'+(c.tt?esc(c.tt):T('Voy, zararli karta!'))+'</div><div class="my-sub">'+T('Qaysi guruhdan ayiramiz? Guruhni tanlang.')+'</div>';
   h+='</div><div class="my-ba">';
-  if(q&&!rev)h+='<div class="my-brow"><button class="my-b alt" data-my="back">↩ '+T('Orqaga')+'</button><button class="my-b big" data-my="rev">👁 '+T('Javobni ko’rsatish')+'</button></div>';
+  if(q&&!rev)h+='<div class="my-brow"><button class="my-b alt" data-my="back">'+T('Orqaga')+'</button><button class="my-b big" data-my="rev">'+T('Javobni ko’rsatish')+'</button></div>';
   else{h+='<span class="my-wl">'+T(q?(c.k==='c'?'Kim javob berdi? To’g’ri javob va shart bajarilsa ball beriladi.':'Kim to’g’ri javob berdi?'):c.k==='b'?'Kim oladi?':'Kimdan ayiramiz?')+'</span>'+mysWho();
-    if(q)h+='<div class="my-brow"><button class="my-b ok big" data-my="yes">✅ '+T(c.k==='c'?'Bajardi':'To’g’ri')+' '+fpt(c.p)+'</button><button class="my-b no big" data-my="no">❌ '+T(c.k==='c'?'Bajara olmadi':'Noto’g’ri')+' · '+fpt(-(MYS.pt.w||0))+'</button></div>';
-    else h+='<div class="my-brow"><button class="my-b alt" data-my="back">↩ '+T('Orqaga')+'</button><button class="my-b big" data-my="yes">'+(c.k==='b'?'🎉 '+T('Ballni berish'):T('Ballni ayirish'))+' '+fpt(c.p)+'</button></div>'}
+    if(q)h+='<div class="my-brow"><button class="my-b ok big" data-my="yes">'+T(c.k==='c'?'Bajardi':'To’g’ri')+' '+fpt(c.p)+'</button><button class="my-b no big" data-my="no">❌ '+T(c.k==='c'?'Bajara olmadi':'Noto’g’ri')+' · '+fpt(-(MYS.pt.w||0))+'</button></div>';
+    else h+='<div class="my-brow"><button class="my-b alt" data-my="back">'+T('Orqaga')+'</button><button class="my-b big" data-my="yes">'+(c.k==='b'?'🎉 '+T('Ballni berish'):T('Ballni ayirish'))+' '+fpt(c.p)+'</button></div>'}
   h+='</div></div>';$('#my-ov').innerHTML=h;MY.fresh=false;mysTmrUi();mysFitOv()}
 function stopTmr(){if(MY){if(MY.ti){clearInterval(MY.ti);MY.ti=null}MY.tl=null}}
 function mysTmr(){if(!MY)return;if(MY.ti){stopTmr();mysTmrUi();return}MY.tl=30;mysTmrUi();MY.ti=setInterval(function(){if(!MY){return}MY.tl--;mysTmrUi();if(MY.tl<=0){clearInterval(MY.ti);MY.ti=null}},1000)}
@@ -2166,9 +2171,9 @@ function mysFinish(){if(!MY)return;stopTmr();clearTimeout(MY.cT);MY.splash=false
   if(!MY.rec){MY.rec=1;var L0=lvl().L;D.plays.unshift({lid:l.id,t:l.title,m:'mystery',pct:pct,pts:Math.max(0,top),ts:Date.now()});if(D.plays.length>60)D.plays.length=60;D.xp+=xp;touch();nl=lvl();up=nl.L>L0;addNote('play',l.title+'|'+pct);if(up)addNote('level',nl.name);saveD();renderAll();MY.up=up?nl.name:''}
   var rank=0,prev=null,rows=rk.map(function(x,j){if(x.t.s!==prev){rank=j+1;prev=x.t.s}var md=rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':rank;
     return '<div class="my-r'+(x.t.s===top?' w':'')+'"><i class="rbar" style="--w:'+Math.max(0,Math.round(x.t.s/mx*100))+'%"></i><span class="md">'+md+'</span><span class="n">'+esc(x.t.n)+'</span><b class="s">'+x.t.s+'</b></div>'}).join('');
-  $('#pl').innerHTML='<div class="my t-'+MY.theme+'" id="my">'+mysDeco(MY.theme)+'<div class="my-fin"><div class="cr">'+(wn.length>1?'🤝':'🏆')+'</div><h1>'+(wn.length>1?T('Durang!'):T('G’olib')+': '+esc(wn[0].t.n)+'!')+'</h1><div class="my-rk">'+rows+'</div>'
-  +'<p class="my-st">'+MYI+' '+MY.done+' / '+MY.cards.length+' · ✅ '+ok+' / '+qn+' '+T('savol')+' · +'+xp+' XP'+(MY.up?' · '+T('Yangi daraja')+': '+T(MY.up):'')+'</p>'
-  +'<div class="my-brow"><button class="my-b big" data-my="again">🔄 '+T('Qayta o’ynash')+'</button><button class="my-b alt" data-my="cfg">⚙️ '+T('Sozlamalar')+'</button><button class="my-b alt" data-my="exit0">'+T('Yopish')+'</button></div></div></div>';
+  $('#pl').innerHTML='<div class="my t-'+MY.theme+'" id="my">'+mysDeco(MY.theme)+'<div class="my-fin"><div class="cr"></div><h1>'+(wn.length>1?T('Durang!'):T('G’olib')+': '+esc(wn[0].t.n)+'!')+'</h1><div class="my-rk">'+rows+'</div>'
+  +'<p class="my-st">'+MY.done+' / '+MY.cards.length+' · '+ok+' / '+qn+' '+T('savol')+' · +'+xp+' XP'+(MY.up?' · '+T('Yangi daraja')+': '+T(MY.up):'')+'</p>'
+  +'<div class="my-brow"><button class="my-b big" data-my="again">'+T('Qayta o’ynash')+'</button><button class="my-b alt" data-my="cfg">'+T('Sozlamalar')+'</button><button class="my-b alt" data-my="exit0">'+T('Yopish')+'</button></div></div></div>';
   setTimeout(function(){if(window.confetti)confetti(innerWidth/2,innerHeight*.3,90)},250)}
 function mysAct(a,b){var v=b.dataset.v,i=+b.dataset.i,t=+b.dataset.t;
   if(a==='theme'){MYS.nm=mysNames(v,MYS.nm,MYS.ed);MYS.theme=v;mysDraw()}
@@ -2207,16 +2212,16 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape'||!MY||$('#pl
   if(MY.splash)return;if(MY.open!=null)mysBack();else ask('O’yin to’xtatilsinmi?','Joriy ballar saqlanmaydi.','To’xtatish',closePlay)},true);
 
 /* ===== Maxsus kartalar muharriri: yutuqli / shartli / zararli ===== */
-var XCK={b:{e:'🎁',n:'Yutuqli karta',ph:'Nomi (ixtiyoriy), masalan: Omad kuni!'},c:{e:'⚡',n:'Shartli karta',ph:'Shart, masalan: Javobni 10 soniyada ayting'},m:{e:'💣',n:'Zararli karta',ph:'Nomi (ixtiyoriy), masalan: Tuzoq!'}};
+var XCK={b:{e:'',n:'Yutuqli karta',ph:'Nomi (ixtiyoriy)'},c:{e:'⚡',n:'Shartli karta',ph:'Shart, masalan: Javobni 10 soniyada ayting'},m:{e:'',n:'Zararli karta',ph:'Nomi (ixtiyoriy)'}};
 var XC={list:null,box:null,cb:null,
- def:function(nq){var n=Math.max(1,Math.min(4,Math.round((nq||10)*.2))),a=[],i;for(i=0;i<n;i++)a.push({k:'c',p:1,t:T(MYC[i%MYC.length])});a.push({k:'b',p:1,t:''},{k:'b',p:1,t:''},{k:'m',p:1,t:''},{k:'m',p:1,t:''});return a},
- clean:function(a){return(a||[]).filter(function(x){return x&&XCK[x.k]}).slice(0,12).map(function(x){var p=Math.round(+x.p);if(p===20||p===30||p===40||p===10)p=1;return{k:x.k,p:p>0?Math.min(100,p):1,t:String(x.t||'').trim().slice(0,90)}})},
+ def:function(nq){var n=Math.max(1,Math.min(4,Math.round((nq||10)*.2))),a=[],i;a.push({k:'b',p:1,t:''},{k:'m',p:1,t:''});return a},
+ clean:function(a){return(a||[]).filter(function(x){return x&&XCK[x.k]&&x.k!=='c'}).slice(0,12).map(function(x){var p=Math.round(+x.p);if(p===20||p===30||p===40||p===10)p=1;return{k:x.k,p:p>0?Math.min(100,p):1,t:String(x.t||'').trim().slice(0,90)}})},
  mount:function(box,list,cb){XC.box=box;XC.list=list;XC.cb=cb||function(){};XC.draw()},
  draw:function(){if(!XC.box||!XC.list)return;var L=XC.list,cn={b:0,c:0,m:0};L.forEach(function(x){cn[x.k]++});
-  var h='<section class="xcb"><div class="xc-h"><b>'+MYI+' '+T('Maxsus kartalar')+'</b><small>'+T('Yutuqli, shartli va zararli kartalarni o’zingiz qo’shing yoki o’zgartiring. Hammasini o’chirsangiz, maxsus kartalar bo’lmaydi.')+'</small></div>';
-  h+=L.map(function(x,i){var K=XCK[x.k];return '<div class="xc-r k-'+x.k+'"><span class="xc-i" aria-hidden="true">'+K.e+'</span><div class="xc-m"><b>'+T(K.n)+'</b><input data-xc="t" data-i="'+i+'" maxlength="90" value="'+esc(x.t)+'" placeholder="'+T(K.ph)+'" aria-label="'+T(K.n)+'"></div><label class="xc-p"><span>'+(x.k==='m'?'−':'+')+'</span><input type="number" inputmode="numeric" min="1" max="100" data-xc="p" data-i="'+i+'" value="'+x.p+'" aria-label="'+T('ball')+'"><span>'+T('ball')+'</span></label><button type="button" class="xc-d" data-xc="del" data-i="'+i+'" aria-label="'+T('O’chirish')+'">🗑</button></div>'}).join('');
-  h+='<div class="xc-add">'+['b','c','m'].map(function(k){return '<button type="button" class="xc-ab" data-xc="add" data-k="'+k+'"'+(L.length>=12?' disabled':'')+'>＋ '+XCK[k].e+' '+T(XCK[k].n)+'</button>'}).join('')+'</div>';
-  h+='<p class="xc-sm">'+cn.b+' '+T('yutuqli')+' · '+cn.c+' '+T('shartli')+' · '+cn.m+' '+T('zararli')+'</p></section>';
+  var h='<section class="xcb"><div class="xc-h"><b>'+T('Maxsus kartalar')+'</b></div>';
+  h+=L.map(function(x,i){var K=XCK[x.k];return '<div class="xc-r k-'+x.k+'"><div class="xc-m"><b>'+T(K.n)+'</b><input data-xc="t" data-i="'+i+'" maxlength="90" value="'+esc(x.t)+'" placeholder="'+T(K.ph)+'" aria-label="'+T(K.n)+'"></div><label class="xc-p"><span>'+(x.k==='m'?'−':'+')+'</span><input type="number" inputmode="numeric" min="1" max="100" data-xc="p" data-i="'+i+'" value="'+x.p+'" aria-label="'+T('ball')+'"><span>'+T('ball')+'</span></label><button type="button" class="xc-d" data-xc="del" data-i="'+i+'" aria-label="'+T('O’chirish')+'">🗑</button></div>'}).join('');
+  h+='<div class="xc-add">'+['b','m'].map(function(k){return '<button type="button" class="xc-ab" data-xc="add" data-k="'+k+'"'+(L.length>=12?' disabled':'')+'>＋ '+T(XCK[k].n)+'</button>'}).join('')+'</div>';
+  h+='</section>';
   XC.box.innerHTML=h}};
 document.addEventListener('click',function(e){var b=e.target.closest('[data-xc]');if(!b||!XC.box||!XC.list||!XC.box.contains(b))return;var a=b.dataset.xc,i=+b.dataset.i;
   if(a==='add'){if(XC.list.length>=12)return;var k=b.dataset.k;XC.list.push({k:k,p:1,t:k==='c'?T(MYC[Math.floor(Math.random()*MYC.length)]):''});XC.cb();XC.draw();var r=XC.box.querySelectorAll('.xc-r'),l=r[r.length-1];if(l)l.scrollIntoView({block:'nearest'})}
