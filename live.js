@@ -108,20 +108,32 @@ function fxStop(){TM.forEach(clearTimeout);TM=[];IV.forEach(clearInterval);IV=[]
 function centerOf(el){if(!el)return{x:innerWidth/2,y:innerHeight/2};var r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
 
 /* ===== tarmoq: Supabase Realtime Broadcast ===== */
-var NET={ch:null,ok:false,own:null,out:{}};
+var NET={ch:null,ok:false,own:null,out:{},client:null,probe:null,probeTimer:0};
+function closeProbe(){clearTimeout(NET.probeTimer);NET.probeTimer=0;var c=NET.probe;NET.probe=null;if(c)try{window.sb.removeChannel(c)}catch(e){}}
 function netOpen(pin,onMsg,onSt){netClose();var sb=window.sb;if(!sb||!sb.channel)return false;
-  var ch=sb.channel('idlive-'+pin,{config:{broadcast:{self:false,ack:false}}});
+  var client=window.LiveCloud?window.LiveCloud.forPin(pin):sb;NET.client=client;
+  var ch=client.channel('idlive-'+pin,{config:{broadcast:{self:false,ack:false}}});
   ch.on('broadcast',{event:'m'},function(e){try{if(NET.ch===ch)onMsg(e.payload||{})}catch(err){console.warn('live',err)}});
   if(window.Watch)window.Watch.tap(ch,{get:function(){return{H:H,P:P}},drop:function(id){hMsg({t:'bye',p:id})},leave:function(msg){leave(msg)}});
-  ch.subscribe(function(s){if(NET.ch!==ch)return;NET.ok=s==='SUBSCRIBED';onSt(s)});NET.ch=ch;return true}
-function netClose(delay){var ch=NET.ch,all=[ch,NET.own];for(var k in NET.out)all.push(NET.out[k]);NET.ch=null;NET.own=null;NET.out={};NET.ok=false;if(!ch)return;setTimeout(function(){all.forEach(function(c){if(c)try{window.sb.removeChannel(c)}catch(e){}})},delay||0)}
-/* Signal soni kam bo‘lishi uchun: javoblar faqat tashkilotchiga (…-a), tasdiq faqat o‘sha o‘quvchiga (…-p-<id>) boradi */
-function netOwn(topic,onMsg){var ch=window.sb.channel(topic,{config:{broadcast:{self:false,ack:false}}});
+  ch.subscribe(function(s){if(NET.ch!==ch)return;NET.ok=s==='SUBSCRIBED';onSt(s)});NET.ch=ch;
+  // Only probe legacy game modes if the Cloudflare quiz did not respond.
+  if(client!==sb&&P&&P.probe){NET.probeTimer=setTimeout(function(){
+    if(NET.ch!==ch||!P||!P.probe||P.got)return;
+    var probe=sb.channel('idlive-'+pin,{config:{broadcast:{self:false,ack:false}}});
+    probe.on('broadcast',{event:'m'},function(e){var m=e.payload||{};if(NET.probe===probe&&['lg','tr','ad','cw','ws'].indexOf(m.t)>=0)onMsg(m)});
+    NET.probe=probe;probe.subscribe(function(s){if(NET.probe===probe&&s==='SUBSCRIBED'&&P&&P.probe)pHello()});
+  },3000)}
+  return true}
+function netClose(delay){var ch=NET.ch,client=NET.client,all=[ch,NET.own];for(var k in NET.out)all.push(NET.out[k]);
+  closeProbe();NET.ch=null;NET.own=null;NET.out={};NET.ok=false;NET.client=null;
+  if(!client)return;setTimeout(function(){all.forEach(function(c){if(c)try{client.removeChannel(c)}catch(e){}})},delay||0)}
+/* Javoblar va tasdiqlar faqat tegishli xonaga boradi. */
+function netOwn(topic,onMsg){var ch=NET.client.channel(topic,{config:{broadcast:{self:false,ack:false}}});
   ch.on('broadcast',{event:'m'},function(e){try{if(NET.own===ch)onMsg(e.payload||{})}catch(err){console.warn('live',err)}});NET.own=ch;ch.subscribe()}
-/* kanalga obuna bo‘lmasdan yuboramiz (HTTP orqali) */
-function sendTo(topic,p){if(!NET.ch)return;try{var ch=NET.out[topic]||(NET.out[topic]=window.sb.channel(topic));
+function sendTo(topic,p){if(!NET.ch||!NET.client)return;try{var ch=NET.out[topic]||(NET.out[topic]=NET.client.channel(topic));
   var r=ch.httpSend?ch.httpSend('m',p):ch.send({type:'broadcast',event:'m',payload:p});if(r&&r.catch)r.catch(function(){})}catch(e){}}
-function send(p){var ch=NET.ch;if(!ch)return;if(ch.state?ch.state!=='joined':!NET.ok)return;try{var r=ch.send({type:'broadcast',event:'m',payload:p});if(r&&r.catch)r.catch(function(){})}catch(e){}}
+function send(p){var probe=NET.probe;if(probe&&p.t==='hi'&&probe.state==='joined')try{probe.send({type:'broadcast',event:'m',payload:p}).catch(function(){})}catch(e){}
+  var ch=NET.ch;if(!ch)return;if(ch.state?ch.state!=='joined':!NET.ok)return;try{var r=ch.send({type:'broadcast',event:'m',payload:p});if(r&&r.catch)r.catch(function(){})}catch(e){}}
 
 /* ===== qo‘riqlash: orqaga tugmasi, yangilash, chiqish ===== */
 var guard=false;
@@ -417,7 +429,7 @@ function join(pin,forceProfile){
   return new Promise(function(resolve){
     if(H||P||(window.Adventure&&window.Adventure.active())||(window.League&&window.League.active())||(window.TeamRace&&window.TeamRace.active())||(window.CwRoom&&window.CwRoom.active())||(window.WsRoom&&window.WsRoom.active())){resolve('none');return}
     var prof=ls(LSF)||{},u=uinfo();LiveQuiz.err='';
-    P={pin:pin,pid:rid(),n:prof.n||u.name||'',a:prof.a!=null?normalizeAv(prof.a):-1,ph:'conn',max:4,probe:true,tot:0,my:-1};
+    P={pin:pin,pid:rid(),n:prof.n||u.name||'',a:prof.a!=null?normalizeAv(prof.a):-1,ph:'conn',max:window.LiveCloud?15:4,probe:true,tot:0,my:-1};
     if(prof.a!=null&&prof.a!==P.a){prof.a=P.a;lsSet(LSF,prof)}
     var G=window.idGuest;if(G){G.pin=pin;if(G.locked(P.a))P.a=-1}
     if(forceProfile&&P.a>=0)AVCategory=categoryForAvatar(P.a).id;
@@ -425,7 +437,7 @@ function join(pin,forceProfile){
     me.done=function(r){if(me.fin)return;me.fin=true;if(r!=='ok'){clearInterval(me.hl);if(P===me){P=null;netClose()}if(me.profileGate){modalClose();closeOv()}}resolve(r)};
     me.fail=function(){LiveQuiz.err='Faol jonli test topilmadi yoki tashkilotchi bilan aloqa uzildi. ID/QR va internetni tekshiring.';me.done('none')};
     if(forceProfile||(!prof.n&&!u.name)){me.joining=true;me.profileGate=true;openOv();view(topbar('')+'<div class="jq-cd"><div class="jq-spin"></div><p>Jonli testga ulanmoqda…</p></div>','pl');E={n:me.n,a:me.a,g:AV[me.a]?AV[me.a][3]:'a'};pEditModal();return}
-    pNet();setTimeout(function(){if(!me.got&&!me.fin)me.fail()},7000)})}
+    pNet();setTimeout(function(){if(!me.got&&!me.fin)me.fail()},window.LiveCloud?13000:7000)})}
 function pNet(){if(netOpen(P.pin,pMsg,function(s){var bad=s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED';conn(bad&&P&&P.got);if(s==='SUBSCRIBED'&&P)pLoop()}))netOwn('idlive-'+P.pin+'-p-'+P.pid,pMsg)}
 function pHello(){if(P)send({t:'hi',p:P.pid,n:P.n,a:P.a})}
 function pLoop(){var me=P;clearInterval(me.hl);var k=0;pHello();me.hl=setInterval(function(){if(P!==me||me.got){clearInterval(me.hl);return}if(++k>=me.max){clearInterval(me.hl);me.fail&&me.fail();return}pHello()},800)}
@@ -436,7 +448,7 @@ function pResume(s){
   pNet()}
 function pMsg(m){
   if(!P)return;if(m.to&&m.to!==P.pid)return;
-  if(m.t==='s'){if(!m.to){if(P.got)pSnap(m)}else if(m.to===P.pid)pSnap(m)}
+  if(m.t==='s'){closeProbe();if(!m.to){if(P.got)pSnap(m)}else if(m.to===P.pid)pSnap(m)}
   else if(m.t==='r'){if(P.got&&P.ph==='lobby'){P.ros=m.l;pLobbyUpdate()}}
   else if(m.t==='h'){P.lastH=Date.now();if(P.got&&(m.ph!==P.ph||m.qi!==P.qi))pHello()}
   else if(m.t==='k'){P.ak=true}
