@@ -298,10 +298,10 @@ function hAns(m){
   if(k==='text'){var x=String(m.x==null?'':m.x).trim().slice(0,60);if(!x)return;a={x:x}}
   else if(k==='order'){var o=m.o,n=q.a.length;if(!Array.isArray(o)||o.length!==n)return;var seen={};o=o.map(Number);for(var z=0;z<n;z++){if(!(o[z]>=0&&o[z]<n)||seen[o[z]])return;seen[o[z]]=1}a={o:o}}
   else{var c=+m.c;if(!(c>=0&&c<q.a.length))return;a={c:c}}
-  if(!p.ans){a.ms=Math.min(H.dur,Date.now()-H.t0);p.ans=a;persistH();hQCount();
-    var live=Object.keys(H.pl).filter(function(k2){return !H.pl[k2].gone}),done=live.filter(function(k2){return H.pl[k2].ans}).length;
-    if(live.length&&done>=live.length&&!H.early)H.early=Date.now()+700}
-  sendTo('idlive-'+H.pin+'-p-'+m.p,{t:'k',to:m.p,qi:H.qi})}
+  var fresh=!p.ans;if(fresh){a.ms=Math.min(H.dur,Date.now()-H.t0);p.ans=a}
+  // Confirm immediately after recording the answer in the host's memory.
+  sendTo('idlive-'+H.pin+'-p-'+m.p,{t:'k',to:m.p,qi:H.qi});
+  if(fresh){persistH();queueAnswerCount()}}
 function hPrepare(){
   if(H.mode==='class'){H.qs=composeItems(H.title,H.raw,H.set);H.qs.forEach(prepItem);H.ng=H.qs.filter(isGraded).length;return}
   var qs=H.src.map(function(x){return{q:x.q,a:x.a.slice(),c:x.c}});
@@ -359,7 +359,10 @@ function hTick(){
   else if(H.ph==='q'){ringUpdate(rem,H.dur);var tb=$('#jqtbar');if(tb)tb.style.setProperty('--w',(Math.max(0,rem)/H.dur*100)+'%');if(rem<=0||(H.early&&n>=H.early))hReveal()}
   else if((H.ph==='rev'||H.ph==='board')&&H.dur>0&&rem<=0)hAdvance();
   if(n-hbT>5000){hbT=n;send({t:'h',ph:H.ph,qi:H.qi})}}
-function hQCount(){var el=$('#jqans');if(!el||!H)return;var live=Object.keys(H.pl).filter(function(k){return !H.pl[k].gone}),done=live.filter(function(k){return H.pl[k].ans}).length;el.innerHTML='<b>'+done+'</b><small>/ '+live.length+' javob</small>'}
+var answerCountTimer=0;
+function answerStats(){var live=0,done=0;if(H)for(var k in H.pl){var p=H.pl[k];if(!p.gone){live++;if(p.ans)done++}}return {live:live,done:done}}
+function queueAnswerCount(){if(answerCountTimer)return;answerCountTimer=setTimeout(function(){answerCountTimer=0;if(!H||H.ph!=='q')return;var s=answerStats();hQCount(s);if(s.live&&s.done>=s.live&&!H.early)H.early=Date.now()+700},16)}
+function hQCount(s){var el=$('#jqans');if(!el||!H)return;s=s||answerStats();el.innerHTML='<b>'+s.done+'</b><small>/ '+s.live+' javob</small>'}
 function hRender(){fxStop();if(!H)return;modalClose();({lobby:hLobby,count:hCount,info:hInfo,q:hQ,rev:hRev,board:hBoard,fin:hFin})[H.ph]()}
 function joinUrl(){return location.origin+'/join#j='+H.pin}
 function chipsHTML(){var s=H.set;
@@ -451,7 +454,7 @@ function pMsg(m){
   if(m.t==='s'){closeProbe();if(!m.to){if(P.got)pSnap(m)}else if(m.to===P.pid)pSnap(m)}
   else if(m.t==='r'){if(P.got&&P.ph==='lobby'){P.ros=m.l;pLobbyUpdate()}}
   else if(m.t==='h'){P.lastH=Date.now();if(P.got&&(m.ph!==P.ph||m.qi!==P.qi))pHello()}
-  else if(m.t==='k'){P.ak=true}
+  else if(m.t==='k'){if(+m.qi===P.qi)P.ak=true}
   else if(m.t==='lg'&&window.League&&P.probe){var lgme=P,lgs={pin:P.pin,pid:P.pid,n:P.n,a:P.a};clearInterval(lgme.hl);P=null;netClose();modalClose();closeOv();if(lgme.done)lgme.done('ok');setTimeout(function(){window.League.join(lgs)},450)}
   else if(m.t==='tr'&&window.TeamRace&&P.probe){var trme=P,trs={pin:P.pin,pid:P.pid,n:P.n,a:P.a};clearInterval(trme.hl);P=null;netClose();modalClose();closeOv();if(trme.done)trme.done('ok');setTimeout(function(){window.TeamRace.join(trs)},450)}
   else if(m.t==='ad'&&window.Adventure&&P.probe){var adme=P,ads={pin:P.pin,pid:P.pid,n:P.n,a:P.a};clearInterval(adme.hl);P=null;netClose();modalClose();closeOv();if(adme.done)adme.done('ok');setTimeout(function(){window.Adventure.join(ads)},450)}
