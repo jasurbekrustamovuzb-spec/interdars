@@ -9,7 +9,7 @@
 <script>try{var th=localStorage.getItem("idTheme");if(th==="dark"||th==="light")document.documentElement.setAttribute("data-theme",th)}catch(e){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-<link rel="preload" as="script" href="/live.js?v=29">
+<link rel="preload" as="script" href="/live.js?v=30">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -172,7 +172,8 @@ function start(pin){
         if(r&&r.error){leaving=false;del('idJoinReturn');btn.disabled=false;alert('Kirishda xatolik: '+r.error.message);location.reload()}})
     },400)};
 
-  load('/watch.js?v=3').then(function(){return load('/lobby.js?v=15')}).then(function(){return load('/live-cloud-config.js?v=1').then(function(){return load('/live-cloud.js?v=1')}).then(function(){return load('/live.js?v=29')})}).then(function(){
+  /* parallel yuklanadi, async=false tartibni saqlaydi */
+  Promise.all(['/watch.js?v=3','/lobby.js?v=15','/live-cloud-config.js?v=1','/live-cloud.js?v=2','/live.js?v=30'].map(load)).then(function(){
     var LQ=window.LiveQuiz;
     (LQ.avCats||[]).forEach(function(c){if(c.id==='motion')motion=c.ids.slice()});
 

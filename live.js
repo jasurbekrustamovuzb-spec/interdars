@@ -117,12 +117,12 @@ function netOpen(pin,onMsg,onSt){netClose();var sb=window.sb;if(!sb||!sb.channel
   if(window.Watch)window.Watch.tap(ch,{get:function(){return{H:H,P:P}},drop:function(id){hMsg({t:'bye',p:id})},leave:function(msg){leave(msg)}});
   ch.subscribe(function(s){if(NET.ch!==ch)return;NET.ok=s==='SUBSCRIBED';onSt(s)});NET.ch=ch;
   // Only probe legacy game modes if the Cloudflare quiz did not respond.
-  if(client!==sb&&P&&P.probe){NET.probeTimer=setTimeout(function(){
-    if(NET.ch!==ch||!P||!P.probe||P.got)return;
+  if(client!==sb&&P&&P.probe){var startProbe=function(){
+    if(NET.probe||NET.ch!==ch||!P||!P.probe||P.got)return;clearTimeout(NET.probeTimer);
     var probe=sb.channel('idlive-'+pin,{config:{broadcast:{self:false,ack:false}}});
     probe.on('broadcast',{event:'m'},function(e){var m=e.payload||{};if(NET.probe===probe&&['lg','tr','ad','cw','ws'].indexOf(m.t)>=0)onMsg(m)});
     NET.probe=probe;probe.subscribe(function(s){if(NET.probe===probe&&s==='SUBSCRIBED'&&P&&P.probe)pHello()});
-  },3000)}
+  };client.onNoHost=startProbe;NET.probeTimer=setTimeout(startProbe,3000)}
   return true}
 function netClose(delay){var ch=NET.ch,client=NET.client,all=[ch,NET.own];for(var k in NET.out)all.push(NET.out[k]);
   closeProbe();NET.ch=null;NET.own=null;NET.out={};NET.ok=false;NET.client=null;
@@ -259,7 +259,11 @@ function host(l,opts){
   if(cls){H.mode='class';H.raw=l.qs.map(function(x){var o={};Object.keys(x).forEach(function(k){o[k]=x[k]});if(o.a)o.a=o.a.slice();if(o.acc)o.acc=o.acc.slice();return o});H.src=composeItems(l.title,H.raw,H.set)}
   else{H.src=l.qs.filter(function(x){return x.a&&x.a.length>=2&&x.c!=null&&(!x.k||x.k==='mcq'||x.k==='tf')}).map(function(x){return{q:x.q,a:x.a.slice(),c:x.c}});if(!H.src.length){H=null;say('Savollar topilmadi');return false}}
   H.set.snd=(ls(LSF)||{}).snd!==false;hBoot();return true}
+function hKey(){var b=new Uint8Array(16);crypto.getRandomValues(b);return Array.from(b,function(x){return(x<16?'0':'')+x.toString(16)}).join('')}
+/* PIN band bo‘lsa: hali hech kim qo‘shilmagan xonaga yangi PIN beriladi */
+function hDenied(){if(!H)return;if(H.ph==='lobby'&&!Object.keys(H.pl).length){netClose();H.pin=String(100000+Math.floor(Math.random()*900000));hBoot()}else say('Bu PIN band. Testni yopib, qayta oching.')}
 function hBoot(){H.qst=H.qst||[];SND=H.set.snd;openOv();
+  if(window.LiveCloud){H.key=H.key||hKey();window.LiveCloud.forPin(H.pin).host(H.key,hDenied)}
   if(netOpen(H.pin,hMsg,function(s){var bad=s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED';conn(bad);if(s==='SUBSCRIBED')bcast()}))netOwn('idlive-'+H.pin+'-a',hMsg);
   persistH(1);hRender();clearInterval(HT);HT=setInterval(hTick,150)}
 function hResume(h){H=h;Object.keys(H.pl||{}).forEach(function(k){var p=H.pl[k];if(p)p.a=normalizeAv(p.a,'host:'+H.pin+':'+(p.pid||k))});lsSet(LSH,H);hBoot()}
