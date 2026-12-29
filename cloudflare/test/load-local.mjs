@@ -8,18 +8,19 @@ if (!Number.isInteger(rooms) || !Number.isInteger(players) || rooms < 1 || rooms
 const sockets = [];
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const send = (ws, msg) => ws.send(JSON.stringify(msg));
-function connect(pin, topics, onMessage) {
+function connect(pin, topics, onMessage, key) {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(`ws://127.0.0.1:8799/room/${pin}`);
     sockets.push(ws);
     const timer = setTimeout(() => reject(Error('Connection timed out')), 20000);
     ws.onopen = () => {
       clearTimeout(timer);
+      if (key) send(ws, { op: 'host', key });
       for (const topic of topics) send(ws, { op: 'sub', topic });
       resolve(ws);
     };
     ws.onerror = () => { clearTimeout(timer); reject(Error('WebSocket error')); };
-    ws.onmessage = e => onMessage(JSON.parse(e.data));
+    ws.onmessage = e => { const m = JSON.parse(e.data); if (!m.op) onMessage(m); };
   });
 }
 const latencies = [], sentAt = new Map(), ready = new Set();
@@ -37,7 +38,7 @@ try {
         const host = sockets.find(s => s._pin === pin);
         if (host) send(host, { op: 'pub', topic: base, event: 'm', payload: { t: 'k', to: p.p } });
       }
-    });
+    }, 'd'.repeat(32));
     sockets[sockets.length - 1]._pin = pin;
     await pause(100);
     for (let first = 0; first < players; first += 25) {

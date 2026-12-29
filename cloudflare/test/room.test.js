@@ -70,3 +70,44 @@ test('watch messages and topic formats', () => {
   assert.equal(destination('123456', 'idlive-123456', 'w', { k: 'out' }), 'idlive-123456-a');
   assert.equal(destination('123456', 'idlive-123456', 'w', { k: 'kick', to: 'player01' }), 'idlive-123456-p-player01');
 });
+
+const KEY = 'a'.repeat(32), OTHER = 'b'.repeat(32);
+const claim = (room, socket, key) => room.webSocketMessage(socket, JSON.stringify({ op: 'host', key }));
+
+test('only the host reads answers and speaks to the room', () => {
+  const pin = '123456', base = `idlive-${pin}`;
+  const host = new Socket(pin), player = new Socket(pin), spy = new Socket(pin);
+  const room = new LiveRoom({ getWebSockets: () => [] });
+  subscribe(room, spy, `${base}-a`); // tashkilotchidan oldin kirib olgan
+  claim(room, host, KEY);
+  subscribe(room, host, base); subscribe(room, host, `${base}-a`);
+  subscribe(room, spy, `${base}-a`);
+  subscribe(room, player, base); subscribe(room, player, `${base}-p-player01`);
+  publish(room, player, `${base}-a`, { t: 'ans', p: 'player01', c: 1 });
+  assert.equal(host.received.length, 1);
+  assert.equal(spy.received.length, 0);
+  publish(room, spy, base, { t: 'end' });
+  publish(room, spy, base, { t: 'k', to: 'player01' });
+  publish(room, spy, `${base}-p-player01`, { t: 'kick' });
+  publish(room, spy, base, { k: 'kick', to: 'player01' }, 'w');
+  assert.equal(player.received.length, 0);
+  publish(room, host, base, { t: 's', ph: 'q' });
+  assert.equal(player.received.length, 1);
+});
+
+test('a second host is refused, the same host may reconnect', () => {
+  const pin = '123456';
+  const room = new LiveRoom({ getWebSockets: () => [] });
+  const first = new Socket(pin), second = new Socket(pin), again = new Socket(pin);
+  claim(room, first, KEY); claim(room, second, OTHER); claim(room, again, KEY);
+  assert.deepEqual(second.received, [{ op: 'host', ok: false }]);
+  assert.equal(again.received.length, 0);
+  assert.equal(again.saved.host, true);
+});
+
+test('a player is told at once when no quiz host is in the room', () => {
+  const pin = '123456', player = new Socket(pin);
+  const room = new LiveRoom({ getWebSockets: () => [] });
+  subscribe(room, player, `idlive-${pin}-p-player01`);
+  assert.deepEqual(player.received, [{ op: 'nohost' }]);
+});

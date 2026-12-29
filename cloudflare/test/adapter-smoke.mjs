@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const script = fs.readFileSync(new URL('../../live-cloud.js', import.meta.url), 'utf8');
 function client() {
   const window = { ID_LIVE_WORKER_URL: 'http://127.0.0.1:8799' };
-  vm.runInNewContext(script, { window, WebSocket, URL, setTimeout, clearTimeout, Promise, Set, Math });
+  vm.runInNewContext(script, { window, WebSocket, URL, setTimeout, clearTimeout, setInterval, clearInterval, Date, Promise, Set, Math });
   return window.LiveCloud.forPin('820001');
 }
 const host = client(), player = client(), base = 'idlive-820001';
@@ -13,6 +13,7 @@ function subscribe(client, topic, onMessage) {
   const ch = client.channel(topic).on('broadcast', { event: 'm' }, onMessage);
   return new Promise(resolve => ch.subscribe(status => { if (status === 'SUBSCRIBED') resolve(ch); }));
 }
+host.host('c'.repeat(32), () => { throw Error('Host refused'); });
 let hostMain, hostOwn, playerMain, playerOwn;
 let finish;
 const done = new Promise(resolve => { finish = resolve; });
