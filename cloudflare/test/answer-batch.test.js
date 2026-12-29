@@ -54,10 +54,55 @@ test('invalid and old answers receive no acknowledgment', () => {
 
 test('a delayed acknowledgment cannot stop retries for the next question', () => {
   const P = { pid: 'player0', qi: 3, ak: false };
-  const ctx = vm.createContext({ P });
+  const ctx = vm.createContext({ P, pStat: () => {} });
   vm.runInContext(section('function pMsg(', 'function pSnap('), ctx);
   ctx.pMsg({ t: 'k', to: 'player0', qi: 2 });
   assert.equal(P.ak, false);
   ctx.pMsg({ t: 'k', to: 'player0', qi: 3 });
   assert.equal(P.ak, true);
+});
+
+function player(left) {
+  let now = 0;
+  const sent = [], timers = [], el = { hidden: true, textContent: '' };
+  const P = { pid: 'player0', pin: '123456', qi: 1, ph: 'q', k: 'mcq', my: 2, dl: left };
+  const ctx = vm.createContext({ P, Math, Object, $: () => el, performance: { now: () => now },
+    sendTo: (topic, m) => sent.push(m), clearTimeout: () => {},
+    setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; } });
+  vm.runInContext(section('function pMine(', 'function pQ(){'), ctx);
+  const step = () => { const t = timers.shift(); if (!t) return false; now += t.ms; t.fn(); return true; };
+  return { P, ctx, sent, el, step, now: () => now };
+}
+
+test('an unconfirmed answer is retried until the deadline, then reported as lost', () => {
+  const p = player(20000);
+  p.ctx.sendAns({ c: 2 });
+  p.ctx.pStat();
+  assert.match(p.el.textContent, /yuborilmoqda/);
+  while (p.step());
+  assert.ok(p.now() > 20000);
+  assert.ok(p.sent.length > 5 && p.sent.length < 15);
+  assert.match(p.el.textContent, /yetib bormadi/);
+});
+
+test('retries stop after the acknowledgment', () => {
+  const p = player(20000);
+  p.ctx.sendAns({ c: 2 });
+  p.P.ak = true;
+  p.ctx.pStat();
+  while (p.step());
+  assert.equal(p.sent.length, 1);
+  assert.match(p.el.textContent, /qabul qilindi/);
+});
+
+test('the host waits 1.5 s after time runs out before revealing', () => {
+  let now = 10000, revealed = 0;
+  const H = { ph: 'q', t0: 0, dur: 10000, early: 0 };
+  const ctx = vm.createContext({ H, Date: { now: () => now }, Math, String, hbT: now,
+    $: () => null, ringUpdate: () => {}, send: () => {}, hReveal: () => revealed++ });
+  vm.runInContext(section('function hTick(', 'var answerCountTimer='), ctx);
+  now = 11400; ctx.hTick();
+  assert.equal(revealed, 0);
+  now = 11500; ctx.hTick();
+  assert.equal(revealed, 1);
 });
