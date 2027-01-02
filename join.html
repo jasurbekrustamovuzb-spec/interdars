@@ -135,7 +135,7 @@ function start(pin){
     Adventure:{files:['/adventure.js?v=18'],key:'idAdPlayer',ses:1},
     CwRoom:{files:['/crossword.js?v=25','/cwlive.js?v=24'],key:'idCwPlayer',ses:1},
     WsRoom:{files:['/wordsearch.js?v=12','/wslive.js?v=10'],key:'idWsPlayer',ses:1},
-    XatoRoom:{files:['/xato.js?v=3'],key:'idXtPlayer',ses:1}
+    XatoRoom:{files:['/xato.js?v=4'],key:'idXtPlayer',ses:1}
   };
   var pending=false;
   function loadRoom(name){return Promise.all(ROOMS[name].files.map(load))}

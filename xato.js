@@ -62,7 +62,7 @@ function view(h){mount();M.innerHTML=h;obs(M)}
 function modal(h,k){var m=$('#xtmod');m.dataset.k=k||'';m.innerHTML='<div class="xt-mb">'+h+'</div>';m.hidden=false}
 function modalClose(){var m=$('#xtmod');if(m){m.hidden=true;m.innerHTML='';m.dataset.k=''}}
 function conn(bad){var c=$('#xtconn');if(c)c.hidden=!bad}
-var PILL='<span class="xt-pill">🧐 XATONI TOP</span>';
+var PILL='<span class="xt-pill">XATONI TOP</span>';
 function topbar(extra){return '<div class="xt-t"><button class="xt-ib" data-act="exit" aria-label="Chiqish">✕</button>'+PILL+(extra||'')+'<span class="sp"></span>'+(H?'<button class="xt-ib" data-act="fs" aria-label="To‘liq ekran" title="To‘liq ekran (proyektor uchun)">⛶</button>':'')+'</div>'}
 function joinUrl(){return location.origin+'/join#j='+H.pin}
 function qr(text){var b=$('#xtqr');if(!b)return;
