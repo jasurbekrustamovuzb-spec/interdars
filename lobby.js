@@ -82,6 +82,7 @@ var ABOUT={
  cw:['🧩 Krossvord','Ta’riflarga qarab so‘zlarni topib, kataklarni to‘ldirasiz.',['So‘zni tanlab, ta’rifini o‘qing','Javob harflarini kataklarga yozing','Jamoaviy rejimda jamoa bitta krossvordni birga yechadi']],
  race:['🏁 Jamoaviy jang','Ishtirokchilar tasodifiy jamoalarga bo‘linib, marraga poyga qiladi.',['To‘g‘ri javob faqat bitta jamoadoshingiz telefonida bo‘ladi','Jamoa bilan gaplashib, kimda ekanini toping','Xato variant bosilsa, jamoa boshiga qaytadi']],
  league:['🏆 Chempionlar ligasi','Yakkama-yakka bellashuvlardan iborat saralash turniri.',['Juftliklar qur’a orqali tuziladi','Duelda g‘olib bo‘lgan keyingi bosqichga o‘tadi','Teng natija bo‘lsa, Quyish dueli hal qiladi']],
+ xt:['🧐 Xatoni top','Kitob sahifasidagi matnni o‘qib, xato gapni topasiz va uning to‘g‘ri variantini tanlaysiz.',['Matnni diqqat bilan o‘qing','Xato gapni bosing va tasdiqlang','Topsangiz, to‘g‘ri variantni tanlang — tez javob ko‘proq ball beradi']],
  cola:['🥤 Kola sinovi','Ikki ishtirokchi navbat bilan stakanga kola quyadi.',['Navbatingizda xohlagan miqdorda quying','Stakandan toshirib yubormang','Toshirib yuborgan yutqazadi']],
  adv:['🌲 Sarguzasht','O‘rmon bo‘ylab yurib, marraga yetib borasiz. Har kim o‘z tezligida yuradi.',['Yo‘ldagi mahorat topshirig‘ini bajaring','Keyin ochilgan savolga javob bering','To‘g‘ri javob sizni oldinga siljitadi']]
 };

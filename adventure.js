@@ -150,7 +150,7 @@ function host(l){
   if(P&&!P.got){clearInterval(P.hl);P=null;netClose();lsDel(LSP);closeOv()}  /* eski, hech qachon ulanmagan o‘yinchi sessiyasi yangi xonaga halaqit bermasin */
   if(H||P){openOv();return true}
   if(LQ().active&&LQ().active()){LQ().open&&LQ().open();return true}
-  var other=['League','TeamRace','CwRoom','WsRoom'];for(var i=0;i<other.length;i++){var o=window[other[i]];if(o&&o.active&&o.active()){o.open&&o.open();return true}}
+  var other=['League','TeamRace','CwRoom','WsRoom','XatoRoom'];for(var i=0;i<other.length;i++){var o=window[other[i]];if(o&&o.active&&o.active()){o.open&&o.open();return true}}
   var src=l.qs.filter(usable).map(function(x){return{q:x.q,a:x.a.slice(),c:x.c,k:isTF(x)?'tf':'mcq'}});
   if(src.length<3){say('Kamida 3 ta test savoli kerak');return false}
   H={v:1,pin:String(100000+Math.floor(Math.random()*900000)),lid:l.id,title:l.title,src:src,set:{goal:10,fin:0,lv:'m',mix:1,qt:0},ph:'lobby',pl:{},n:0,cells:[],order:[],ev:null,t0:0,ts:Date.now()};
@@ -787,7 +787,7 @@ function onClick(e){var m=$('#admod');if(e.target===m){modalClose();return}
 /* ===== ochiq API ===== */
 window.Adventure={quit:function(){if(P)leave()},host:host,join:function(s){setTimeout(function(){join(s)},0)},active:function(){return !!(H||P)},open:function(){if(H||P)openOv()},
   _t:{ckShape:ckShape,wsGen:wsGen,wsSolve:wsSolve,mkPerm:mkPerm,jzTabs:jzTabs,jzPath:jzPath,usable:usable,opts4:opts4,toks:toks,mkCells:mkCells,mkSwaps:mkSwaps,trackPos:trackPos,feat:feat,standings:standings,needN:needN,myRank:myRank,layout:layout,pathD:pathD}};
-function boot(){if(H||P)return;var other=['LiveQuiz','League','TeamRace','CwRoom','WsRoom'];for(var i=0;i<other.length;i++){var o=window[other[i]];if(o&&o.active&&o.active())return}
+function boot(){if(H||P)return;var other=['LiveQuiz','League','TeamRace','CwRoom','WsRoom','XatoRoom'];for(var i=0;i<other.length;i++){var o=window[other[i]];if(o&&o.active&&o.active())return}
   var h=ls(LSH),p=ls(LSP);
   if(h&&h.pin&&h.ph!=='fin'&&Date.now()-h.ts<STALE){H=h;hBoot();return}else if(h)lsDel(LSH);
   if(p&&p.pin&&Date.now()-p.ts<STALE){pResume(p);return}else if(p)lsDel(LSP)}

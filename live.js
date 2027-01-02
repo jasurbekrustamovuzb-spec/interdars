@@ -252,7 +252,7 @@ function host(l,opts){
   var cls=!!(opts&&opts.mode==='class');
   if(!l||!l.qs||!l.qs.length){say('Savollar topilmadi');return false}
   if(!window.sb||!window.sb.channel){say('Jonli rejim uchun internet kerak');return false}
-  if(window.Adventure&&window.Adventure.active()){window.Adventure.open();return true}if(window.League&&window.League.active()){window.League.open();return true}if(window.TeamRace&&window.TeamRace.active()){window.TeamRace.open();return true}if(window.CwRoom&&window.CwRoom.active()){window.CwRoom.open();return true}if(window.WsRoom&&window.WsRoom.active()){window.WsRoom.open();return true}
+  if(window.Adventure&&window.Adventure.active()){window.Adventure.open();return true}if(window.League&&window.League.active()){window.League.open();return true}if(window.TeamRace&&window.TeamRace.active()){window.TeamRace.open();return true}if(window.CwRoom&&window.CwRoom.active()){window.CwRoom.open();return true}if(window.WsRoom&&window.WsRoom.active()){window.WsRoom.open();return true}if(window.XatoRoom&&window.XatoRoom.active()){window.XatoRoom.open();return true}
   if(H||P){openOv();return true}
   var pin;pin=String(100000+Math.floor(Math.random()*900000));
   H={v:1,pin:pin,lid:l.id,title:l.title,set:defSet(cls),ph:'lobby',qi:-1,t0:0,dur:0,pl:{},n:0,qs:[],ts:Date.now(),lock:false,qst:[]};
@@ -438,7 +438,7 @@ function hCSV(){var rows;
 var P=null,PT=null,E={n:'',a:0,g:'f'};
 function join(pin,forceProfile){
   return new Promise(function(resolve){
-    if(H||P||(window.Adventure&&window.Adventure.active())||(window.League&&window.League.active())||(window.TeamRace&&window.TeamRace.active())||(window.CwRoom&&window.CwRoom.active())||(window.WsRoom&&window.WsRoom.active())){resolve('none');return}
+    if(H||P||(window.Adventure&&window.Adventure.active())||(window.League&&window.League.active())||(window.TeamRace&&window.TeamRace.active())||(window.CwRoom&&window.CwRoom.active())||(window.WsRoom&&window.WsRoom.active())||(window.XatoRoom&&window.XatoRoom.active())){resolve('none');return}
     var prof=ls(LSF)||{},u=uinfo();LiveQuiz.err='';
     P={pin:pin,pid:rid(),n:prof.n||u.name||'',a:prof.a!=null?normalizeAv(prof.a):-1,ph:'conn',max:window.LiveCloud?15:4,probe:true,tot:0,my:-1};
     if(prof.a!=null&&prof.a!==P.a){prof.a=P.a;lsSet(LSF,prof)}
@@ -468,6 +468,7 @@ function pMsg(m){
   else if(m.t==='ad'&&window.Adventure&&P.probe){var adme=P,ads={pin:P.pin,pid:P.pid,n:P.n,a:P.a};clearInterval(adme.hl);P=null;netClose();modalClose();closeOv();if(adme.done)adme.done('ok');setTimeout(function(){window.Adventure.join(ads)},450)}
   else if(m.t==='cw'&&window.CwRoom&&P.probe){var cwme=P,cws={pin:P.pin,pid:P.pid,n:P.n,a:P.a};clearInterval(cwme.hl);P=null;netClose();modalClose();closeOv();if(cwme.done)cwme.done('ok');setTimeout(function(){window.CwRoom.join(cws)},450)}
   else if(m.t==='ws'&&window.WsRoom&&P.probe){var wsme=P,wss={pin:P.pin,pid:P.pid,n:P.n,a:P.a};clearInterval(wsme.hl);P=null;netClose();modalClose();closeOv();if(wsme.done)wsme.done('ok');setTimeout(function(){window.WsRoom.join(wss)},450)}
+  else if(m.t==='xt'&&window.XatoRoom&&P.probe){var xtme=P,xts={pin:P.pin,pid:P.pid,n:P.n,a:P.a};clearInterval(xtme.hl);P=null;netClose();modalClose();closeOv();if(xtme.done)xtme.done('ok');setTimeout(function(){window.XatoRoom.join(xts)},450)}
   else if(m.t==='deny'){var msg=m.why==='full'?'Xona to‘lgan':'Dars boshlangan — qo‘shilib bo‘lmaydi';LiveQuiz.err=msg;if(!P.got&&P.done)P.done('closed');else leave(msg)}
   else if(m.t==='kick'){leave('Tashkilotchi sizni xonadan chiqardi')}
   else if(m.t==='end'){if(P.ph==='fin'){leave()}else{leave('Tashkilotchi testni tugatdi')}}}

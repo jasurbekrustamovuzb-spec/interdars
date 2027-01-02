@@ -9,7 +9,7 @@
 <script>try{var th=localStorage.getItem("idTheme");if(th==="dark"||th==="light")document.documentElement.setAttribute("data-theme",th)}catch(e){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-<link rel="preload" as="script" href="/live.js?v=31">
+<link rel="preload" as="script" href="/live.js?v=32">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -134,7 +134,8 @@ function start(pin){
     TeamRace:{files:['/race.js?v=7'],key:'idTrPlayer',ses:1},
     Adventure:{files:['/adventure.js?v=18'],key:'idAdPlayer',ses:1},
     CwRoom:{files:['/crossword.js?v=25','/cwlive.js?v=24'],key:'idCwPlayer',ses:1},
-    WsRoom:{files:['/wordsearch.js?v=12','/wslive.js?v=10'],key:'idWsPlayer',ses:1}
+    WsRoom:{files:['/wordsearch.js?v=12','/wslive.js?v=10'],key:'idWsPlayer',ses:1},
+    XatoRoom:{files:['/xato.js?v=1'],key:'idXtPlayer',ses:1}
   };
   var pending=false;
   function loadRoom(name){return Promise.all(ROOMS[name].files.map(load))}
@@ -173,7 +174,7 @@ function start(pin){
     },400)};
 
   /* parallel yuklanadi, async=false tartibni saqlaydi */
-  Promise.all(['/watch.js?v=4','/lobby.js?v=15','/live-cloud-config.js?v=1','/live-cloud.js?v=2','/live.js?v=31'].map(load)).then(function(){
+  Promise.all(['/watch.js?v=4','/lobby.js?v=16','/live-cloud-config.js?v=1','/live-cloud.js?v=2','/live.js?v=32'].map(load)).then(function(){
     var LQ=window.LiveQuiz;
     (LQ.avCats||[]).forEach(function(c){if(c.id==='motion')motion=c.ids.slice()});
 
@@ -208,6 +209,5 @@ function start(pin){
 }
 })();
 </script>
-<script src="/xato-join.js?v=2"></script>
 </body>
 </html>
