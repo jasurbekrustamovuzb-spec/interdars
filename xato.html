@@ -1,5 +1,5 @@
 <!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Xatoni top</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://kikehcuwjcucyspxdopd.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#eef1ff;--card:#fff;--ink:#1d2150;--line:#e1e5f8;--soft:#eef1ff}
 *{box-sizing:border-box}body{margin:0;font:600 16px/1.5 Nunito,sans-serif;background:var(--bg);color:var(--ink)}main{max-width:560px;margin:auto;padding:16px 14px 60px}
@@ -28,10 +28,11 @@ h1{color:#fff}main>h2,main>p,main>b,main>.row>b,main>.row>span,main>#er,main>#li
 .hero input{border-color:#d9d6fb}.hero [aria-pressed]{background:#e5e1ff;color:#4b36c9}.hero [aria-pressed=true]{background:#5b4fe0;color:#fff}
 main>.pin{color:#fff}
 </style><main id="m"></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="/qrcode.js"></script><script src="/ai-test.js?v=12"></script><script src="/watch.js?v=4"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="/watch.js?v=4" defer></script>
 <script>
 var sb=supabase.createClient('https://kikehcuwjcucyspxdopd.supabase.co','sb_publishable_aBqimXgAK3ia1K_keuaICg_wIRBHx14');
 var m=document.getElementById('m'),$=function(i){return document.getElementById(i)},ch,pin=new URLSearchParams(location.search).get('pin');
+var lz={};function lazy(u){return lz[u]||(lz[u]=new Promise(function(ok,no){var e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=function(){delete lz[u];no(new Error('Yuklanmadi. Internetni tekshiring'))};document.head.appendChild(e)}))}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function head(t){return'<header><a href="/home#metodlar">←</a><h1>'+t+'</h1></header>'}
 function open_(p,on,ready,api){ch=sb.channel('xato-'+p);if(window.Watch)Watch.tap(ch,api);ch.on('broadcast',{event:'m'},function(e){on(e.payload)}).subscribe(function(s){if(s==='SUBSCRIBED'&&ready)ready()})}
@@ -65,7 +66,7 @@ function keep(){var x=D[edit];if(!x)return;x.title=$('e-t').value.trim()||x.titl
 async function ai(btn,paste){var er=$('er'),label=btn.textContent;btn.disabled=true;btn.textContent='Tayyorlanmoqda…';er.textContent='';
 try{var topic=paste?'':$('tp').value.trim(),f=paste?null:$('f').files[0],text=paste?$('tx').value.trim():'';
 if(paste&&text.length<80)throw new Error('Matn juda qisqa');
-if(f){var r=await aiTestApi.read(f);if(r.err||!r.text)throw new Error('Fayldan matn o‘qilmadi');text=r.text}
+if(f){await lazy('/ai-test.js?v=12');var r=await aiTestApi.read(f);if(r.err||!r.text)throw new Error('Fayldan matn o‘qilmadi');text=r.text}
 if(!text&&topic.length<3)throw new Error('Mavzu yozing yoki fayl tanlang');
 var se=(await sb.auth.getSession()).data.session;if(!se)throw new Error('Avval saytga kiring');
 var res=await fetch('/api/generate-xato',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+se.access_token},body:JSON.stringify({topic:topic,text:text.slice(0,120000),count:count})}),j=await res.json().catch(function(){return{}});
@@ -80,10 +81,10 @@ else if(a==='room'){keep();edit=-1;save();if(D.every(function(x){return x.s.ever
 /* o‘qituvchi: jonli xona */
 var cfg={sec:60,late:true,rank:true};
 function saved_(){try{var r=JSON.parse(localStorage.getItem('xatoRoom'));return r&&Date.now()-r.ts<3*3600e3?r:null}catch(e){return null}}
-function room(old){var code=old?old.code:gen(),P=old?old.P:{},out=old?old.out:{},k=old?old.k:-1,phase=old?old.phase:'lobby',left=old?old.left:0,paused=old?old.paused:false,ans=old?old.ans:{},seq=old?old.seq:0,st=old?old.st:D.map(function(x){return{title:x.title,s:x.s,bad:x.bad,right:x.right,o:[x.right].concat(x.w.filter(Boolean)).sort(function(){return Math.random()-.5})}});if(old)cfg=old.cfg;var link=location.origin+location.pathname+'?pin='+code;
+function room(old){lazy('/qrcode.js').then(function(){qrc='';if(phase==='lobby')draw()},function(){});var code=old?old.code:gen(),P=old?old.P:{},out=old?old.out:{},k=old?old.k:-1,phase=old?old.phase:'lobby',left=old?old.left:0,paused=old?old.paused:false,ans=old?old.ans:{},seq=old?old.seq:0,st=old?old.st:D.map(function(x){return{title:x.title,s:x.s,bad:x.bad,right:x.right,o:[x.right].concat(x.w.filter(Boolean)).sort(function(){return Math.random()-.5})}});if(old)cfg=old.cfg;var link=location.origin+location.pathname+'?pin='+code;
 function list(){return Object.keys(P).map(function(i){return{id:i,n:P[i].n,p:P[i].p}}).sort(function(a,b){return b.p-a.p})}
 function state(){var x=st[k]||{},d={h:1,phase:phase,k:k,total:st.length,left:left,paused:paused,title:x.title,s:x.s,o:x.o,got:Object.keys(ans),me:{},out:out,rank:cfg.rank,top:cfg.rank||phase==='end'?list().slice(0,20):[]};if(phase==='reveal'){d.bad=x.bad;d.right=x.right}Object.keys(P).forEach(function(i){d.me[i]=P[i].p});return d}
-function persist(){try{localStorage.setItem('xatoRoom',JSON.stringify({code:code,P:P,out:out,k:k,phase:phase,left:left,paused:paused,ans:ans,seq:seq,st:st,cfg:cfg,ts:Date.now()}))}catch(e){}}
+var qrc='';function persist(){try{localStorage.setItem('xatoRoom',JSON.stringify({code:code,P:P,out:out,k:k,phase:phase,left:left,paused:paused,ans:ans,seq:seq,st:st,cfg:cfg,ts:Date.now()}))}catch(e){}}
 function close(){clearInterval(timer);send({h:1,closed:1});sb.removeChannel(ch);localStorage.removeItem('xatoRoom');api.get=function(){return{}};host();review()}
 var api={get:function(){return{H:{pin:code,ph:phase==='play'?'q':phase==='end'?'fin':phase==='lobby'?'lobby':'rev',qi:k,pl:P},P:null}},drop:function(id){out[id]=1;delete P[id];draw();send(state())},leave:function(){}};
 function left_(){var w=window.Watch?Watch.summary(code):[];return w.length?'<div class="card"><b>👁 Sahifadan chiqqanlar</b>'+w.map(function(x){return'<div class="r"><span>'+esc(x[0])+'</span><b>'+x[1]+' marta · '+x[2]+' s</b></div>'}).join('')+'</div>':''}
@@ -92,7 +93,7 @@ if(phase==='lobby')h+='<div class="card"><div class="pin">'+code+'</div><div id=
 else if(phase==='play')h+='<b>'+(k+1)+'/'+st.length+' · '+esc(x.title)+'</b><div class="tb"><i style="width:'+Math.min(100,left/cfg.sec*100)+'%"></i></div><div class="card">'+x.s.map(function(s){return'<p>'+esc(s)+'</p>'}).join('')+'</div><div class="pin">'+Object.keys(ans).length+'/'+l.length+'</div><div class="row"><button data-a="pause">'+(paused?'▶ Davom':'⏸ Pauza')+'</button><button data-a="more">+30 s</button><span style="text-align:center">⏱ '+left+'</span></div><button class="b" data-a="next">Javobni ko‘rsatish</button>';
 else if(phase==='reveal')h+='<div class="card"><p><s>'+esc(x.s[x.bad])+'</s></p><button class="s ok">'+esc(x.right)+'</button></div>'+board(l)+'<button class="b" data-a="next">'+(k+1<st.length?'Keyingi':'Yakunlash')+'</button>';
 else h+='<h2>🏆 Natijalar</h2>'+board(l)+left_()+'<button class="b" data-a="back">Materialga qaytish</button>';
-if(phase==='play'||phase==='reveal')h+='<button class="b" data-a="back" style="background:#6b6f99">Xonani yopish</button>';var open=$('set')&&$('set').open;m.innerHTML=h;if(open&&$('set'))$('set').open=true;if($('qr')&&window.qrcode){var q=qrcode(0,'M');q.addData(link);q.make();$('qr').innerHTML=q.createSvgTag(4,2)}}
+if(phase==='play'||phase==='reveal')h+='<button class="b" data-a="back" style="background:#6b6f99">Xonani yopish</button>';var open=$('set')&&$('set').open;m.innerHTML=h;if(open&&$('set'))$('set').open=true;if($('qr')&&window.qrcode){if(!qrc){var q=qrcode(0,'M');q.addData(link);q.make();qrc=q.createSvgTag(4,2)}$('qr').innerHTML=qrc}}
 function next(){if(phase==='play')phase='reveal';else if(k+1<st.length){if(!list().length)return;k++;ans={};paused=false;phase='play';left=cfg.sec}else phase='end';seq++;draw();send(state())}
 var timer=setInterval(function(){if(phase==='play'&&!paused){if(--left<=0){next();return}draw()}else persist();send(state())},1000);
 m.onclick=function(e){var t=e.target.closest('button');if(!t)return;var d=t.dataset,a=d.a;
