@@ -126,8 +126,8 @@ var MS=['quiz','team','mill','live'];
 
 /* ---- yordamchilar ---- */
 function total(){var c=S.counts;return c.mcq+c.text+c.tf}
-var TY=[['mcq','A','Test','4 variant, bitta to’g’ri'],['text','✎','Savol-javob','variantsiz, qisqa javob'],['tf','✓✕','To’g’ri/Noto’g’ri','tasdiq: to’g’rimi yoki yo’q']];
- function renderTypes(){var c=S.counts,t=total(),kinds=[['mcq','A','Test'],['text','✎','Savol-javob'],['cross','🧩','Krossvord'],['tf','✓✕','To’g’ri / noto’g’ri'],['mixed','◉','Aralash']];
+var TY=[['mcq','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10M4 6h1M4 12h1M4 18h1"/></svg>','Test','4 variant, bitta to’g’ri'],['text','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h12v9H8l-5 4zM18 9h3v11l-4-3h-6v-1"/></svg>','Savol-javob','variantsiz, qisqa javob'],['tf','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="2"/></svg>','To’g’ri/Noto’g’ri','tasdiq: to’g’rimi yoki yo’q']];
+ function renderTypes(){var c=S.counts,t=total(),kinds=[['mcq','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10M4 6h1M4 12h1M4 18h1"/></svg>','Test'],['text','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h12v9H8l-5 4zM18 9h3v11l-4-3h-6v-1"/></svg>','Savol-javob'],['cross','🧩','Krossvord'],['tf','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="2"/></svg>','To’g’ri / noto’g’ri'],['mixed','◉','Aralash']];
    var h='<div class="ax-kinds" role="group" aria-label="Savol turi">'+kinds.map(function(x){return '<button type="button" class="ax-kind" data-kind="'+x[0]+'" aria-pressed="'+(S.kind===x[0])+'"><i>'+x[1]+'</i><span>'+T(x[2])+'</span></button>'}).join('')+'</div>';
    if(S.kind==='mixed')h+='<div class="axt-mix">'+TY.map(function(x){return '<div class="ax-mix-type"><b>'+T(x[2])+'</b><div><button type="button" data-axt="'+x[0]+'" data-d="-1" aria-label="'+T(x[2])+' −"'+(c[x[0]]<=0||t<=3?' disabled':'')+'>−</button><em>'+c[x[0]]+'</em><button type="button" data-axt="'+x[0]+'" data-d="1" aria-label="'+T(x[2])+' +"'+(t>=20?' disabled':'')+'>+</button></div></div>'}).join('')+'</div>';
    else h+='<div class="ax-count-label">'+T(S.kind==='cross'?'So’zlar soni':'Savollar soni')+'</div><div class="ax-count-options" role="group" aria-label="'+T('Savollar soni')+'">'+(S.kind==='cross'?[6,8,10,12,15]:[3,5,10,15,20]).map(function(n){return '<button type="button" class="ax-count-choice" data-count="'+n+'" aria-pressed="'+(S.count===n)+'">'+n+'</button>'}).join('')+'</div>';
@@ -155,9 +155,10 @@ function renderFiles(){
     return '<div class="axf'+(f.st==='err'?' err':'')+'"><span class="fi '+t+'">'+t.toUpperCase()+'</span><div><b>'+esc(f.name)+'</b><small>'+esc(sub)+'</small></div>'+(f.st==='read'?'<i class="axspin"></i>':f.st==='ok'?'<span class="axok">✓</span>':'')+'<button class="x" data-rmf="'+i+'" aria-label="'+T('O’chirish')+'">✕</button></div>'}).join('');
   $('#ax-drop').classList.toggle('has',!!S.files.length);
   upBtn()}
-function upBtn(){var b=$('#ax-go'),ready=okFiles().length>0&&total()>0,cd=Date.now()<S.cool,reading=S.files.some(function(f){return f.st==='read'});
+function topicVal(){return $('#ax-topic').value.trim()}
+function upBtn(){var b=$('#ax-go'),ready=(okFiles().length>0||topicVal().length>=3)&&total()>0,cd=Date.now()<S.cool,reading=S.files.some(function(f){return f.st==='read'});
   b.disabled=!ready||S.busy||cd;
-  $('#ax-hint').hidden=ready||reading||!okFiles().length;
+  $('#ax-hint').hidden=ready||reading;
   if(!cd)b.querySelector('.lb').textContent=T('Savollarni tuzish')}
 async function addFiles(list){
   list=[].slice.call(list||[]);if(!list.length)return;status('');
@@ -180,7 +181,7 @@ var WM=['Fayl o’qilmoqda…','Muhim qismlar ajratilmoqda…','Savollar yozilmo
 function wait(on){
   clearInterval(S.wt);$('#ax-wait').hidden=!on;$('#ax-form').hidden=on;
   if(!on)return;var k=0;
-  function tick(){$('#ax-wm').textContent=T(WM[k%WM.length]);$$('#ax-wd i').forEach(function(d,i){d.classList.toggle('on',i<=k%WM.length)});k++}
+  function tick(){$('#ax-wm').textContent=T(!okFiles().length&&k%WM.length<2?'Savollar yozilmoqda…':WM[k%WM.length]);$$('#ax-wd i').forEach(function(d,i){d.classList.toggle('on',i<=k%WM.length)});k++}
   tick();S.wt=setInterval(tick,3800)}
 function setCool(sec){S.cool=Date.now()+Math.max(0,sec)*1000;clearInterval(S.coolT);
   function tick(){var left=Math.max(0,Math.ceil((S.cool-Date.now())/1000)),b=$('#ax-go');
@@ -193,7 +194,7 @@ function quota(){var q=$('#ax-quota');if(S.remain==null){q.hidden=true;return}q.
 /* ---- tuzish ---- */
 async function generate(){
   if(S.busy||Date.now()<S.cool||!total())return;
-  var fs=okFiles();if(!fs.length){status('Avval fayl tanlang.',true);return}
+  var fs=okFiles();if(!fs.length&&topicVal().length<3){status('Mavzu yozing yoki fayl tanlang',true);return}
   var text=fs.map(function(f){return f.text}).join('\n\n').replace(/\s+/g,' ').trim(),cut=text.length>MAXC;if(cut)text=text.slice(0,MAXC);
   S.busy=true;status('');wait(true);S.ctl=window.AbortController?new AbortController():null;
   var cr=S.kind==='cross',ask=cr?Math.min(20,total()+6):total();
@@ -240,7 +241,7 @@ function editor(){
   var n=c.questions.length,M=B.MT,h='',methods=allowedMethods(c);if(methods.indexOf(c.m)<0)c.m=methods[0];
   h+='<div class="axe-top">'+AI_ORB('sm')+'<div><b>'+T(S.editId?'Testni tahrirlash':'Test tayyor')+'</b><small>'+n+' '+T('savol')+(S.editId?'':' · '+T('Tekshirib, kerak bo’lsa tahrirlang'))+'</small></div></div>';
   h+='<div class="axs"><label><span class="lab">'+T('Test nomi')+'</span><input class="inp" id="ax-title" maxlength="180" value="'+esc(c.topic)+'"></label>';
-  h+='<div><span class="lab">'+T(methods.length===1?"Mos metod":"Qaysi metodda sinaymiz?")+'</span><div class="pills" id="ax-m">'+methods.map(function(k){var m=M[k];return '<button class="pill" data-m="'+k+'" aria-pressed="'+(c.m===k)+'">'+m.e+' '+T(m.n)+'</button>'}).join('')+'</div>'+(methods.length===1&&methods[0]==='class'?'<p class="qe-tip">'+T('Savol-javob savollari uchun Interaktiv dars tanlandi.')+'</p>':'')+'</div></div>';
+  h+='</div>';
   h+='<div id="ax-qe"></div>';
   if(c.m==='mystery')h+='<div id="xc-ai"></div>';
   h+='<div class="aibar">'+(S.saved&&!S.dirty?'<button class="cta" id="ax-play">▶ '+T('Boshlash')+'</button>':'<button class="cta" id="ax-save"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> '+T('Saqlash')+'</button>')+'</div>';
@@ -286,6 +287,7 @@ function init(){
   $('#ax-types').addEventListener('click',function(e){var kind=e.target.closest('[data-kind]');if(kind){setKind(kind.dataset.kind);return}var count=e.target.closest('[data-count]');if(count){S.count=+count.dataset.count;S.counts={mcq:0,text:0,tf:0};S.counts[S.kind==='cross'?'text':S.kind]=S.count;renderTypes();return}var b=e.target.closest('[data-axt]');if(!b)return;var k=b.dataset.axt,d=+b.dataset.d;if(d>0&&total()>=20)return;if(d<0&&total()<=3)return;S.counts[k]=Math.max(0,S.counts[k]+d);S.mixCounts=Object.assign({},S.counts);renderTypes()});
   $('#ax-lv').addEventListener('click',function(e){var b=e.target.closest('[data-l]');if(!b)return;S.level=b.dataset.l;$$('#ax-lv button').forEach(function(p){p.setAttribute('aria-pressed',p===b)})});
   $('#ax-go').addEventListener('click',generate);
+  $('#ax-topic').addEventListener('input',upBtn);
   $('#ax-cancel').addEventListener('click',function(){if(S.ctl)S.ctl.abort()});
   $('#ai-back').addEventListener('click',leave);
   var ed=$('#ax-editor');
