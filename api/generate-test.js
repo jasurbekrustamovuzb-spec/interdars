@@ -65,7 +65,9 @@ module.exports = async (req, res) => {
 
   const body = req.body || {};
   const { text, topic, count, counts: requestedCounts, kind, level, request } = body;
-  if (typeof text !== 'string' || text.trim().length < 80) {
+  // Fayl bo'lmasa, savollar faqat mavzu bo'yicha tuziladi.
+  const topicMode = text === '' && clean(topic, 180).length >= 3;
+  if (!topicMode && (typeof text !== 'string' || text.trim().length < 80)) {
     return res.status(400).json({ error: 'Materialdan o’qiladigan matn topilmadi.' });
   }
   if (text.length > MAX_TEXT) {
@@ -140,7 +142,7 @@ module.exports = async (req, res) => {
     }
   }
 
-  const prompt = `Siz Metodify ta'lim platformasining professional testolog va metodist AI dvigatelisiz. Foydalanuvchi yuklagan material asosida pedagogik jihatdan puxta savollar tuzing.
+  let prompt = `Siz Metodify ta'lim platformasining professional testolog va metodist AI dvigatelisiz. Foydalanuvchi yuklagan material asosida pedagogik jihatdan puxta savollar tuzing.
 
 KIRUVCHI PARAMETRLAR
 - Savol turlari va aniq soni: ${JSON.stringify(counts)} (mcq=Test, text=Savol-javob, tf=To'g'ri / noto'g'ri). Boshqa tur qo'shmang.
@@ -175,15 +177,24 @@ Aynan ${counts.mcq} ta mcq, ${counts.text} ta text va ${counts.tf} ta tf chiqari
 MATERIAL BOSHI
 ${text}
 MATERIAL OXIRI`;
+  if (topicMode) {
+    prompt = prompt
+      .replace("Foydalanuvchi yuklagan material asosida", "Berilgan mavzu bo'yicha maktab darsliklaridagi umumqabul qilingan bilimlar asosida")
+      .replace(/\n1\. Til:[^\n]*/, "\n1. Til: qo'shimcha istakda boshqa til so'ralmagan bo'lsa, mavzu yozilgan tilda yozing.")
+      .replace(/\n2\. Manbaga[^\n]*/, "\n2. Fayl berilmagan. Faqat aniq va tekshirilgan faktlardan foydalaning; ishonchingiz komil bo'lmagan faktni so'ramang. Mavzuda sinf ko'rsatilsa, o'sha sinf darajasiga moslang.")
+      .replace(/\n3\. Mavzu:[^\n]*/, "\n3. Savollar mavzudan chetga chiqmasin.")
+      .replace(/\nAynan [\s\S]*$/, `\nAynan ${counts.mcq} ta mcq, ${counts.text} ta text va ${counts.tf} ta tf chiqaring. "evidence" maydonini bo'sh qoldiring.`);
+  }
+  const grounded = q => topicMode || evidenceMatches(q.evidence, text);
 
 
   const startedAt = Date.now();
   try {
     const ai = await askAI({
       name: 'generate-test', prompt, models: ['gemini-3.5-flash-lite'], temperature: 0.35, maxTokens: 8192, min: Math.ceil(n / 2),
-      score: d => d.questions.filter(q => q && q.q && evidenceMatches(q.evidence, text)).length,
+      score: d => d.questions.filter(q => q && q.q && grounded(q)).length,
       // Kamida bitta savolning dalili materialdan bo'lmasa, keyingi model sinaladi.
-      parse: raw => { const d = parseGeminiResult(raw); return d.questions.some(q => q && q.q && evidenceMatches(q.evidence, text)) ? d : null; }
+      parse: raw => { const d = parseGeminiResult(raw); return d.questions.some(q => q && q.q && grounded(q)) ? d : null; }
     });
     if (!ai.ok) {
       await refundFailedGeneration();
@@ -199,7 +210,7 @@ MATERIAL OXIRI`;
       const type = ['text', 'tf'].includes(item.type || item.k) ? (item.type || item.k) : 'mcq';
       if (accepted[type] >= counts[type]) return null;
       const q = clean(item.q, 500), evidence = clean(item.evidence, 700);
-      if (!q || !evidence || !evidenceMatches(evidence, source)) return null;
+      if (!q || (!topicMode && (!evidence || !evidenceMatches(evidence, source)))) return null;
       if (type === 'mcq') {
         const options = Array.isArray(item.options) ? item.options.slice(0, 4).map(option => clean(option, 300)) : [];
         const correctIndex = Number(item.correctIndex);
