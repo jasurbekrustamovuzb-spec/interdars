@@ -120,7 +120,7 @@ function netOpen(pin,onMsg,onSt){netClose();var sb=window.sb;if(!sb||!sb.channel
   if(client!==sb&&P&&P.probe){var startProbe=function(){
     if(NET.probe||NET.ch!==ch||!P||!P.probe||P.got)return;clearTimeout(NET.probeTimer);
     var probe=sb.channel('idlive-'+pin,{config:{broadcast:{self:false,ack:false}}});
-    probe.on('broadcast',{event:'m'},function(e){var m=e.payload||{};if(NET.probe===probe&&['lg','tr','ad','cw','ws'].indexOf(m.t)>=0)onMsg(m)});
+    probe.on('broadcast',{event:'m'},function(e){var m=e.payload||{};if(NET.probe===probe&&['lg','tr','ad','cw','ws','xt'].indexOf(m.t)>=0)onMsg(m)});
     NET.probe=probe;probe.subscribe(function(s){if(NET.probe===probe&&s==='SUBSCRIBED'&&P&&P.probe)pHello()});
   };client.onNoHost=startProbe;NET.probeTimer=setTimeout(startProbe,3000)}
   return true}
@@ -468,7 +468,7 @@ function pMsg(m){
   else if(m.t==='ad'&&window.Adventure&&P.probe){var adme=P,ads={pin:P.pin,pid:P.pid,n:P.n,a:P.a};clearInterval(adme.hl);P=null;netClose();modalClose();closeOv();if(adme.done)adme.done('ok');setTimeout(function(){window.Adventure.join(ads)},450)}
   else if(m.t==='cw'&&window.CwRoom&&P.probe){var cwme=P,cws={pin:P.pin,pid:P.pid,n:P.n,a:P.a};clearInterval(cwme.hl);P=null;netClose();modalClose();closeOv();if(cwme.done)cwme.done('ok');setTimeout(function(){window.CwRoom.join(cws)},450)}
   else if(m.t==='ws'&&window.WsRoom&&P.probe){var wsme=P,wss={pin:P.pin,pid:P.pid,n:P.n,a:P.a};clearInterval(wsme.hl);P=null;netClose();modalClose();closeOv();if(wsme.done)wsme.done('ok');setTimeout(function(){window.WsRoom.join(wss)},450)}
-  else if(m.t==='xt'&&window.XatoRoom&&P.probe){var xtme=P,xts={pin:P.pin,pid:P.pid,n:P.n,a:P.a};clearInterval(xtme.hl);P=null;netClose();modalClose();closeOv();if(xtme.done)xtme.done('ok');setTimeout(function(){window.XatoRoom.join(xts)},450)}
+  else if(m.t==='xt'&&window.XatoRoom&&P.probe){var xtme=P,xts={pin:P.pin,pid:P.pid,n:P.n,a:P.a};clearInterval(xtme.hl);var xtch=NET.probe||(NET.client===window.sb?NET.ch:null);if(xtch===NET.probe)NET.probe=null;else NET.ch=null;P=null;netClose();modalClose();closeOv();if(xtme.done)xtme.done('ok');window.XatoRoom.join(xts,xtch)}
   else if(m.t==='deny'){var msg=m.why==='full'?'Xona to‘lgan':'Dars boshlangan — qo‘shilib bo‘lmaydi';LiveQuiz.err=msg;if(!P.got&&P.done)P.done('closed');else leave(msg)}
   else if(m.t==='kick'){leave('Tashkilotchi sizni xonadan chiqardi')}
   else if(m.t==='end'){if(P.ph==='fin'){leave()}else{leave('Tashkilotchi testni tugatdi')}}}

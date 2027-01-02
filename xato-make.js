@@ -33,35 +33,34 @@ function ask(t,p,ok,fn){var m=document.createElement('div');m.className='xm-mod'
 
 function head(t,sub,act){return '<header class="xm-h"><button class="xm-ic" data-a="exit" aria-label="Orqaga">←</button><div><h1>'+t+'</h1>'+(sub?'<small>'+sub+'</small>':'')+'</div>'+(act||'')+'</header>'}
 function paint(){if(!S)return;var v=S.v;
-  if(v==='start')return start();if(v==='ai')return aiScreen();if(v==='paste')return pasteScreen();if(v==='gen')return genScreen();if(v==='edit')return editScreen();if(v==='done')return doneScreen()}
+  if(v==='start')return start();if(v==='gen')return genScreen();if(v==='edit')return editScreen();if(v==='done')return doneScreen()}
 
-/* ===== 1. boshlash ===== */
-function start(){R.innerHTML=head('Xatoni top','Yangi matn tuzamiz')+'<main class="xm-body"><div class="xm-how"><span>1</span> Matnni o‘qiydilar <span>2</span> Xato gapni topadilar <span>3</span> To‘g‘risini tanlaydilar</div>'+
-  '<button class="xm-opt big" data-a="ai"><span class="oi">✨</span><span><b>AI bilan tuzish</b><small>Mavzu yozing yoki fayl yuklang — AI matnlarni tayyorlaydi</small></span></button>'+
-  '<button class="xm-opt" data-a="paste"><span class="oi">📋</span><span><b>Matn joylash</b><small>Tayyor matningizni qo‘ying — AI uni bosqichlarga bo‘lib, xato kiritadi</small></span></button>'+
-  '<button class="xm-opt" data-a="manual"><span class="oi">✍️</span><span><b>Qo‘lda yozish</b><small>Matnni o‘zingiz yozing va xato gapni o‘zingiz belgilang</small></span></button></main>'}
+/* ===== 1. boshlash: bitta ekran (mavzu / matn / fayl) ===== */
+var FLAB='📎 Fayl yuklash (PDF, Word, PowerPoint)';
 function cnt(){return '<div class="xm-lab">Nechta bosqich?</div><div class="xm-seg">'+[5,7,10].map(function(n){return '<button data-a="cnt" data-v="'+n+'" class="'+(S.count===n?'on':'')+'">'+n+' ta</button>'}).join('')+'</div>'}
-function aiScreen(){R.innerHTML=head('AI bilan tuzish','Mavzu yoki fayl')+'<main class="xm-body"><label class="xm-lab" for="xm-tp">Mavzu</label><input id="xm-tp" class="xm-in" maxlength="180" placeholder="Masalan: Falsafaning kelib chiqishi" value="'+esc(S.topic||'')+'">'+
-  '<label class="xm-file" for="xm-f" id="xm-fl">📎 '+(S.file?esc(S.file.name):'Fayl yuklash (PDF, Word, PowerPoint)')+'</label><input id="xm-f" type="file" hidden accept=".pdf,.doc,.docx,.ppt,.pptx">'+cnt()+
-  '<p class="xm-er" id="xm-er" role="alert"></p><button class="xm-b go" data-a="gen-ai">✨ Tuzish</button></main>';
-  $('#xm-f').onchange=function(){S.file=this.files[0]||null;$('#xm-fl').textContent='📎 '+(S.file?S.file.name:'Fayl yuklash (PDF, Word, PowerPoint)')}}
-function pasteScreen(){R.innerHTML=head('Matn joylash','AI bosqichlarga bo‘ladi')+'<main class="xm-body"><label class="xm-lab" for="xm-tx">Matn</label><textarea id="xm-tx" class="xm-in xm-ta" placeholder="Matnni shu yerga qo‘ying…">'+esc(S.text||'')+'</textarea>'+cnt()+
-  '<p class="xm-er" id="xm-er" role="alert"></p><button class="xm-b go" data-a="gen-paste">✨ Tayyorlash</button></main>'}
+function start(){R.innerHTML=head('Xatoni top','Yangi matn tuzamiz')+'<main class="xm-body">'+
+  '<label class="xm-lab" for="xm-tp">✨ Mavzu</label><input id="xm-tp" class="xm-in" maxlength="180" placeholder="Masalan: Falsafaning kelib chiqishi" value="'+esc(S.topic||'')+'">'+
+  '<label class="xm-file sm" for="xm-f" id="xm-fl">'+(S.file?'📎 '+esc(S.file.name):FLAB)+'</label><input id="xm-f" type="file" hidden accept=".pdf,.doc,.docx,.ppt,.pptx">'+
+  '<details class="xm-pd"'+(S.text?' open':'')+'><summary>📋 Tayyor matn joylash <em>ixtiyoriy</em></summary><textarea id="xm-tx" class="xm-in xm-ta xm-mini" placeholder="Matnni shu yerga qo‘ying — AI uni bosqichlarga bo‘lib, xato kiritadi">'+esc(S.text||'')+'</textarea></details>'+
+  cnt()+'<p class="xm-er" id="xm-er" role="alert"></p><button class="xm-b go" data-a="gen">✨ Tuzish</button>'+
+  '<div class="xm-bot"><button class="xm-b ghost sm" data-a="manual">✍️ Qo‘lda yozish</button></div></main>';
+  $('#xm-f').onchange=function(){S.file=this.files[0]||null;$('#xm-fl').textContent=S.file?'📎 '+S.file.name:FLAB}}
 var MSG=['Matn o‘qilmoqda…','Muhim qismlar ajratilmoqda…','Bosqichlar tuzilmoqda…','Xatolar kiritilmoqda…','Tekshirilmoqda…'];
 function genScreen(){R.innerHTML=head('Tayyorlanmoqda','')+'<main class="xm-body xm-gen"><div class="xm-book-anim"><i></i><i></i><i></i><i></i><i class="bad"></i></div><h2 id="xm-gm">'+MSG[0]+'</h2><p>Bir necha soniya ketadi</p></main>';
   var k=0;clearInterval(S.gi);S.gi=setInterval(function(){var e=$('#xm-gm');if(!e){clearInterval(S.gi);return}k=Math.min(MSG.length-1,k+1);e.textContent=MSG[k]},2600)}
 
-async function generate(paste){if(busy)return;busy=true;var topic='',text='',f=null;
+async function generate(){if(busy)return;busy=true;var topic='',text='',f=null;
   try{
-    if(paste){text=($('#xm-tx').value||'').trim();S.text=text;if(text.length<80)throw new Error('Matn juda qisqa — kamida 80 ta belgi yozing')}
-    else{topic=($('#xm-tp').value||'').trim();S.topic=topic;f=S.file;if(!f&&topic.length<3)throw new Error('Mavzu yozing yoki fayl tanlang')}
+    topic=(($('#xm-tp')||{}).value||'').trim();text=(($('#xm-tx')||{}).value||'').trim();S.topic=topic;S.text=text;f=S.file;
+    if(!f&&topic.length<3&&!text)throw new Error('Mavzu yozing yoki fayl tanlang');
+    if(!f&&text&&text.length<80)throw new Error('Matn juda qisqa — kamida 80 ta belgi yozing');
     var se=(await window.sb.auth.getSession()).data.session;if(!se)throw new Error('Avval saytga kiring');
     S.v='gen';paint();
     if(f){await lazy('/ai-test.js?v=12');var r=await window.aiTestApi.read(f);if(r.err||!r.text)throw new Error('Fayldan matn o‘qilmadi');text=r.text}
     var res=await fetch('/api/generate-xato',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+se.access_token},body:JSON.stringify({topic:topic,text:text.slice(0,120000),count:S.count})});
     var j=await res.json().catch(function(){return{}});if(!res.ok)throw new Error(j.error||'AI javob bermadi');
     clearInterval(S.gi);S.l.xt=j.stages;S.l.title=topic||(f?f.name.replace(/\.\w+$/,''):(j.stages[0]&&j.stages[0].title)||'Xatoni top');S.chg=1;S.open=0;busy=false;S.v='edit';paint()}
-  catch(e){busy=false;clearInterval(S&&S.gi);if(!S)return;S.v=paste?'paste':'ai';paint();var er=$('#xm-er');if(er)er.textContent=e.message||'Xatolik. Qayta urinib ko‘ring'}}
+  catch(e){busy=false;clearInterval(S&&S.gi);if(!S)return;S.v='start';paint();var er=$('#xm-er');if(er)er.textContent=e.message||'Xatolik. Qayta urinib ko‘ring'}}
 
 /* ===== 2. tahrirlash: kitob ko‘rinishida ===== */
 function editScreen(){var xt=S.l.xt,ok=xt.filter(okStage).length;
@@ -106,11 +105,11 @@ function status(full){if(!S||S.v!=='edit')return;var ok=S.l.xt.filter(okStage).l
     if(is){if(!w){w=document.createElement('p');w.className='xm-warn';sec.appendChild(w)}w.textContent='⚠ '+is}else if(w)w.remove()}}
 function onClick(e){var b=e.target.closest('[data-a]');if(!b||!S)return;var a=b.dataset.a,n=+b.dataset.n;
   switch(a){
-    case'exit':if(S.v==='ai'||S.v==='paste'){S.v='start';paint()}else exit();break;
+    case'exit':exit();break;
     case'close':close();break;
-    case'ai':S.v='ai';paint();break;case'paste':S.v='paste';paint();break;case'manual':manual();break;
+    case'manual':manual();break;
     case'cnt':S.count=+b.dataset.v;[].forEach.call(R.querySelectorAll('[data-a=cnt]'),function(x){x.classList.toggle('on',x===b)});break;
-    case'gen-ai':generate(false);break;case'gen-paste':generate(true);break;
+    case'gen':generate();break;
     case'open':S.open=n;paint();var o=R.querySelector('.xm-st.open');if(o)o.scrollIntoView({block:'start',behavior:'smooth'});break;
     case'bad':{var x=S.l.xt[n];x.bad=+b.dataset.i;S.chg=1;[].forEach.call(b.parentNode.querySelectorAll('.xs'),function(s){s.classList.toggle('sel',s===b)});
       if(!String(x.right||'').trim()){var ri=R.querySelector('[data-f=right][data-n="'+n+'"]');if(ri)ri.focus()}status();break}
@@ -121,7 +120,7 @@ function onClick(e){var b=e.target.closest('[data-a]');if(!b||!S)return;var a=b.
 document.addEventListener('keydown',function(e){if(R&&!R.hidden&&(e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('tap')){e.preventDefault();e.target.click()}});
 
 window.XatoMake={
-  create:function(mode){open();S={v:'start',isNew:true,count:5,l:{m:'xato',title:'',xt:[]},open:0};if(mode==='manual')manual();else if(mode==='ai'){S.v='ai';paint()}else paint()},
+  create:function(mode){open();S={v:'start',isNew:true,count:5,topic:'',text:'',file:null,l:{m:'xato',title:'',xt:[]},open:0};if(mode==='manual')manual();else paint()},
   edit:function(l){if(!l||!l.xt)return;open();var c=clone(l);c.xt=c.xt.map(function(x){return{title:x.title||'',s:(x.s||[]).slice(),bad:x.bad==null?-1:x.bad,right:x.right||'',w:[(x.w||[])[0]||'',(x.w||[])[1]||'']}});
     S={v:'edit',isNew:false,count:5,l:l,open:0,chg:0,bak:clone(l.xt)};l.xt=c.xt;paint()}};
 
@@ -129,9 +128,9 @@ var CSS='.xm{position:fixed;inset:0;z-index:9600;display:flex;flex-direction:col
 '.xm-h{display:flex;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:var(--card,#fff);border-bottom:2px solid var(--line,#E3E7F8)}.xm-h>div{flex:1;min-width:0}.xm-h h1{font:800 22px/1.1 "Baloo 2",Nunito,sans-serif;margin:0}.xm-h small{color:var(--muted,#6B7199);font-size:13px}'+
 '.xm-ic{width:44px;height:44px;flex:none;border-radius:14px;border:2px solid var(--line,#E3E7F8)!important;background:var(--card,#fff)!important;font-size:20px;display:grid;place-items:center}.xm-ic.sm{width:38px;height:38px;font-size:16px}.xm-ic.warnb{background:#FFE9E6!important;color:#C62A2F;font-size:12px;width:auto;padding:0 10px}'+
 '.xm-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px max(16px,calc((100% - 720px)/2)) 90px;display:flex;flex-direction:column;gap:12px}'+
-'.xm-how{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-size:14px;color:var(--muted,#6B7199);padding:4px 0 6px}.xm-how span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#5B4FE0;color:#fff;font:800 13px "Baloo 2",sans-serif}.xm-how span:not(:first-child){margin-left:8px}'+
+'.xm-how{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-size:14px;color:var(--muted,#6B7199);padding:4px 0 6px}.xm-how span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#5B4FE0;color:#fff;font:800 13px "Baloo 2",sans-serif}.xm-how i{font-style:normal;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}'+
 '.xm-opt{display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:22px;background:var(--card,#fff)!important;border:2px solid var(--line,#E3E7F8)!important;box-shadow:0 5px 0 rgba(27,33,80,.07);transition:transform .12s}.xm-opt:active{transform:translateY(3px)}.xm-opt .oi{flex:none;width:52px;height:52px;border-radius:16px;background:#EDE6FF;display:grid;place-items:center;font-size:26px}.xm-opt b{display:block;font:800 19px "Baloo 2",Nunito,sans-serif}.xm-opt small{display:block;color:var(--muted,#6B7199);font-weight:600;font-size:14px;line-height:1.35}.xm-opt.big{background:linear-gradient(135deg,#7C5CFF,#B15CF7)!important;border-color:transparent!important;color:#fff;box-shadow:0 7px 0 #5B34D6}.xm-opt.big .oi{background:rgba(255,255,255,.22)}.xm-opt.big small{color:rgba(255,255,255,.88)}'+
-'.xm-lab{font-weight:800;font-size:14px;margin-top:6px}.xm-lab .g{color:#0F7A5A}.xm-lab .r{color:#C62A2F}.xm-in{display:block;width:100%;font:700 16px Nunito,sans-serif;color:var(--ink,#1B2150);background:var(--card,#fff);border:2px solid var(--line,#E3E7F8);border-radius:16px;padding:13px 15px}.xm-in:focus{outline:0;border-color:#5B4FE0}.xm-in.ok{border-color:#27C99A;background:rgba(39,201,154,.08)}.xm-ta{min-height:220px;resize:vertical;line-height:1.5}.xm-ta.sm{min-height:110px}.xm-ti{font:800 20px "Baloo 2",sans-serif}'+
+'.xm-lab{font-weight:800;font-size:14px;margin-top:6px}.xm-lab .g{color:#0F7A5A}.xm-lab .r{color:#C62A2F}.xm-in{display:block;width:100%;font:700 16px Nunito,sans-serif;color:var(--ink,#1B2150);background:var(--card,#fff);border:2px solid var(--line,#E3E7F8);border-radius:16px;padding:13px 15px}.xm-in:focus{outline:0;border-color:#5B4FE0}.xm-in.ok{border-color:#27C99A;background:rgba(39,201,154,.08)}.xm-ta.xm-mini{min-height:96px;margin-top:8px;font-size:14px}.xm-file.sm{padding:10px 12px;font-size:14px}.xm-pd{border:2px solid var(--line,#E3E7F8);border-radius:16px;padding:0 12px;background:var(--card,#fff)}.xm-pd summary{cursor:pointer;padding:11px 0;font-weight:800;font-size:14px;list-style:none;display:flex;align-items:center;gap:8px}.xm-pd summary::-webkit-details-marker{display:none}.xm-pd summary::after{content:"＋";margin-left:auto;color:var(--muted,#6B7199)}.xm-pd[open] summary::after{content:"−"}.xm-pd summary em{font-style:normal;font-weight:700;font-size:12px;color:var(--muted,#6B7199)}.xm-pd .xm-ta{margin-bottom:12px}.xm-bot{margin-top:18px;padding-top:14px;border-top:2px dashed var(--line,#E3E7F8);text-align:center}.xm-bot .xm-b{font-size:15px;padding:10px 18px}.xm-ta{min-height:220px;resize:vertical;line-height:1.5}.xm-ta.sm{min-height:110px}.xm-ti{font:800 20px "Baloo 2",sans-serif}'+
 '.xm-file{display:block;text-align:center;border:2px dashed #B9C6FF;background:rgba(75,107,255,.08);color:#3149D6;border-radius:16px;padding:14px;cursor:pointer;word-break:break-all}'+
 '.xm-seg{display:flex;gap:8px}.xm-seg button{flex:1;padding:12px;border-radius:14px;border:2px solid var(--line,#E3E7F8)!important;background:var(--card,#fff)!important;font-weight:800}.xm-seg button.on{background:#5B4FE0!important;border-color:#5B4FE0!important;color:#fff}'+
 '.xm-b{padding:15px 22px;border-radius:16px;background:#4B6BFF!important;color:#fff;font:800 18px "Baloo 2",Nunito,sans-serif;box-shadow:0 5px 0 #3149D6;transition:transform .12s}.xm-b:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #3149D6}.xm-b.go{background:#FFC53D!important;color:#3F2E00;box-shadow:0 5px 0 #D79A12}.xm-b.go:active:not(:disabled){box-shadow:0 2px 0 #D79A12}.xm-b.ghost{background:var(--card,#fff)!important;color:var(--ink,#1B2150);border:2px solid var(--line,#E3E7F8)!important;box-shadow:0 4px 0 rgba(27,33,80,.08)}.xm-b.bad{background:#E5484D!important;box-shadow:0 5px 0 #B3262B}.xm-b.sm{padding:10px 18px;font-size:16px}.xm-b.wide{width:100%}'+

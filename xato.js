@@ -35,11 +35,14 @@ function stPts(ms,ql){var k=Math.max(0,Math.min(1,ms/Math.max(1,ql)));return Mat
 
 /* ===== tarmoq ===== */
 var NET={ch:null,ok:false};
-function netOpen(pin,onMsg,onSt){netClose();var sb=window.sb;if(!sb||!sb.channel)return false;
-  var ch=sb.channel('idlive-'+pin,{config:{broadcast:{self:false,ack:false}}});
+function netOpen(pin,onMsg,onSt,ready){netClose();var sb=window.sb;if(!sb||!sb.channel)return false;
+  var ch=ready||sb.channel('idlive-'+pin,{config:{broadcast:{self:false,ack:false}}});
   ch.on('broadcast',{event:'m'},function(e){try{if(NET.ch===ch)onMsg(e.payload||{})}catch(err){console.warn('xato',err)}});
   if(window.Watch)window.Watch.tap(ch,{get:function(){return{H:H,P:P}},drop:function(id){hMsg({t:'bye',p:id})},leave:function(msg){leave(msg)}});
-  ch.subscribe(function(s){if(NET.ch!==ch)return;NET.ok=s==='SUBSCRIBED';onSt(s)});NET.ch=ch;return true}
+  NET.ch=ch;
+  /* live.js allaqachon ulagan kanal: qayta obuna bo‘lmasdan darhol ishlatiladi */
+  if(ready){NET.ok=true;onSt('SUBSCRIBED');return true}
+  ch.subscribe(function(s){if(NET.ch!==ch)return;NET.ok=s==='SUBSCRIBED';onSt(s)});return true}
 function netClose(d){var ch=NET.ch;NET.ch=null;NET.ok=false;if(!ch)return;setTimeout(function(){try{window.sb.removeChannel(ch)}catch(e){}},d||0)}
 function send(p){var ch=NET.ch;if(!ch)return;if(ch.state?ch.state!=='joined':!NET.ok)return;try{var r=ch.send({type:'broadcast',event:'m',payload:p});if(r&&r.catch)r.catch(function(){})}catch(e){}}
 
@@ -215,12 +218,12 @@ function hFin(){var S=snap();
   runCu(M);boom(70);after(500,function(){boom(40)});after(1000,function(){boom(40)})}
 
 /* ===== ISHTIROKCHI ===== */
-function join(s){if(H||P||SO)return;
+function join(s,ch){if(H||P||SO)return;
   P={pin:s.pin,pid:s.pid,n:s.n,a:s.a,got:false,S:null,i:0,k:-2,sel:-1,step:'read',pend:0,pick:null};
   lsSet(LSP,{pin:s.pin,pid:s.pid,n:s.n,a:s.a,ts:Date.now()});
-  openOv();view(topbar()+'<div class="xt-cd"><div class="xt-spin"></div><p>Xonaga ulanmoqda…</p></div>');pNet()}
+  openOv();view(topbar()+'<div class="xt-cd"><div class="xt-spin"></div><p>Xonaga ulanmoqda…</p></div>');pNet(ch)}
 function pResume(s){P={pin:s.pin,pid:s.pid,n:s.n,a:s.a,got:false,S:null,i:0,k:-2,sel:-1,step:'read',pend:0,pick:null};openOv();view(topbar()+'<div class="xt-cd"><div class="xt-spin"></div><p>Xonaga qayta ulanmoqda…</p></div>');pNet()}
-function pNet(){netOpen(P.pin,pMsg,function(s){var bad=s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED';conn(bad&&P&&P.got);if(s==='SUBSCRIBED'&&P)pLoop()})}
+function pNet(ready){netOpen(P.pin,pMsg,function(s){var bad=s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED';conn(bad&&P&&P.got);if(s==='SUBSCRIBED'&&P)pLoop()},ready)}
 function pHello(){if(P)send({t:'hi',p:P.pid,n:P.n,a:P.a,xt:1})}
 function pLoop(){var me=P;clearInterval(me.hl);var k=0;pHello();me.hl=setInterval(function(){if(P!==me||me.got){clearInterval(me.hl);return}if(++k>=9){clearInterval(me.hl);pFail();return}pHello()},800)}
 function pFail(){if(!P)return;view(topbar()+'<div class="xt-cd"><div class="em big">📡</div><h2>Tashkilotchi bilan aloqa yo‘q</h2><p>Internetni tekshiring yoki qayta urinib ko‘ring.</p><div class="xt-btns"><button class="xt-b go" data-act="retry">↻ Qayta urinish</button><button class="xt-b ghost" data-act="exitok">Chiqish</button></div></div>')}
@@ -327,9 +330,9 @@ setInterval(function(){if(P&&P.S&&P.S.ph==='play')pTick()},300);
 
 /* ===== ochiq API ===== */
 function lazyMake(fn){if(window.XatoMake){fn();return}if(window._xtMk){window._xtMk.then(fn);return}
-  window._xtMk=new Promise(function(ok,no){var s=document.createElement('script');s.src='/xato-make.js?v=1';s.onload=ok;s.onerror=function(){window._xtMk=null;no()};document.head.appendChild(s)});
+  window._xtMk=new Promise(function(ok,no){var s=document.createElement('script');s.src='/xato-make.js?v=3';s.onload=ok;s.onerror=function(){window._xtMk=null;no()};document.head.appendChild(s)});
   window._xtMk.then(fn,function(){say('Yuklanmadi. Internetni tekshiring')})}
-window.XatoRoom={quit:function(){if(P)leave()},choose:choose,host:hostRoom,solo:soloStart,join:function(s){setTimeout(function(){join(s)},0)},active:function(){return !!(H||P||SO)},
+window.XatoRoom={quit:function(){if(P)leave()},choose:choose,host:hostRoom,solo:soloStart,join:function(s,ch){setTimeout(function(){join(s,ch)},0)},active:function(){return !!(H||P||SO)},
   open:function(){if(H||P||SO)openOv()},
   create:function(mode){lazyMake(function(){window.XatoMake.create(mode)})},edit:function(l){lazyMake(function(){window.XatoMake.edit(l)})},
   _t:{prep:prep,rankRows:rankRows,stPts:stPts}};
