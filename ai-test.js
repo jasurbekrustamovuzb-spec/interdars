@@ -303,7 +303,7 @@ function init(){
   document.addEventListener('langchange',function(){renderTypes();renderFiles();quota();if(S.cur&&!$('#ax-editor').hidden)editor();renderSaved();upBtn()});
   renderTypes();renderFiles();renderSaved();quota()}
 window.aiTestApi={read:function(f){return XT.read(f)},authH:authH,normQ:normQ,MAXC:MAXC};
-init();
-document.addEventListener('visibilitychange',function(){if(!document.hidden)renderSaved()});
+if(document.getElementById('ax-file'))init();
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&document.getElementById('ax-file'))renderSaved()});
 })();
 
