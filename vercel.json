@@ -123,6 +123,9 @@
     "api/slide-images.js": {
       "maxDuration": 20
     },
+    "api/generate-xato.js": {
+      "maxDuration": 60
+    },
     "api/delete-account.js": {
       "maxDuration": 20
     }

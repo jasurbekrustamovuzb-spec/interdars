@@ -9,7 +9,7 @@
 <script>try{var th=localStorage.getItem("idTheme");if(th==="dark"||th==="light")document.documentElement.setAttribute("data-theme",th)}catch(e){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-<link rel="preload" as="script" href="/live.js?v=30">
+<link rel="preload" as="script" href="/live.js?v=31">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -173,7 +173,7 @@ function start(pin){
     },400)};
 
   /* parallel yuklanadi, async=false tartibni saqlaydi */
-  Promise.all(['/watch.js?v=3','/lobby.js?v=15','/live-cloud-config.js?v=1','/live-cloud.js?v=2','/live.js?v=30'].map(load)).then(function(){
+  Promise.all(['/watch.js?v=4','/lobby.js?v=15','/live-cloud-config.js?v=1','/live-cloud.js?v=2','/live.js?v=31'].map(load)).then(function(){
     var LQ=window.LiveQuiz;
     (LQ.avCats||[]).forEach(function(c){if(c.id==='motion')motion=c.ids.slice()});
 
@@ -208,5 +208,6 @@ function start(pin){
 }
 })();
 </script>
+<script src="/xato-join.js?v=2"></script>
 </body>
 </html>

@@ -23,29 +23,44 @@ body{background:linear-gradient(180deg,#dfe6ff 0,#f3eaff 45%,#fff6e4 100%) fixed
 h1{color:#3b2fa0}
 body{background:linear-gradient(165deg,#5b74ff 0,#7a62f0 55%,#a462e6 100%) fixed}
 main{--card:#f4f3ff;--line:#d9d6fb}.card,header a{border-color:#d9d6fb;box-shadow:0 10px 24px #24106033}
-h1{color:#fff}main>h2,main>p,main>b,main>.row>b,main>.row>span,main>#er{color:#fff}
+h1{color:#fff}main>h2,main>p,main>b,main>.row>b,main>.row>span,main>#er,main>#lib{color:#fff}
 .hero{background:#f4f3ff;color:#2b2470;box-shadow:0 14px 30px #24106040}
 .hero input{border-color:#d9d6fb}.hero [aria-pressed]{background:#e5e1ff;color:#4b36c9}.hero [aria-pressed=true]{background:#5b4fe0;color:#fff}
 main>.pin{color:#fff}
 </style><main id="m"></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="/qrcode.js"></script><script src="/ai-test.js?v=12"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="/qrcode.js"></script><script src="/ai-test.js?v=12"></script><script src="/watch.js?v=4"></script>
 <script>
 var sb=supabase.createClient('https://kikehcuwjcucyspxdopd.supabase.co','sb_publishable_aBqimXgAK3ia1K_keuaICg_wIRBHx14');
 var m=document.getElementById('m'),$=function(i){return document.getElementById(i)},ch,pin=new URLSearchParams(location.search).get('pin');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function head(t){return'<header><a href="/home#metodlar">←</a><h1>'+t+'</h1></header>'}
-function open_(p,on,ready){ch=sb.channel('xato-'+p);ch.on('broadcast',{event:'m'},function(e){on(e.payload)}).subscribe(function(s){if(s==='SUBSCRIBED'&&ready)ready()})}
+function open_(p,on,ready,api){ch=sb.channel('xato-'+p);if(window.Watch)Watch.tap(ch,api);ch.on('broadcast',{event:'m'},function(e){on(e.payload)}).subscribe(function(s){if(s==='SUBSCRIBED'&&ready)ready()})}
 function send(d){ch.send({type:'broadcast',event:'m',payload:d})}
 function board(l){return l.map(function(p,i){return'<div class="r"><span>'+(['🥇','🥈','🥉'][i]||i+1)+' '+esc(p.n)+'</span><b>'+p.p+'</b></div>'}).join('')}
 
 /* o‘qituvchi: tuzish va tahrirlash */
-var D=[],edit=-1,count=5,err='';try{D=JSON.parse(localStorage.getItem('xatoD'))||[]}catch(e){}
+var D=[],L={},edit=-1,count=5,note='',saveT,saved='';
+try{var o=JSON.parse(localStorage.getItem('xatoD'))||[];D=Array.isArray(o)?o:o.D||[];L=o.L||{}}catch(e){}
 D=D.filter(function(x){return x.title&&x.bad>-1});
-function save(){try{localStorage.setItem('xatoD',JSON.stringify(D))}catch(e){}}
+function store(){try{localStorage.setItem('xatoD',JSON.stringify({D:D,L:L}))}catch(e){}}
+function save(){store();clearTimeout(saveT);if(D.length&&edit<0&&JSON.stringify([D,L.title])!==saved)saveT=setTimeout(lib,600)}
+function status(t){note=t;if($('lib'))$('lib').textContent=t}
+function gen(){return String(Math.floor(1e5+Math.random()*9e5))}
+var saving=false;
+async function lib(){if(saving){saveT=setTimeout(lib,600);return}saving=true;var snap=JSON.stringify([D,L.title]),cur=L;status('Saqlanmoqda…');
+try{var se=(await sb.auth.getSession()).data.session;if(!se){status('Kutubxonaga saqlash uchun saytga kiring');return}
+var u={};try{u=JSON.parse(localStorage.getItem('idUser'))||{}}catch(e){}
+var row={title:String(cur.title||D[0].title).slice(0,180),sub:'AI',method:'quiz',payload:{mx:'xato',xt:D}},r;
+if(cur.cid){r=await sb.from('shared_lessons').update(row).eq('id',cur.cid).select('id').maybeSingle();if(!r.error&&!r.data)cur.cid=null}
+if(!cur.cid){row.owner_id=se.user.id;row.owner_name=String(u.name||'').slice(0,60);row.is_public=cur.pub!==false;
+for(var n=0;n<5;n++){row.code=cur.code||gen();r=await sb.from('shared_lessons').insert(row).select('id').single();if(!r.error||r.error.code!=='23505')break;cur.code=null}
+cur.code=row.code}
+if(r.error)throw r.error;if(r.data)cur.cid=r.data.id;saved=snap;store();status('Kutubxonaga saqlandi ✓')}
+catch(e){status('Kutubxonaga saqlanmadi. Internetni tekshiring.')}finally{saving=false}}
 function create(){m.innerHTML=head('Xatoni top')+'<div class="hero"><h2>✨ AI bilan tuzish</h2><input id="tp" placeholder="Mavzu"><label class="file" for="f" id="fl">📎 Fayl yuklash</label><input id="f" type="file" hidden accept=".pdf,.doc,.docx,.ppt,.pptx"><div class="row">'+[5,7,10].map(function(n){return'<button data-c="'+n+'" aria-pressed="'+(n===count)+'">'+n+' bosqich</button>'}).join('')+'</div><button class="b" data-a="ai">Tuzish</button></div><details class="card"><summary>📋 Matn joylash</summary><textarea id="tx" placeholder="Matnni shu yerga qo‘ying"></textarea><button class="b" data-a="paste">Tayyorlash</button></details>'+(D.length?'<button class="b" data-a="review">Oxirgi material ('+D.length+')</button>':'')+'<p id="er" role="alert"></p>';
 $('f').onchange=function(){if(this.files[0])$('fl').textContent='📎 '+this.files[0].name}}
-function review(){m.innerHTML=head('Tekshirish')+D.map(function(x,n){if(n!==edit)return'<div class="card"><div class="row"><b>'+(n+1)+'. '+esc(x.title)+'</b><button style="flex:0" data-a="edit" data-n="'+n+'" aria-label="Tahrirlash">✎</button><button style="flex:0" data-a="del" data-n="'+n+'" aria-label="O‘chirish">🗑</button></div>'+x.s.map(function(s,i){return'<div class="s'+(i===x.bad?' bad':'')+'">'+esc(s)+'</div>'}).join('')+'<div class="good">✓ '+esc(x.right)+'</div></div>';
-return'<div class="card"><input id="e-t" value="'+esc(x.title)+'" aria-label="Band">'+x.s.map(function(s,i){return'<div class="row"><input class="e-s'+(i===x.bad?' bad':'')+'" style="text-decoration:none" value="'+esc(s)+'"><button style="flex:0;margin-top:10px" data-a="bad" data-i="'+i+'" aria-pressed="'+(i===x.bad)+'">Xato</button></div>'}).join('')+'<input id="e-r" value="'+esc(x.right)+'" aria-label="To‘g‘ri variant" style="border-color:#1fae84">'+x.w.map(function(w){return'<input class="e-w" value="'+esc(w)+'" aria-label="Noto‘g‘ri variant">'}).join('')+'<button class="b" data-a="done">Saqlash</button></div>'}).join('')+'<button class="b" data-a="room">Jonli xona ochish</button><button class="b" data-a="new" style="background:#6b6f99">Yangi material</button>';save()}
+function review(){m.innerHTML=head('Tekshirish')+'<input id="ttl" maxlength="180" aria-label="Material nomi" value="'+esc(L.title||D[0].title)+'">'+D.map(function(x,n){if(n!==edit)return'<div class="card"><div class="row"><b>'+(n+1)+'. '+esc(x.title)+'</b><button style="flex:0" data-a="edit" data-n="'+n+'" aria-label="Tahrirlash">✎</button><button style="flex:0" data-a="del" data-n="'+n+'" aria-label="O‘chirish">🗑</button></div>'+x.s.map(function(s,i){return'<div class="s'+(i===x.bad?' bad':'')+'">'+esc(s)+'</div>'}).join('')+'<div class="good">✓ '+esc(x.right)+'</div></div>';
+return'<div class="card"><input id="e-t" value="'+esc(x.title)+'" aria-label="Band">'+x.s.map(function(s,i){return'<div class="row"><input class="e-s'+(i===x.bad?' bad':'')+'" style="text-decoration:none" value="'+esc(s)+'"><button style="flex:0;margin-top:10px" data-a="bad" data-i="'+i+'" aria-pressed="'+(i===x.bad)+'">Xato</button></div>'}).join('')+'<input id="e-r" value="'+esc(x.right)+'" aria-label="To‘g‘ri variant" style="border-color:#1fae84">'+x.w.map(function(w){return'<input class="e-w" value="'+esc(w)+'" aria-label="Noto‘g‘ri variant">'}).join('')+'<button class="b" data-a="done">Saqlash</button></div>'}).join('')+'<button class="b" data-a="room">Jonli xona ochish</button><button class="b" data-a="new" style="background:#6b6f99">Yangi material</button><p id="lib" role="status">'+esc(note)+'</p>';$('ttl').onchange=function(){L.title=this.value.trim();save()};save()}
 function keep(){var x=D[edit];if(!x)return;x.title=$('e-t').value.trim()||x.title;x.s=[].map.call(m.querySelectorAll('.e-s'),function(e){return e.value.trim()});x.right=$('e-r').value.trim()||x.right;x.w=[].map.call(m.querySelectorAll('.e-w'),function(e){return e.value.trim()})}
 async function ai(btn,paste){var er=$('er'),label=btn.textContent;btn.disabled=true;btn.textContent='Tayyorlanmoqda…';er.textContent='';
 try{var topic=paste?'':$('tp').value.trim(),f=paste?null:$('f').files[0],text=paste?$('tx').value.trim():'';
@@ -54,38 +69,45 @@ if(f){var r=await aiTestApi.read(f);if(r.err||!r.text)throw new Error('Fayldan m
 if(!text&&topic.length<3)throw new Error('Mavzu yozing yoki fayl tanlang');
 var se=(await sb.auth.getSession()).data.session;if(!se)throw new Error('Avval saytga kiring');
 var res=await fetch('/api/generate-xato',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+se.access_token},body:JSON.stringify({topic:topic,text:text.slice(0,120000),count:count})}),j=await res.json().catch(function(){return{}});
-if(!res.ok)throw new Error(j.error||'AI javob bermadi');D=j.stages;edit=-1;review()}catch(e){er.textContent=e.message;er.scrollIntoView();btn.disabled=false;btn.textContent=label}}
+if(!res.ok)throw new Error(j.error||'AI javob bermadi');D=j.stages;L={title:topic||(f?f.name.replace(/\.\w+$/,''):D[0].title)};saved='';note='';edit=-1;review()}catch(e){er.textContent=e.message;er.scrollIntoView();btn.disabled=false;btn.textContent=label}}
 function host(){create();m.onclick=function(e){var t=e.target.closest('button');if(!t)return;var a=t.dataset.a,n=+t.dataset.n;
 if(t.dataset.c){count=+t.dataset.c;[].forEach.call(m.querySelectorAll('[data-c]'),function(b){b.setAttribute('aria-pressed',b===t)})}
-else if(a==='ai'||a==='paste')ai(t,a==='paste');else if(a==='review')review();else if(a==='new'){edit=-1;create()}
+else if(a==='ai'||a==='paste')ai(t,a==='paste');else if(a==='review')review();else if(a==='new'){edit=-1;L={};saved='';note='';create()}
 else if(a==='edit'){keep();edit=n;review()}else if(a==='del'){if(t.dataset.sure){keep();D.splice(n,1);edit=-1;save();D.length?review():create()}else{t.dataset.sure=1;t.textContent='O‘chirilsinmi?'}}
 else if(a==='bad'){keep();D[edit].bad=+t.dataset.i;review()}else if(a==='done'){keep();edit=-1;review()}
 else if(a==='room'){keep();edit=-1;save();if(D.every(function(x){return x.s.every(Boolean)&&x.w.filter(Boolean).length}))room();else review()}}}
 
 /* o‘qituvchi: jonli xona */
 var cfg={sec:60,late:true,rank:true};
-function room(){var code=String(Math.floor(1e5+Math.random()*9e5)),P={},out={},k=-1,phase='lobby',left=0,paused=false,ans={},st=D.map(function(x){return{title:x.title,s:x.s,bad:x.bad,right:x.right,o:[x.right].concat(x.w.filter(Boolean)).sort(function(){return Math.random()-.5})}}),link=location.origin+location.pathname+'?pin='+code;
+function saved_(){try{var r=JSON.parse(localStorage.getItem('xatoRoom'));return r&&Date.now()-r.ts<3*3600e3?r:null}catch(e){return null}}
+function room(old){var code=old?old.code:gen(),P=old?old.P:{},out=old?old.out:{},k=old?old.k:-1,phase=old?old.phase:'lobby',left=old?old.left:0,paused=old?old.paused:false,ans=old?old.ans:{},seq=old?old.seq:0,st=old?old.st:D.map(function(x){return{title:x.title,s:x.s,bad:x.bad,right:x.right,o:[x.right].concat(x.w.filter(Boolean)).sort(function(){return Math.random()-.5})}});if(old)cfg=old.cfg;var link=location.origin+location.pathname+'?pin='+code;
 function list(){return Object.keys(P).map(function(i){return{id:i,n:P[i].n,p:P[i].p}}).sort(function(a,b){return b.p-a.p})}
 function state(){var x=st[k]||{},d={h:1,phase:phase,k:k,total:st.length,left:left,paused:paused,title:x.title,s:x.s,o:x.o,got:Object.keys(ans),me:{},out:out,rank:cfg.rank,top:cfg.rank||phase==='end'?list().slice(0,20):[]};if(phase==='reveal'){d.bad=x.bad;d.right=x.right}Object.keys(P).forEach(function(i){d.me[i]=P[i].p});return d}
-function draw(){var l=list(),h=head('Xatoni top'),x=st[k];
+function persist(){try{localStorage.setItem('xatoRoom',JSON.stringify({code:code,P:P,out:out,k:k,phase:phase,left:left,paused:paused,ans:ans,seq:seq,st:st,cfg:cfg,ts:Date.now()}))}catch(e){}}
+function close(){clearInterval(timer);send({h:1,closed:1});sb.removeChannel(ch);localStorage.removeItem('xatoRoom');api.get=function(){return{}};host();review()}
+var api={get:function(){return{H:{pin:code,ph:phase==='play'?'q':phase==='end'?'fin':phase==='lobby'?'lobby':'rev',qi:k,pl:P},P:null}},drop:function(id){out[id]=1;delete P[id];draw();send(state())},leave:function(){}};
+function left_(){var w=window.Watch?Watch.summary(code):[];return w.length?'<div class="card"><b>👁 Sahifadan chiqqanlar</b>'+w.map(function(x){return'<div class="r"><span>'+esc(x[0])+'</span><b>'+x[1]+' marta · '+x[2]+' s</b></div>'}).join('')+'</div>':''}
+function draw(){persist();var l=list(),h=head('Xatoni top'),x=st[k];
 if(phase==='lobby')h+='<div class="card"><div class="pin">'+code+'</div><div id="qr"></div><button class="b" data-a="copy">Havolani nusxalash</button></div><details class="card" id="set"><summary>⚙️ Sozlamalar</summary><div class="row">'+[30,60,90,120].map(function(s){return'<button data-sec="'+s+'" aria-pressed="'+(cfg.sec===s)+'">'+s+' s</button>'}).join('')+'</div><div class="row"><button data-t="late" aria-pressed="'+cfg.late+'">Kech qo‘shilish</button><button data-t="rank" aria-pressed="'+cfg.rank+'">Reyting ko‘rinsin</button></div></details><div class="card"><b>'+l.length+' o‘quvchi</b><div>'+l.map(function(p){return'<button class="chip" data-kick="'+p.id+'">'+esc(p.n)+' ✕</button>'}).join('')+'</div></div><button class="b" data-a="next">Boshlash</button><button class="b" data-a="back" style="background:#6b6f99">Tahrirlash</button>';
 else if(phase==='play')h+='<b>'+(k+1)+'/'+st.length+' · '+esc(x.title)+'</b><div class="tb"><i style="width:'+Math.min(100,left/cfg.sec*100)+'%"></i></div><div class="card">'+x.s.map(function(s){return'<p>'+esc(s)+'</p>'}).join('')+'</div><div class="pin">'+Object.keys(ans).length+'/'+l.length+'</div><div class="row"><button data-a="pause">'+(paused?'▶ Davom':'⏸ Pauza')+'</button><button data-a="more">+30 s</button><span style="text-align:center">⏱ '+left+'</span></div><button class="b" data-a="next">Javobni ko‘rsatish</button>';
 else if(phase==='reveal')h+='<div class="card"><p><s>'+esc(x.s[x.bad])+'</s></p><button class="s ok">'+esc(x.right)+'</button></div>'+board(l)+'<button class="b" data-a="next">'+(k+1<st.length?'Keyingi':'Yakunlash')+'</button>';
-else h+='<h2>🏆 Natijalar</h2>'+board(l)+'<button class="b" data-a="back">Materialga qaytish</button>';
-var open=$('set')&&$('set').open;m.innerHTML=h;if(open&&$('set'))$('set').open=true;if($('qr')&&window.qrcode){var q=qrcode(0,'M');q.addData(link);q.make();$('qr').innerHTML=q.createSvgTag(4,2)}}
-function next(){if(phase==='play')phase='reveal';else if(k+1<st.length){if(!list().length)return;k++;ans={};paused=false;phase='play';left=cfg.sec}else phase='end';draw();send(state())}
-var timer=setInterval(function(){if(phase==='play'&&!paused){if(--left<=0){next();return}draw()}send(state())},1000);
+else h+='<h2>🏆 Natijalar</h2>'+board(l)+left_()+'<button class="b" data-a="back">Materialga qaytish</button>';
+if(phase==='play'||phase==='reveal')h+='<button class="b" data-a="back" style="background:#6b6f99">Xonani yopish</button>';var open=$('set')&&$('set').open;m.innerHTML=h;if(open&&$('set'))$('set').open=true;if($('qr')&&window.qrcode){var q=qrcode(0,'M');q.addData(link);q.make();$('qr').innerHTML=q.createSvgTag(4,2)}}
+function next(){if(phase==='play')phase='reveal';else if(k+1<st.length){if(!list().length)return;k++;ans={};paused=false;phase='play';left=cfg.sec}else phase='end';seq++;draw();send(state())}
+var timer=setInterval(function(){if(phase==='play'&&!paused){if(--left<=0){next();return}draw()}else persist();send(state())},1000);
 m.onclick=function(e){var t=e.target.closest('button');if(!t)return;var d=t.dataset,a=d.a;
 if(a==='next')return next();if(a==='pause')paused=!paused;else if(a==='more')left+=30;else if(d.sec)cfg.sec=+d.sec;else if(d.t)cfg[d.t]=!cfg[d.t];else if(d.kick){out[d.kick]=1;delete P[d.kick]}
 else if(a==='copy'){navigator.clipboard.writeText(link);t.textContent='Nusxalandi ✓';return}
-else if(a==='back'){clearInterval(timer);send({h:1,closed:1});sb.removeChannel(ch);host();review();return}else return;draw();send(state())};
-open_(code,function(d){if(d.h||out[d.id])return;if(!P[d.id]){if(!d.n||Object.keys(P).length>=200)return;if(phase!=='lobby'&&!cfg.late){out[d.id]=2}else{P[d.id]={n:String(d.n).slice(0,20),p:0};if(phase==='lobby')draw()}}
-if(P[d.id]&&d.a&&phase==='play'&&d.a.k===k&&!ans[d.id]){ans[d.id]=1;if(d.a.i===st[k].bad&&d.a.o===st[k].right)P[d.id].p+=100;if(Object.keys(ans).length>=list().length)return next();draw()}send(state())},draw)}
+else if(a==='back'){if((phase==='play'||phase==='reveal')&&!t.dataset.sure){t.dataset.sure=1;t.textContent='Yopilsinmi? Yana bosing';paused=true;send(state());return}close();return}else return;draw();send(state())};
+draw();open_(code,function(d){if(d.h||out[d.id]||window.Watch&&Watch.banned(code,d.id))return;if(!P[d.id]){if(!d.n||Object.keys(P).length>=200)return;if(phase!=='lobby'&&!cfg.late){out[d.id]=2}else{P[d.id]={n:String(d.n).slice(0,20),i:Object.keys(P).length+1,p:0};if(phase==='lobby')draw()}}
+if(P[d.id]&&d.a&&phase==='play'&&d.a.k===k&&!ans[d.id]){ans[d.id]=1;if(d.a.i===st[k].bad&&d.a.o===st[k].right)P[d.id].p+=100;if(Object.keys(ans).length>=list().length)return next();draw()}send(state())},null,api)}
 
 /* o‘quvchi */
-function player(){var id=Math.random().toString(36).slice(2),name='',S,sel=-1,opt='',at=-1,key='',done;
+function player(){var mem=null;try{mem=JSON.parse(sessionStorage.getItem('xatoP_'+pin))}catch(e){}var id=mem?mem.id:Math.random().toString(36).slice(2,12),joined=false,name='',S,sel=-1,opt='',at=-1,key='',done;
 m.innerHTML='<h1>Xatoni top</h1><input id="n" maxlength="20" placeholder="Ismingiz"><button class="b" id="in">Kirish</button>';
-$('in').onclick=function(){name=$('n').value.trim();if(!name)return;m.innerHTML='<h2>Ulanmoqda…</h2>';open_(pin,function(d){if(!d.h)return;S=d;draw()},function(){send({id:id,n:name})})};
+function enter(n){name=n;joined=true;try{sessionStorage.setItem('xatoP_'+pin,JSON.stringify({id:id,n:n}))}catch(e){}m.innerHTML='<h2>Ulanmoqda…</h2>';
+open_(pin,function(d){if(!d.h)return;S=d;draw()},function(){send({id:id,n:name})},{get:function(){return{H:null,P:{pid:id,pin:pin}}},leave:function(t){sb.removeChannel(ch);joined=false;m.onclick=null;m.innerHTML='<h2>'+esc(t)+'</h2>'}})}
+$('in').onclick=function(){var n=$('n').value.trim();if(n)enter(n)};
 function draw(){var d=S;if(d.closed){m.innerHTML='<h2>Xona yopildi</h2>';key='';return}
 if(d.out[id]){m.innerHTML='<h2>'+(d.out[id]===2?'O‘yin boshlangan':'Siz xonadan chiqarildingiz')+'</h2>';return}
 if(d.me[id]===undefined){send({id:id,n:name});return}
@@ -97,6 +119,9 @@ else{h+='<div class="row"><b>'+(d.k+1)+'/'+d.total+' · '+esc(d.title)+'</b><spa
 if(d.phase==='reveal')h+='<button class="b ok">'+esc(d.right)+'</button>'+(d.rank?board(d.top):'');else if(d.paused)h+='<h2>⏸ Pauza</h2>';else if(done)h+='<h2>Yuborildi ✓</h2>';else if(sel<0)h+='<p>Xato gapni bosing</p>';
 else h+='<p>To‘g‘risini tanlang</p>'+d.o.map(function(o,i){return'<button class="s'+(o===opt?' on':'')+'" style="border-color:var(--line)" data-o="'+i+'">'+esc(o)+'</button>'}).join('')+(opt?'<button class="b" data-ok="1">Tasdiqlash</button>':'')}
 m.innerHTML=h}
-m.onclick=function(e){var t=e.target.closest('button');if(!t||!S||S.phase!=='play'||done||S.paused)return;if(t.dataset.i){sel=+t.dataset.i;draw()}else if(t.dataset.o){opt=S.o[+t.dataset.o];draw()}else if(t.dataset.ok){t.disabled=true;send({id:id,n:name,a:{k:S.k,i:sel,o:opt}})}}}
-pin?player():host();
+m.onclick=function(e){var t=e.target.closest('button');if(!t||!S||S.phase!=='play'||done||S.paused)return;if(t.dataset.i){sel=+t.dataset.i;draw()}else if(t.dataset.o){opt=S.o[+t.dataset.o];draw()}else if(t.dataset.ok){t.disabled=true;send({id:id,n:name,a:{k:S.k,i:sel,o:opt}})}};if(mem)enter(mem.n)}
+function boot(){if(pin)return player();host();var from=null;try{from=JSON.parse(sessionStorage.getItem('xatoOpen'));sessionStorage.removeItem('xatoOpen')}catch(e){}
+if(from&&from.l&&from.l.xt){var l=from.l,own=l.id.charAt(0)==='u';D=l.xt;L={title:l.title,cid:own?l.cid:null,code:own?l.code:null,pub:l.pub};saved=own?JSON.stringify([D,L.title]):'';localStorage.removeItem('xatoRoom');if(!own){store();review()}else if(from.edit)review();else{store();room()}return}
+var old=saved_();if(old)room(old)}
+boot();
 </script></html>

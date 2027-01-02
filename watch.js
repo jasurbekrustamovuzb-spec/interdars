@@ -95,7 +95,9 @@ function kickable(els,ids){Array.prototype.forEach.call(els,function(n,k){
 function kickNum(i){var H=st().H;if(!H||H.ph!=='lobby')return;
   Object.keys(H.pl).forEach(function(pid){if(H.pl[pid].i===i){ban(H.pin,pid);send({k:'kick',to:pid});API.drop(pid);delete load(H.pin)[pid];save(H.pin)}})}
 
-window.Watch={banned:banned,ban:ban,kickable:kickable,
+function summary(pin){return rows(pin).map(function(r){return[r.n,r.ev.length,Math.round(r.ev.reduce(function(s,e){return s+(e.d||0)},0)/1000)]})}
+
+window.Watch={summary:summary,banned:banned,ban:ban,kickable:kickable,
   tap:function(ch,api){CH=ch;API=api;
     ch.on('broadcast',{event:'w'},function(e){try{if(CH===ch)onEvent(e.payload)}catch(x){console.warn('watch',x)}});
     setTimeout(function(){var P=st().P;if(!P)return;if(ss('idBan_'+P.pin)){kicked(P.pin);return}

@@ -421,6 +421,8 @@ function hReport(){var r=H.rep;if(!r)return;
   h+='<h4>Qaysi topshiriq qiyin bo‘ldi?</h4><div class="jq-qa">'+r.qa.map(function(x,n){var w=x[3]<50;return '<div class="jq-qr'+(w?' weak':'')+'"><span class="n">'+(n+1)+'</span><div class="mid"><b>'+KE[x[1]]+' '+esc(x[2])+'</b><div class="tr"><i style="--w:'+Math.max(4,x[3])+'%"></i></div></div><em>'+x[3]+'%</em>'+(w?'<span class="fl">🔁 Qayta tushuntirish tavsiya etiladi</span>':'')+'</div>'}).join('')+'</div>';
   if(H.tt&&H.tt.length)h+='<h4>Jamoalar</h4>'+teamStrip(H.tt);
   h+='<h4>Ishtirokchilar</h4><div class="jq-pt2">'+r.pl.map(function(p,k){var t=p[7]>=0&&TMS[p[7]]?TMS[p[7]].e+' ':'';return '<div class="jq-pr"><span class="rk">'+(k+1)+'</span>'+av(p[2],30,p[1])+'<b>'+t+esc(p[1])+'</b><em>'+p[5]+'%</em><span class="gr g'+p[6]+'">'+p[6]+'</span></div>'}).join('')+'</div>';
+  var left=window.Watch?window.Watch.summary(H.pin):[];
+  if(left.length)h+='<h4>👁 Sahifadan chiqqanlar</h4><div class="jq-pt2">'+left.map(function(x){return '<div class="jq-pr"><b>'+esc(x[0])+'</b><em>'+x[1]+' marta · '+x[2]+' s</em></div>'}).join('')+'</div>';
   h+='<small class="jq-note">Baho: 86% va yuqori — 5 · 71–85% — 4 · 56–70% — 3 · 56% dan past — 2</small><div class="jq-btns"><button class="jq-btn ghost" data-act="csv">⬇ CSV</button><button class="jq-btn go" data-act="mclose">Yopish</button></div>';
   modal(h,'rep')}
 function hCSV(){var rows;
@@ -428,6 +430,8 @@ function hCSV(){var rows;
     return [k+1,p[1],p[7]>=0&&TMS[p[7]]?TMS[p[7]].n:'',p[3],p[4],p[5],p[6]].concat(qa.map(function(x){var v=p[8][x[0]];return v==null||v<0?'—':v===1?'1':v===0?'0':String(Math.round(v*100)/100)}))}));
     rows.push([]);rows.push(['Topshiriq','Matn','Tur','To‘g‘ri %']);qa.forEach(function(x,n){rows.push(['T'+(n+1),x[2],KN[x[1]],x[3]])})}
   else rows=[['O‘rin','Ism','Ball','To‘g‘ri javoblar','Savollar']].concat(H.fin.map(function(r,k){return[k+1,r[1],r[3],r[4],H.qs.length]}));
+  var left=window.Watch?window.Watch.summary(H.pin):[];
+  if(left.length){rows.push([]);rows.push(['Sahifadan chiqqan','Necha marta','Jami soniya']);left.forEach(function(x){rows.push(x)})}
   var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
   try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=H.mode?'dars-natijalari.csv':'jonli-natijalar.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}catch(e){say('Yuklab bo‘lmadi')}}
 /* ================= ISHTIROKCHI (PLAYER) ================= */
